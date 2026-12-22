@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.14.2] - 2026-12-22
+
+### Fixed
+- Raised z-index on active .fi-fo-field:focus-within so DatePicker and Select popovers layer cleanly above subsequent fields.
+
 ## [v0.14.1] - 2026-12-22
 
 ### Fixed
