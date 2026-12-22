@@ -40,7 +40,7 @@ Read this file at the start of every task so you have immediate context without 
   - `scripts/complete-task.sh` — Task completion script: commits/pushes to `origin main` and sends a notification to `https://ntfy.sh/maths-task`.
   - `scripts/deploy.sh` — Smart production deploy script targeting SSH host `sb` (`spelli@209.42.27.149`, alias `maths` -> `/home/spelli/maths`), activating the live WebSocket maintenance wall (`deploy:maintenance on/off`), running needed build/migration steps, ensuring Reverb is running, and notifying `ntfy.sh/maths-task`.
   - `scripts/run_reverb.sh` — cPanel cronjob watchdog keeping `php artisan reverb:start` running (`* * * * *` on `sb`).
-  - `app/Events/DeployMaintenanceUpdated.php`, `app/Console/Commands/DeployMaintenanceCommand.php`, & `resources/views/components/deploy-maintenance-wall.blade.php` — Native Laravel Reverb WebSocket maintenance wall on channel `system.maintenance` across public pages, `/portal`, and `/school`.
+  - `app/Events/DeployMaintenanceUpdated.php`, `app/Events/SchoolDataUpdated.php`, `app/Console/Commands/DeployMaintenanceCommand.php`, & `resources/views/components/deploy-maintenance-wall.blade.php` — Native Laravel Reverb WebSockets (`system.maintenance` wall + private `school.{id}` live-refresh sync on `/school` without page reload).
   - `vite.config.js` & `resources/views/components/vite-hot-reload.blade.php` — Local HTTPS hot-reload on `https://maths.local` for Blade, CSS/JS, Livewire, and `app/Filament/**` when `npm run dev` is running.
 
 ## 3. Environment-Aware Branding Rules

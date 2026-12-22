@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\SchoolDataUpdated;
 use App\Models\Concerns\LogsModelActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,17 +39,32 @@ class Contact extends Model
     protected static function booted(): void
     {
         static::saved(function (Contact $contact): void {
-            if (! $contact->is_primary || blank($contact->contactable_type) || blank($contact->contactable_id)) {
-                return;
+            if ($contact->is_primary && filled($contact->contactable_type) && filled($contact->contactable_id)) {
+                static::query()
+                    ->where('contactable_type', $contact->contactable_type)
+                    ->where('contactable_id', $contact->contactable_id)
+                    ->where('id', '!=', $contact->id)
+                    ->where('is_primary', true)
+                    ->update(['is_primary' => false]);
             }
 
-            static::query()
-                ->where('contactable_type', $contact->contactable_type)
-                ->where('contactable_id', $contact->contactable_id)
-                ->where('id', '!=', $contact->id)
-                ->where('is_primary', true)
-                ->update(['is_primary' => false]);
+            $contact->broadcastSchoolSync();
         });
+
+        static::deleted(function (Contact $contact): void {
+            $contact->broadcastSchoolSync();
+        });
+    }
+
+    protected function broadcastSchoolSync(): void
+    {
+        $schoolId = match ($this->contactable_type) {
+            School::class => (int) $this->contactable_id,
+            Participant::class => Participant::query()->whereKey($this->contactable_id)->value('school_id'),
+            default => null,
+        };
+
+        SchoolDataUpdated::dispatchSafely($schoolId ? (int) $schoolId : null, 'contact');
     }
 
     public function contactable(): MorphTo

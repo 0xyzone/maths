@@ -7,12 +7,19 @@ use App\Filament\School\Widgets\SchoolParticipantsWidget;
 use App\Models\School;
 use Filament\Pages\Dashboard;
 use Illuminate\Contracts\Support\Htmlable;
+use Livewire\Attributes\On;
 
 class SchoolDashboard extends Dashboard
 {
     protected static ?string $navigationLabel = 'Overview';
 
     protected string $view = 'filament.school.pages.school-dashboard';
+
+    #[On('school-data-updated')]
+    public function refreshOnBroadcast(): void
+    {
+        // Triggers Livewire re-render without full page reload
+    }
 
     public function getHeading(): string|Htmlable|null
     {

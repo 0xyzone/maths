@@ -9,6 +9,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Livewire\Attributes\On;
 
 class SchoolParticipantsWidget extends TableWidget
 {
@@ -17,6 +18,12 @@ class SchoolParticipantsWidget extends TableWidget
     protected int|string|array $columnSpan = 'full';
 
     protected static ?string $heading = 'Registered Participants';
+
+    #[On('school-data-updated')]
+    public function refreshOnBroadcast(): void
+    {
+        // Triggers Livewire table re-render without full page reload
+    }
 
     public function table(Table $table): Table
     {

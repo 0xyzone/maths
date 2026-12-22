@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\SchoolDataUpdated;
 use App\Models\Concerns\LogsModelActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +33,17 @@ class Participant extends Model
             'date_of_birth' => 'date',
             'age' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (Participant $participant): void {
+            SchoolDataUpdated::dispatchSafely((int) $participant->school_id, 'participant');
+        });
+
+        static::deleted(function (Participant $participant): void {
+            SchoolDataUpdated::dispatchSafely((int) $participant->school_id, 'participant');
+        });
     }
 
     public function school(): BelongsTo

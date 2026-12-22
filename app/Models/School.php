@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\SchoolDataUpdated;
 use App\Models\Concerns\LogsModelActivity;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -72,6 +73,13 @@ class School extends Authenticatable implements FilamentUser
             'max_participants' => 'integer',
             'registration_locked' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (School $school): void {
+            SchoolDataUpdated::dispatchSafely((int) $school->getKey(), 'school');
+        });
     }
 
     public function hasRole(mixed ...$args): bool

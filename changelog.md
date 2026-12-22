@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.15.0] - 2026-12-22
+
+### Added
+- Added real-time WebSocket sync (SchoolDataUpdated on private channel school.{id}) so admin edits to schools, participants, or contacts live-update /school via Livewire without page reload.
+
 ## [v0.14.4] - 2026-12-22
 
 ### Fixed
