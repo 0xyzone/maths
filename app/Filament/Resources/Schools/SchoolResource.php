@@ -11,6 +11,7 @@ use App\Filament\Resources\Schools\Schemas\SchoolForm;
 use App\Filament\Resources\Schools\Tables\SchoolsTable;
 use App\Models\School;
 use App\Notifications\SchoolApprovedNotification;
+use App\Services\PanelNotificationService;
 use App\Support\StrongPassword;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -91,6 +92,13 @@ class SchoolResource extends Resource
                     }
                 }
 
+                PanelNotificationService::schoolStatusOrAccessUpdated(
+                    $record,
+                    'School Account Approved',
+                    'Your school registration has been approved and portal login is now active.',
+                    'success',
+                );
+
                 Notification::make()
                     ->success()
                     ->title('School approved')
@@ -118,6 +126,17 @@ class SchoolResource extends Resource
                     'rejected_reason' => $data['rejected_reason'] ?? null,
                 ]);
 
+                $reason = filled($data['rejected_reason'] ?? null)
+                    ? " Reason: {$data['rejected_reason']}"
+                    : '';
+
+                PanelNotificationService::schoolStatusOrAccessUpdated(
+                    $record,
+                    'School Registration Rejected',
+                    "Your school registration was marked as rejected.{$reason}",
+                    'danger',
+                );
+
                 Notification::make()
                     ->warning()
                     ->title('School rejected')
@@ -137,6 +156,8 @@ class SchoolResource extends Resource
             ->action(function (School $record): void {
                 $record->approvePendingLogo();
 
+                PanelNotificationService::schoolLogoReviewed($record, true);
+
                 Notification::make()
                     ->success()
                     ->title('School logo approved')
@@ -155,6 +176,8 @@ class SchoolResource extends Resource
             ->visible(fn (School $record): bool => filled($record->pending_logo))
             ->action(function (School $record): void {
                 $record->rejectPendingLogo();
+
+                PanelNotificationService::schoolLogoReviewed($record, false);
 
                 Notification::make()
                     ->warning()

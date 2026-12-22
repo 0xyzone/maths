@@ -6,6 +6,7 @@ use App\Filament\School\Resources\ParticipantResource;
 use App\Filament\School\Widgets\SchoolParticipantsWidget;
 use App\Filament\Support\SchoolLogoUpload;
 use App\Models\School;
+use App\Services\PanelNotificationService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Dashboard;
@@ -53,6 +54,8 @@ class SchoolDashboard extends Dashboard
                     $school->update([
                         'pending_logo' => $data['pending_logo'],
                     ]);
+
+                    PanelNotificationService::schoolPendingLogoSubmitted($school);
 
                     Notification::make()
                         ->success()

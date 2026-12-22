@@ -33,6 +33,8 @@ class SchoolPanelProvider extends PanelProvider
             ->registration(RegisterSchool::class)
             ->topNavigation()
             ->maxContentWidth('7xl')
+            ->databaseNotifications()
+            ->databaseNotificationsPollingInterval(null)
             ->colors([
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
@@ -74,6 +76,12 @@ class SchoolPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.school-realtime-sync'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => auth('school')->check()
+                    ? view('components.live-panel-notifications', ['channel' => 'school.'.auth('school')->id()])
+                    : '',
             )
             ->discoverResources(in: app_path('Filament/School/Resources'), for: 'App\Filament\School\Resources')
             ->discoverPages(in: app_path('Filament/School/Pages'), for: 'App\Filament\School\Pages')

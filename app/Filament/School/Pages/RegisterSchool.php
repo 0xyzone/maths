@@ -4,6 +4,7 @@ namespace App\Filament\School\Pages;
 
 use App\Models\School;
 use App\Notifications\SchoolVerifyEmailNotification;
+use App\Services\PanelNotificationService;
 use App\Support\StrongPassword;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse;
 use Filament\Auth\Pages\Register;
@@ -122,6 +123,8 @@ class RegisterSchool extends Register
         $school = $this->handleRegistration($data);
 
         $school->notify(new SchoolVerifyEmailNotification);
+
+        PanelNotificationService::schoolRegistered($school);
 
         Notification::make()
             ->success()

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Events\SchoolDataUpdated;
 use App\Models\Concerns\LogsModelActivity;
+use App\Services\PanelNotificationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,13 +38,49 @@ class Participant extends Model
 
     protected static function booted(): void
     {
+        static::created(function (Participant $participant): void {
+            self::dispatchParticipantNotification($participant, 'created');
+        });
+
+        static::updated(function (Participant $participant): void {
+            self::dispatchParticipantNotification($participant, 'updated');
+        });
+
         static::saved(function (Participant $participant): void {
             SchoolDataUpdated::dispatchSafely((int) $participant->school_id, 'participant');
         });
 
         static::deleted(function (Participant $participant): void {
             SchoolDataUpdated::dispatchSafely((int) $participant->school_id, 'participant');
+            self::dispatchParticipantNotification($participant, 'deleted');
         });
+    }
+
+    protected static function dispatchParticipantNotification(Participant $participant, string $action): void
+    {
+        $school = $participant->school;
+        if (! $school instanceof School) {
+            return;
+        }
+
+        if (auth('school')->check() && ! auth('web')->check()) {
+            PanelNotificationService::schoolParticipantChanged($school, $participant, $action);
+
+            return;
+        }
+
+        if (auth('web')->check()) {
+            $verb = match ($action) {
+                'created' => 'added',
+                'deleted' => 'removed',
+                default => 'updated',
+            };
+
+            PanelNotificationService::adminUpdatedSchoolOrParticipant(
+                $school,
+                "An administrator {$verb} participant {$participant->name}.",
+            );
+        }
     }
 
     public function school(): BelongsTo

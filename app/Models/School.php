@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Events\SchoolDataUpdated;
 use App\Models\Concerns\LogsModelActivity;
+use App\Services\PanelNotificationService;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -105,6 +106,45 @@ class School extends Authenticatable implements FilamentUser
 
         static::saved(function (School $school): void {
             SchoolDataUpdated::dispatchSafely((int) $school->getKey(), 'school');
+        });
+
+        static::updated(function (School $school): void {
+            if (! auth('web')->check() || $school->wasChanged('status') || $school->wasChanged('pending_logo')) {
+                return;
+            }
+
+            if ($school->wasChanged('registration_locked')) {
+                PanelNotificationService::schoolStatusOrAccessUpdated(
+                    $school,
+                    $school->registration_locked ? 'Participant Edits Locked' : 'Participant Edits Unlocked',
+                    $school->registration_locked
+                        ? 'An administrator locked participant additions and edits for your school.'
+                        : 'An administrator unlocked participant additions and edits for your school.',
+                    $school->registration_locked ? 'warning' : 'success',
+                );
+
+                return;
+            }
+
+            if ($school->wasChanged('is_active')) {
+                PanelNotificationService::schoolStatusOrAccessUpdated(
+                    $school,
+                    $school->is_active ? 'Portal Access Activated' : 'Portal Access Deactivated',
+                    $school->is_active
+                        ? 'Your /school portal login access has been activated by an administrator.'
+                        : 'Your /school portal login access has been deactivated by an administrator.',
+                    $school->is_active ? 'success' : 'warning',
+                );
+
+                return;
+            }
+
+            if ($school->wasChanged(['name', 'email', 'website', 'address', 'max_participants', 'logo'])) {
+                PanelNotificationService::adminUpdatedSchoolOrParticipant(
+                    $school,
+                    'An administrator updated your school profile or registration settings.',
+                );
+            }
         });
     }
 

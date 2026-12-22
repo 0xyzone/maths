@@ -33,6 +33,8 @@ class PortalPanelProvider extends PanelProvider
             ->login()
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth('full')
+            ->databaseNotifications()
+            ->databaseNotificationsPollingInterval(null)
             ->colors([
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
@@ -75,6 +77,12 @@ class PortalPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.password-strength-meter'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => auth('web')->check()
+                    ? view('components.live-panel-notifications', ['channel' => 'portal.notifications'])
+                    : '',
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

@@ -2,6 +2,7 @@
 
 use App\Console\Commands\DeployMaintenanceCommand;
 use App\Models\School;
+use App\Services\PanelNotificationService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,6 +25,8 @@ Route::get('/school/verify-email/{id}/{hash}', function (int $id, string $hash) 
                 ? School::STATUS_PENDING_APPROVAL
                 : $school->status,
         ])->save();
+
+        PanelNotificationService::schoolVerifiedEmail($school);
     }
 
     return view('school-verified', ['school' => $school]);
