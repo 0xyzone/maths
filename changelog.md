@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.18.2] - 2026-12-22
+
+### Fixed
+- Keep /school hero logo clean without border/background frame and make it larger
+
 ## [v0.18.1] - 2026-12-22
 
 ### Fixed

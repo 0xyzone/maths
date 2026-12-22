@@ -13,7 +13,7 @@
                     <img
                         src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($school->logo) }}"
                         alt="{{ $school->name }} logo"
-                        style="width: clamp(5.25rem, 8vw, 7rem); height: clamp(5.25rem, 8vw, 7rem); border-radius: 1.5rem; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 16px 34px -12px rgba(0,0,0,0.45); flex-shrink: 0;"
+                        style="width: clamp(6rem, 9vw, 8rem); height: clamp(6rem, 9vw, 8rem); object-fit: contain; background: transparent; border: none; box-shadow: none; flex-shrink: 0;"
                     >
                 @endif
 
