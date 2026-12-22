@@ -113,9 +113,14 @@ class SchoolLogoManagementTest extends TestCase
             ->assertStatus(200)
             ->assertSee('New Logo Pending Approval');
 
-        // Admin approves the pending logo
+        // Admin views EditSchool and approves the pending logo
         Filament::setCurrentPanel('portal');
         $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+        $this->actingAs($superAdmin, 'web')
+            ->get("/portal/schools/{$school->getRouteKey()}/edit")
+            ->assertStatus(200)
+            ->assertSee('Pending Logo (Awaiting Admin Approval)');
+
         Livewire::actingAs($superAdmin, 'web')
             ->test(EditSchool::class, ['record' => $school->getRouteKey()])
             ->callAction('approveLogo')

@@ -221,12 +221,23 @@
             const ruleEls = meter.querySelectorAll('.maths-pw-rule');
 
             if (value.length === 0) {
-                meter.setAttribute('data-state', 'idle');
-                badge.setAttribute('data-tone', 'idle');
-                badge.textContent = optional ? 'Optional on edit' : '0 / 5';
+                if (meter.getAttribute('data-state') !== 'idle') {
+                    meter.setAttribute('data-state', 'idle');
+                }
+                if (badge.getAttribute('data-tone') !== 'idle') {
+                    badge.setAttribute('data-tone', 'idle');
+                }
+                const idleLabel = optional ? 'Optional on edit' : '0 / 5';
+                if (badge.textContent !== idleLabel) {
+                    badge.textContent = idleLabel;
+                }
                 fill.style.width = '0%';
                 fill.style.background = '#94a3b8';
-                ruleEls.forEach((el) => el.setAttribute('data-met', 'idle'));
+                ruleEls.forEach((el) => {
+                    if (el.getAttribute('data-met') !== 'idle') {
+                        el.setAttribute('data-met', 'idle');
+                    }
+                });
                 input.setCustomValidity('');
                 return;
             }
@@ -239,41 +250,71 @@
             if (valid) {
                 meter.setAttribute('data-state', 'strong');
                 badge.setAttribute('data-tone', 'strong');
-                badge.textContent = 'Strong';
+                if (badge.textContent !== 'Strong') {
+                    badge.textContent = 'Strong';
+                }
                 fill.style.background = '#10b981';
                 input.setCustomValidity('');
             } else if (passed >= 3) {
+                const fairLabel = `Fair (${passed}/${total})`;
                 meter.setAttribute('data-state', 'weak');
                 badge.setAttribute('data-tone', 'fair');
-                badge.textContent = `Fair (${passed}/${total})`;
+                if (badge.textContent !== fairLabel) {
+                    badge.textContent = fairLabel;
+                }
                 fill.style.background = '#f59e0b';
                 input.setCustomValidity('Password must be 8-20 characters and include uppercase, lowercase, number, and special character.');
             } else {
+                const weakLabel = `Weak (${passed}/${total})`;
                 meter.setAttribute('data-state', 'weak');
                 badge.setAttribute('data-tone', 'weak');
-                badge.textContent = `Weak (${passed}/${total})`;
+                if (badge.textContent !== weakLabel) {
+                    badge.textContent = weakLabel;
+                }
                 fill.style.background = '#ef4444';
                 input.setCustomValidity('Password must be 8-20 characters and include uppercase, lowercase, number, and special character.');
             }
 
             ruleEls.forEach((el) => {
                 const key = el.getAttribute('data-rule');
-                el.setAttribute('data-met', results[key] ? 'true' : 'false');
+                const met = results[key] ? 'true' : 'false';
+                if (el.getAttribute('data-met') !== met) {
+                    el.setAttribute('data-met', met);
+                }
             });
         }
 
-        function scanAll() {
-            document.querySelectorAll('input[data-strong-password="true"]').forEach(renderMeter);
+        function mountUnmounted() {
+            document
+                .querySelectorAll('input[data-strong-password="true"]:not([data-pw-meter-mounted="1"])')
+                .forEach((input) => {
+                    input.setAttribute('data-pw-meter-mounted', '1');
+                    renderMeter(input);
+                });
+        }
+
+        function syncAll() {
+            document
+                .querySelectorAll('input[data-strong-password="true"]')
+                .forEach((input) => {
+                    if (input.getAttribute('data-pw-meter-mounted') !== '1' || input.dataset.pwLastValue !== input.value) {
+                        input.setAttribute('data-pw-meter-mounted', '1');
+                        input.dataset.pwLastValue = input.value;
+                        renderMeter(input);
+                    }
+                });
         }
 
         document.addEventListener('input', (event) => {
             if (event.target instanceof HTMLInputElement && event.target.matches('input[data-strong-password="true"]')) {
+                event.target.dataset.pwLastValue = event.target.value;
                 renderMeter(event.target);
             }
         });
 
         document.addEventListener('change', (event) => {
             if (event.target instanceof HTMLInputElement && event.target.matches('input[data-strong-password="true"]')) {
+                event.target.dataset.pwLastValue = event.target.value;
                 renderMeter(event.target);
             }
         });
@@ -308,7 +349,7 @@
         }, true);
 
         const observer = new MutationObserver(() => {
-            scanAll();
+            mountUnmounted();
         });
         observer.observe(document.body, { childList: true, subtree: true });
 
@@ -316,13 +357,13 @@
             if (window.Livewire?.hook) {
                 window.Livewire.hook('commit', ({ succeed }) => {
                     succeed(() => {
-                        requestAnimationFrame(scanAll);
+                        requestAnimationFrame(syncAll);
                     });
                 });
             }
         });
 
-        document.addEventListener('livewire:navigated', scanAll);
-        scanAll();
+        document.addEventListener('livewire:navigated', syncAll);
+        syncAll();
     })();
 </script>
