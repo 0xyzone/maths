@@ -183,20 +183,21 @@
 
     /* Speech-Bubble Popover anchored directly below the Topbar Bell Icon */
     @keyframes mathsBellBubbleOpen {
-        from {
+        0% {
             opacity: 0;
-            transform: translateY(-10px) scale(0.93);
+            transform: translate3d(0, -8px, 0) scale(0.92);
         }
-        to {
+        100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translate3d(0, 0, 0) scale(1);
         }
     }
 
+    /* Keep page & bell icon crisp (no full-screen blur/dimming for a popover) */
     .fi-modal.fi-no-database .fi-modal-close-overlay {
-        background: rgba(2, 6, 23, 0.28) !important;
-        backdrop-filter: blur(4px) !important;
-        -webkit-backdrop-filter: blur(4px) !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
 
     .fi-modal.fi-no-database .fi-modal-window {
@@ -206,13 +207,16 @@
         left: auto !important;
         bottom: auto !important;
         margin: 0 !important;
-        width: min(25rem, calc(100vw - 1.5rem)) !important;
+        width: min(23.5rem, calc(100vw - 1.5rem)) !important;
         height: auto !important;
-        max-height: min(32rem, calc(100dvh - 5.5rem)) !important;
+        max-height: min(31rem, calc(100dvh - 5.5rem)) !important;
         border-radius: 1.25rem !important;
         overflow: visible !important;
-        transform-origin: top right !important;
-        animation: mathsBellBubbleOpen 220ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        /* Override Filament slide-over horizontal translate-x-full so it blooms straight from the bell */
+        --tw-translate-x: 0px !important;
+        transform-origin: calc(100% - var(--bell-arrow-right, 1.45rem)) -6px !important;
+        animation: mathsBellBubbleOpen 240ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        transition: opacity 160ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
     .fi-modal.fi-no-database .fi-modal-window::before {
@@ -223,7 +227,7 @@
         width: 12px;
         height: 12px;
         transform: rotate(45deg);
-        background: rgba(255, 255, 255, 0.86);
+        background: rgba(255, 255, 255, 0.92);
         border-top: 1px solid rgba(15, 23, 42, 0.1);
         border-left: 1px solid rgba(15, 23, 42, 0.1);
         border-top-left-radius: 2px;
@@ -231,19 +235,25 @@
     }
 
     html.dark .fi-modal.fi-no-database .fi-modal-window::before {
-        background: rgba(11, 18, 34, 0.94);
-        border-top-color: rgba(255, 255, 255, 0.13);
-        border-left-color: rgba(255, 255, 255, 0.13);
+        background: rgba(11, 18, 34, 0.96);
+        border-top-color: rgba(255, 255, 255, 0.14);
+        border-left-color: rgba(255, 255, 255, 0.14);
     }
 
-    .fi-modal-header {
+    .fi-modal.fi-no-database .fi-modal-header {
         background: transparent !important;
-        padding: 1rem 1.25rem !important;
+        padding: 1rem 1.2rem 0.85rem !important;
         border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
     }
 
-    html.dark .fi-modal-header {
+    html.dark .fi-modal.fi-no-database .fi-modal-header {
         border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-header:has(.fi-modal-icon-ctn) {
+        border-bottom: none !important;
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
     }
 
     .fi-no-database .fi-modal-heading {
