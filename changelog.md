@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.18.6] - 2026-12-22
+
+### Fixed
+- Anchor notification drawer below bell icon as a frosted speech-bubble popover
+
 ## [v0.18.5] - 2026-12-22
 
 ### Fixed

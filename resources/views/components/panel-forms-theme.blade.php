@@ -170,7 +170,7 @@
     }
 
     @media (min-width: 640px) {
-        .fi-modal-slide-over .fi-modal-window {
+        .fi-modal-slide-over:not(.fi-no-database) .fi-modal-window {
             margin-top: 0.75rem !important;
             margin-bottom: 0.75rem !important;
             margin-inline-end: 0.75rem !important;
@@ -181,9 +181,64 @@
         }
     }
 
+    /* Speech-Bubble Popover anchored directly below the Topbar Bell Icon */
+    @keyframes mathsBellBubbleOpen {
+        from {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.93);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .fi-modal.fi-no-database .fi-modal-close-overlay {
+        background: rgba(2, 6, 23, 0.28) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-window {
+        position: fixed !important;
+        top: var(--bell-top, 4.15rem) !important;
+        right: var(--bell-right, 1rem) !important;
+        left: auto !important;
+        bottom: auto !important;
+        margin: 0 !important;
+        width: min(25rem, calc(100vw - 1.5rem)) !important;
+        height: auto !important;
+        max-height: min(32rem, calc(100dvh - 5.5rem)) !important;
+        border-radius: 1.25rem !important;
+        overflow: visible !important;
+        transform-origin: top right !important;
+        animation: mathsBellBubbleOpen 220ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-window::before {
+        content: "";
+        position: absolute;
+        top: -6.5px;
+        right: var(--bell-arrow-right, 1.45rem);
+        width: 12px;
+        height: 12px;
+        transform: rotate(45deg);
+        background: rgba(255, 255, 255, 0.86);
+        border-top: 1px solid rgba(15, 23, 42, 0.1);
+        border-left: 1px solid rgba(15, 23, 42, 0.1);
+        border-top-left-radius: 2px;
+        pointer-events: none;
+    }
+
+    html.dark .fi-modal.fi-no-database .fi-modal-window::before {
+        background: rgba(11, 18, 34, 0.94);
+        border-top-color: rgba(255, 255, 255, 0.13);
+        border-left-color: rgba(255, 255, 255, 0.13);
+    }
+
     .fi-modal-header {
         background: transparent !important;
-        padding: 1.15rem 1.35rem !important;
+        padding: 1rem 1.25rem !important;
         border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
     }
 
@@ -192,13 +247,15 @@
     }
 
     .fi-no-database .fi-modal-heading {
-        font-size: 1.35rem !important;
+        font-size: 1.2rem !important;
         font-weight: 300 !important;
         letter-spacing: -0.025em !important;
     }
 
     .fi-no-database .fi-modal-content {
-        padding: 1rem 1.15rem !important;
+        padding: 0.9rem 1rem !important;
+        max-height: min(24rem, calc(100dvh - 11rem)) !important;
+        overflow-y: auto !important;
     }
 
     .fi-no-notifications {

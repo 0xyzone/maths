@@ -174,5 +174,39 @@
             target.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
             target.style.setProperty('--my', (event.clientY - rect.top) + 'px');
         }, { passive: true });
+
+        function positionBellBubble() {
+            const trigger = document.querySelector('.fi-topbar .fi-no-database button, .fi-no-database-trigger');
+            if (!trigger) return;
+
+            const rect = trigger.getBoundingClientRect();
+            if (!rect.width && !rect.height) return;
+
+            const vw = window.innerWidth;
+            const bubbleWidth = Math.min(400, vw - 24);
+            const rightGap = Math.max(12, Math.min(vw - rect.right - 16, vw - bubbleWidth - 12));
+            const topPos = Math.round(rect.bottom + 12);
+            const bellCenterX = rect.left + rect.width / 2;
+            const bubbleRightX = vw - rightGap;
+            const arrowRight = Math.max(16, Math.min(bubbleWidth - 28, Math.round(bubbleRightX - bellCenterX - 6)));
+
+            document.documentElement.style.setProperty('--bell-top', topPos + 'px');
+            document.documentElement.style.setProperty('--bell-right', Math.round(rightGap) + 'px');
+            document.documentElement.style.setProperty('--bell-arrow-right', arrowRight + 'px');
+        }
+
+        document.addEventListener('click', (event) => {
+            if (event.target instanceof Element && event.target.closest('.fi-no-database')) {
+                positionBellBubble();
+            }
+        }, true);
+
+        window.addEventListener('x-modal-opened', (event) => {
+            if (event?.detail?.id === 'database-notifications') {
+                positionBellBubble();
+            }
+        });
+
+        window.addEventListener('resize', positionBellBubble, { passive: true });
     })();
 </script>
