@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.13.0] - 2026-12-22
+
+### Added
+- Added subtle global motion choreography, staggered card entrances, pointer-reactive specular glass sheen, and tactile micro-interactions across /portal and /school.
+
 ## [v0.12.3] - 2026-12-22
 
 ### Fixed
