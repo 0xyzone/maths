@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.3.0] - 2026-12-22
+
+### Added
+- Installed `spatie/laravel-activitylog` (`v5.1`) and added `LogsModelActivity` to `User`, `School`, `Participant`, and `Contact` to track who made what changes and when (excluding sensitive fields like `password` and `remember_token`).
+- Added read-only [ActionLogResource](app/Filament/Resources/ActionLogs/ActionLogResource.php) (`/portal/action-logs`) with filters by event/resource and an inspection modal showing previous vs. new field values.
+
 ## [v0.2.0] - 2026-12-22
 
 ### Added
