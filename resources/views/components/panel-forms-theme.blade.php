@@ -144,36 +144,43 @@
         }
     }
 
-    /* Frosted Glass Modals, Slide-Overs & Database Notifications */
+    /* Frosted Glass Modals, Floating Slide-Over & Notification Cards */
     .fi-modal-close-overlay {
-        background: rgba(2, 6, 23, 0.52) !important;
-        backdrop-filter: blur(8px) !important;
-        -webkit-backdrop-filter: blur(8px) !important;
+        background: rgba(2, 6, 23, 0.54) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
     }
 
     .fi-modal-window {
-        background: rgba(255, 255, 255, 0.78) !important;
-        backdrop-filter: blur(28px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+        background: rgba(255, 255, 255, 0.8) !important;
+        backdrop-filter: blur(30px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
         border: 1px solid rgba(15, 23, 42, 0.1) !important;
         box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.25) !important;
     }
 
     html.dark .fi-modal-window {
-        background: rgba(9, 14, 28, 0.78) !important;
+        background:
+            radial-gradient(ellipse 90% 35% at 80% 0%, {{ $accentSoft }}, transparent 65%),
+            rgba(8, 13, 26, 0.82) !important;
         border-color: rgba(255, 255, 255, 0.11) !important;
         box-shadow:
-            0 28px 70px -16px rgba(0, 0, 0, 0.68),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+            0 28px 70px -16px rgba(0, 0, 0, 0.72),
+            inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
     }
 
-    .fi-modal-slide-over .fi-modal-window {
-        border-radius: 1.25rem 0 0 1.25rem !important;
-        border-right: none !important;
+    @media (min-width: 640px) {
+        .fi-modal-slide-over .fi-modal-window {
+            margin: 0.75rem !important;
+            height: calc(100dvh - 1.5rem) !important;
+            max-height: calc(100dvh - 1.5rem) !important;
+            border-radius: 1.35rem !important;
+        }
     }
 
     .fi-modal-header {
         background: transparent !important;
+        padding: 1.15rem 1.35rem !important;
         border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
     }
 
@@ -182,34 +189,120 @@
     }
 
     .fi-no-database .fi-modal-heading {
+        font-size: 1.35rem !important;
         font-weight: 300 !important;
-        letter-spacing: -0.02em !important;
+        letter-spacing: -0.025em !important;
+    }
+
+    .fi-no-database .fi-modal-content {
+        padding: 1rem 1.15rem !important;
     }
 
     .fi-no-notifications {
-        gap: 0.7rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
     }
 
-    .fi-no-notification,
+    /* Single-layer glass notification cards (no double nested boxes) */
     .fi-no-notification-read-ctn,
     .fi-no-notification-unread-ctn {
-        background: rgba(255, 255, 255, 0.56) !important;
-        backdrop-filter: blur(16px) saturate(155%) !important;
-        -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+        position: relative !important;
+        overflow: hidden !important;
+        background: rgba(255, 255, 255, 0.62) !important;
+        backdrop-filter: blur(18px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
         border: 1px solid rgba(15, 23, 42, 0.08) !important;
-        border-radius: 1rem !important;
-        transition: border-color 180ms ease, transform 180ms ease !important;
+        border-radius: 1.05rem !important;
+        transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms ease, box-shadow 200ms ease !important;
     }
 
-    html.dark .fi-no-notification,
     html.dark .fi-no-notification-read-ctn,
     html.dark .fi-no-notification-unread-ctn {
-        background: rgba(15, 23, 42, 0.58) !important;
+        background: rgba(15, 23, 42, 0.56) !important;
         border-color: rgba(255, 255, 255, 0.09) !important;
     }
 
     .fi-no-notification-unread-ctn {
         border-color: {{ $accentGlow }} !important;
-        box-shadow: inset 3px 0 0 {{ $accent }}, 0 10px 24px -12px {{ $accentSoft }} !important;
+        box-shadow:
+            inset 3px 0 0 {{ $accent }},
+            0 10px 26px -14px {{ $accentSoft }} !important;
+    }
+
+    .fi-no-notification-read-ctn .fi-no-notification,
+    .fi-no-notification-unread-ctn .fi-no-notification {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0.95rem 1rem !important;
+    }
+
+    /* Pointer-reactive specular sheen on notification cards */
+    .fi-no-notification-read-ctn::after,
+    .fi-no-notification-unread-ctn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+            260px circle at var(--mx, 50%) var(--my, 50%),
+            rgba(255, 255, 255, 0.09),
+            transparent 62%
+        );
+        transition: opacity 200ms ease;
+    }
+
+    @media (hover: hover) {
+        .fi-no-notification-read-ctn:hover,
+        .fi-no-notification-unread-ctn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.22) !important;
+        }
+
+        .fi-no-notification-read-ctn:hover::after,
+        .fi-no-notification-unread-ctn:hover::after {
+            opacity: 1;
+        }
+    }
+
+    /* Clean pill styling for notification action links */
+    .fi-no-notification-actions .fi-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        padding: 0.24rem 0.68rem !important;
+        border-radius: 9999px !important;
+        background: {{ $accentSoft }} !important;
+        border: 1px solid {{ $accentGlow }} !important;
+        font-size: 0.74rem !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        transition: transform 140ms ease, filter 140ms ease !important;
+    }
+
+    .fi-no-notification-actions .fi-link:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.12);
+    }
+
+    /* Floating Live Toast Popups */
+    .fi-no:not(.fi-no-database) .fi-no-notification {
+        background: rgba(255, 255, 255, 0.84) !important;
+        backdrop-filter: blur(24px) saturate(170%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+        border: 1px solid {{ $accentGlow }} !important;
+        border-radius: 1.05rem !important;
+        box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28) !important;
+    }
+
+    html.dark .fi-no:not(.fi-no-database) .fi-no-notification {
+        background: rgba(10, 16, 31, 0.86) !important;
+        border-color: {{ $accentGlow }} !important;
+        box-shadow:
+            0 20px 44px -12px rgba(0, 0, 0, 0.65),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
     }
 </style>

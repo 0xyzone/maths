@@ -165,7 +165,7 @@
 
         document.addEventListener('pointermove', (event) => {
             const target = event.target instanceof Element
-                ? event.target.closest('.fi-wi-stats-overview-stat, .maths-glass-panel, .fi-section:not(.fi-section-not-contained)')
+                ? event.target.closest('.fi-wi-stats-overview-stat, .maths-glass-panel, .fi-section:not(.fi-section-not-contained), .fi-no-notification-read-ctn, .fi-no-notification-unread-ctn')
                 : null;
 
             if (!target) return;

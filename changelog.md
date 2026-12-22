@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.18.4] - 2026-12-22
+
+### Fixed
+- Polish slide-over notification drawer, remove nested card border, and add pointer-reactive glass sheen
+
 ## [v0.18.3] - 2026-12-22
 
 ### Fixed
