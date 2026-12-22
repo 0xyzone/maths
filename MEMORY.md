@@ -36,6 +36,8 @@ Read this file at the start of every task so you have immediate context without 
   - `public/favicon-prod.svg` & `public/favicon-local.svg` — Environment-specific **M** favicons (Cyan Blue for production, Grayed-out Slate for local).
   - `changelog.md` — Single source of truth for app version & release history.
   - `scripts/complete-task.sh` — Task completion script: commits/pushes to `origin main` and sends a notification to `https://ntfy.sh/maths-task`.
+  - `scripts/deploy.sh` — Smart production deploy script targeting SSH host `sb` (`spelli@209.42.27.149`, alias `maths` -> `/home/spelli/maths`), auto-detecting Composer/migration/Vite steps from `git diff` and notifying `ntfy.sh/maths-task`.
+  - `vite.config.js` & `resources/views/components/vite-hot-reload.blade.php` — Local HTTPS hot-reload on `https://maths.local` for Blade, CSS/JS, Livewire, and `app/Filament/**` when `npm run dev` is running.
 
 ## 3. Environment-Aware Branding Rules
 - **Production (`app()->environment('production')`)**:

@@ -12,6 +12,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'maths') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset($isProd ? 'favicon-prod.svg' : 'favicon-local.svg') }}">
+    <x-vite-hot-reload />
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body {

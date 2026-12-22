@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.4.0] - 2026-12-22
+
+### Added
+- Configured Vite HTTPS hot-reload (`maths.local` SSL + `app/Filament/**` & `app/Livewire/**` watch paths) via `components/vite-hot-reload.blade.php` across public pages and both Filament panels (`/portal` and `/school`) so pages auto-refresh on local code changes when `npm run dev` is running.
+- Added [scripts/deploy.sh](scripts/deploy.sh) for smart production deployment to `sb` (`spelli@209.42.27.149` / `/home/spelli/maths`), running only required Composer, migration, and Vite build steps from `git diff` and notifying `ntfy.sh/maths-task`.
+
 ## [v0.3.0] - 2026-12-22
 
 ### Added

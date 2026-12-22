@@ -37,6 +37,10 @@ class SchoolPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('components.brand-logo', ['inFilament' => true]))
             ->brandLogoHeight('2.25rem')
             ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => view('components.vite-hot-reload'),
+            )
+            ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.version-timeline-modal'),
             )
