@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.10.1] - 2026-12-22
+
+### Fixed
+- Added CreateAction to /school/participants and SchoolParticipantsWidget so schools can add participants, and redesigned the maintenance wall with glassmorphism and a 3D metallic shine emblem.
+
 ## [v0.10.0] - 2026-12-22
 
 ### Added

@@ -2,7 +2,10 @@
 
 namespace App\Filament\School\Widgets;
 
+use App\Filament\School\Resources\ParticipantResource;
 use App\Models\Participant;
+use Filament\Actions\Action;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -26,6 +29,13 @@ class SchoolParticipantsWidget extends TableWidget
             )
             ->paginated([5, 10, 25])
             ->defaultPaginationPageOption(5)
+            ->headerActions([
+                Action::make('createParticipant')
+                    ->label('New participant')
+                    ->icon(Heroicon::OutlinedPlus)
+                    ->url(fn (): string => ParticipantResource::getUrl('create'))
+                    ->visible(fn (): bool => ParticipantResource::canCreate()),
+            ])
             ->columns([
                 TextColumn::make('name')
                     ->searchable()

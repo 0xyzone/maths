@@ -138,6 +138,11 @@ class SchoolSelfRegistrationTest extends TestCase
         $school->update(['max_participants' => 1]);
 
         $this->actingAs($school, 'school')
+            ->get('/school/participants')
+            ->assertStatus(200)
+            ->assertSee('New participant');
+
+        $this->actingAs($school, 'school')
             ->get('/school/participants/create')
             ->assertStatus(200);
 
