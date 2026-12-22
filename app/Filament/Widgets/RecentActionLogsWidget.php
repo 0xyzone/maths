@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
+use Spatie\Activitylog\Models\Activity;
+
+class RecentActionLogsWidget extends TableWidget
+{
+    protected static ?int $sort = 3;
+
+    protected int|string|array $columnSpan = 'full';
+
+    protected static ?string $heading = 'Recent Action Logs';
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->query(
+                Activity::query()
+                    ->with('causer')
+                    ->latest('created_at')
+                    ->limit(6)
+            )
+            ->paginated(false)
+            ->columns([
+                TextColumn::make('created_at')
+                    ->label('When')
+                    ->since()
+                    ->tooltip(fn (Activity $record): string => $record->created_at?->toDateTimeString() ?? ''),
+                TextColumn::make('causer.name')
+                    ->label('Who')
+                    ->default('System'),
+                TextColumn::make('event')
+                    ->badge()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'created' => 'success',
+                        'updated' => 'warning',
+                        'deleted' => 'danger',
+                        default => 'gray',
+                    }),
+                TextColumn::make('log_name')
+                    ->label('Resource')
+                    ->badge()
+                    ->color('info'),
+                TextColumn::make('subject_type')
+                    ->label('Record')
+                    ->formatStateUsing(fn (?string $state, Activity $record): string => $state
+                        ? class_basename($state).' #'.$record->subject_id
+                        : '—'),
+                TextColumn::make('description')
+                    ->limit(45),
+            ]);
+    }
+}

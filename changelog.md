@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.7.0] - 2026-12-22
+
+### Changed
+- Removed default `AccountWidget` and `FilamentInfoWidget` from `/portal` Dashboard.
+
+### Added
+- Added domain-specific `/portal` dashboard widgets: `MathsStatsOverview` (Schools, Participants, Contacts, 24h Actions), `LatestSchoolsWidget`, and `RecentActionLogsWidget`.
+
 ## [v0.6.0] - 2026-12-22
 
 ### Added

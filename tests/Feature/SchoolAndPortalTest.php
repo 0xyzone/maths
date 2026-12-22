@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Widgets\LatestSchoolsWidget;
+use App\Filament\Widgets\MathsStatsOverview;
+use App\Filament\Widgets\RecentActionLogsWidget;
 use App\Models\Participant;
 use App\Models\School;
 use App\Models\User;
 use Database\Seeders\RoleAndAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class SchoolAndPortalTest extends TestCase
@@ -25,7 +29,24 @@ class SchoolAndPortalTest extends TestCase
 
         $this->actingAs($superAdmin, 'web')
             ->get('/portal')
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertSee('data-reverb-indicator', false)
+            ->assertDontSee('fi-filament-info-widget');
+
+        Livewire::actingAs($superAdmin)
+            ->test(MathsStatsOverview::class)
+            ->assertSee('Registered Schools')
+            ->assertSee('Participants')
+            ->assertSee('Contacts')
+            ->assertSee('Actions (24h)');
+
+        Livewire::actingAs($superAdmin)
+            ->test(LatestSchoolsWidget::class)
+            ->assertSee('Recently Registered Schools');
+
+        Livewire::actingAs($superAdmin)
+            ->test(RecentActionLogsWidget::class)
+            ->assertSee('Recent Action Logs');
 
         $this->actingAs($superAdmin, 'web')
             ->get('/portal/users')
