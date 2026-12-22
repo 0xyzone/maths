@@ -92,5 +92,6 @@
     </main>
 
     <x-version-timeline-modal />
+    <x-deploy-maintenance-wall />
 </body>
 </html>

@@ -47,6 +47,10 @@ class PortalPanelProvider extends PanelProvider
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.version-timeline-modal'),
             )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('components.deploy-maintenance-wall'),
+            )
             ->plugins([
                 FilamentShieldPlugin::make(),
                 FilamentShieldEnhancedPlugin::make(),

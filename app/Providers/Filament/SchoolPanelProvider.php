@@ -44,6 +44,10 @@ class SchoolPanelProvider extends PanelProvider
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.version-timeline-modal'),
             )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('components.deploy-maintenance-wall'),
+            )
             ->discoverResources(in: app_path('Filament/School/Resources'), for: 'App\Filament\School\Resources')
             ->discoverPages(in: app_path('Filament/School/Pages'), for: 'App\Filament\School\Pages')
             ->pages([

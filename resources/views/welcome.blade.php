@@ -56,7 +56,7 @@
         <div class="surface" style="max-width: 44rem; width: 100%; border-radius: 1.25rem; padding: 2.5rem; box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12);">
             <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $accentSoft }}; color: {{ $accent }}; margin-bottom: 1.25rem;">
                 <span style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: {{ $accent }};"></span>
-                {{-- <span>{{ $isProd ? 'Production Environment (Cyan Scheme)' : 'Local Environment (Grayed-out Scheme)' }}</span> --}}
+                <span>Welcome</span>
             </div>
 
             <h1 style="margin: 0 0 0.75rem; font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;">
@@ -87,5 +87,6 @@
     </main>
 
     <x-version-timeline-modal />
+    <x-deploy-maintenance-wall />
 </body>
 </html>

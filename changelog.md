@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.5.0] - 2026-12-22
+
+### Added
+- Installed and configured **Laravel Reverb** (`laravel/reverb` + `laravel-echo` + `pusher-js`) for native WebSockets on both local (`wss://maths.local/app` via MAMP Apache proxy) and production (`wss://maths.spellingbee.asia/app`).
+- Added live WebSocket deployment maintenance wall (`DeployMaintenanceUpdated` on `system.maintenance`, `php artisan deploy:maintenance <on|off>`, `/deploy-maintenance-status`, and `components/deploy-maintenance-wall.blade.php` across public pages, `/portal`, and `/school`).
+- Added [scripts/run_reverb.sh](scripts/run_reverb.sh) watchdog script with a `* * * * *` cronjob on `sb` (`spelli`) and wired `deploy:maintenance on/off` into [scripts/deploy.sh](scripts/deploy.sh).
+
 ## [v0.4.0] - 2026-12-22
 
 ### Added

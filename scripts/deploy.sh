@@ -75,6 +75,14 @@ if ! ssh -o BatchMode=yes -o ConnectTimeout=8 "$SSH_HOST" true 2>/dev/null; then
     exit 2
 fi
 
+info "Activating live WebSocket maintenance wall on ${SSH_HOST}..."
+ssh -o BatchMode=yes -o ConnectTimeout=10 "$SSH_HOST" bash -s <<'EOF' || true
+shopt -s expand_aliases
+[ -f ~/.bashrc ] && source ~/.bashrc || true
+maths || cd /home/spelli/maths
+php artisan deploy:maintenance on --message="Deploying a new update to maths. Please wait..." || true
+EOF
+
 info "Connecting to ${SSH_HOST} (alias: maths, branch: ${BRANCH})..."
 
 REMOTE_META=$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$SSH_HOST" bash -s -- "$BRANCH" <<'EOF'
@@ -108,6 +116,12 @@ NEW_HEAD=$(printf "%s\n" "$REMOTE_META" | awk -F= '/^NEW_HEAD=/{print $2}')
 CHANGED_FILES=$(printf "%s\n" "$REMOTE_META" | sed -n '/^---CHANGED_FILES_START---$/,/^---CHANGED_FILES_END---$/{//!p;}' | sed '/^$/d')
 
 if [ "$OLD_HEAD" = "$NEW_HEAD" ]; then
+    ssh -o BatchMode=yes -o ConnectTimeout=10 "$SSH_HOST" bash -s <<'EOF' || true
+shopt -s expand_aliases
+[ -f ~/.bashrc ] && source ~/.bashrc || true
+maths || cd /home/spelli/maths
+php artisan deploy:maintenance off || true
+EOF
     ok "Server already up to date at ${NEW_HEAD:0:7}."
     exit 0
 else
@@ -209,6 +223,12 @@ php artisan optimize:clear
 
 echo "-> php artisan optimize"
 php artisan optimize
+
+echo "-> ensuring Reverb is running"
+./scripts/run_reverb.sh || true
+
+echo "-> php artisan deploy:maintenance off"
+php artisan deploy:maintenance off || true
 EOF
 
 curl -fsS -o /dev/null \
