@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Support\StrongPassword;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
@@ -36,9 +37,11 @@ class UserForm
                                             ->password()
                                             ->revealable()
                                             ->required(fn (string $operation): bool => $operation === 'create')
+                                            ->rules(StrongPassword::rules())
+                                            ->extraInputAttributes(fn (string $operation): array => StrongPassword::inputAttributes($operation !== 'create'))
                                             ->dehydrated(fn (?string $state): bool => filled($state))
-                                            ->helperText('Leave blank on edit to keep the current password.')
-                                            ->maxLength(255)
+                                            ->helperText('8-20 chars with uppercase, lowercase, number, and special character. Leave blank on edit to keep current.')
+                                            ->maxLength(StrongPassword::MAX_LENGTH)
                                             ->columnSpanFull(),
                                     ]),
                             ]),

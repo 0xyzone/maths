@@ -4,6 +4,7 @@ namespace App\Filament\School\Pages;
 
 use App\Models\School;
 use App\Notifications\SchoolVerifyEmailNotification;
+use App\Support\StrongPassword;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse;
 use Filament\Auth\Pages\Register;
 use Filament\Forms\Components\Hidden;
@@ -67,7 +68,11 @@ class RegisterSchool extends Register
 
                 Section::make('Portal Password')
                     ->schema([
-                        $this->getPasswordFormComponent(),
+                        $this->getPasswordFormComponent()
+                            ->rules(StrongPassword::rules())
+                            ->maxLength(StrongPassword::MAX_LENGTH)
+                            ->extraInputAttributes(StrongPassword::inputAttributes())
+                            ->helperText('8-20 chars with uppercase, lowercase, number, and special character.'),
                         $this->getPasswordConfirmationFormComponent(),
                     ]),
 

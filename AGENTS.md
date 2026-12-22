@@ -173,4 +173,5 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 4. **Mandatory Task Completion (`git push` + `ntfy.sh`)**: At the end of every completed task, run `./scripts/complete-task.sh "Short summary of what was done"` to commit, push to `origin main`, and send a notification to `https://ntfy.sh/maths-task`.
 5. **Deploy Trigger**: Whenever the user says `deploy` (or asks to deploy), run `./scripts/deploy.sh` to deploy to the production server (`sb` / `spelli@209.42.27.149`). Ensure any local changes are committed and pushed to `origin main` first.
 6. **UI/UX Craft**: Activate the project-local skills in `.agents/skills/` / `.gemini/skills/` (`ui-ux-pro-max`, `unslop`, `motion-design`, `gsap-*`, `threejs-*`, `ui-styling`, `design-system`, `modern-web-guidance`) before building UI so interfaces look intentional and crafted.
+7. **Never Make Assumptions — Always Ask**: Never guess or assume unspecified requirements, validation rules, UI behavior, or design choices. Whenever the user's input is required or ambiguous, always ask the user first before implementing.
 </project-rules>

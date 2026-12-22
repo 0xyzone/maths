@@ -1,0 +1,328 @@
+<style>
+    .maths-pw-meter {
+        margin-top: 0.55rem;
+        padding: 0.72rem 0.85rem;
+        border-radius: 0.75rem;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: border-color 180ms ease, opacity 180ms ease;
+    }
+
+    .maths-pw-meter[data-state="strong"] {
+        border-color: rgba(16, 185, 129, 0.36);
+    }
+
+    .maths-pw-meter[data-state="weak"] {
+        border-color: rgba(239, 68, 68, 0.34);
+    }
+
+    .maths-pw-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    .maths-pw-title {
+        color: #94a3b8;
+    }
+
+    .maths-pw-badge {
+        padding: 0.1rem 0.48rem;
+        border-radius: 9999px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(148, 163, 184, 0.12);
+        color: #cbd5e1;
+        transition: all 180ms ease;
+    }
+
+    .maths-pw-badge[data-tone="weak"] {
+        border-color: rgba(239, 68, 68, 0.38);
+        background: rgba(239, 68, 68, 0.14);
+        color: #fca5a5;
+    }
+
+    .maths-pw-badge[data-tone="fair"] {
+        border-color: rgba(245, 158, 11, 0.38);
+        background: rgba(245, 158, 11, 0.14);
+        color: #fcd34d;
+    }
+
+    .maths-pw-badge[data-tone="strong"] {
+        border-color: rgba(16, 185, 129, 0.38);
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+    }
+
+    .maths-pw-track {
+        height: 4px;
+        width: 100%;
+        border-radius: 9999px;
+        background: rgba(148, 163, 184, 0.16);
+        overflow: hidden;
+        margin-bottom: 0.6rem;
+    }
+
+    .maths-pw-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 9999px;
+        background: #94a3b8;
+        transition: width 220ms cubic-bezier(0.2, 0, 0, 1), background-color 220ms ease;
+    }
+
+    .maths-pw-rules {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.32rem 0.65rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (max-width: 640px) {
+        .maths-pw-rules {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .maths-pw-rule {
+        display: flex;
+        align-items: center;
+        gap: 0.38rem;
+        font-size: 0.71rem;
+        color: #94a3b8;
+        transition: color 160ms ease;
+    }
+
+    .maths-pw-rule[data-met="true"] {
+        color: #6ee7b7;
+    }
+
+    .maths-pw-rule[data-met="false"] {
+        color: #fca5a5;
+    }
+
+    .maths-pw-dot {
+        width: 0.4rem;
+        height: 0.4rem;
+        border-radius: 9999px;
+        flex-shrink: 0;
+        background: rgba(148, 163, 184, 0.45);
+        transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .maths-pw-rule[data-met="true"] .maths-pw-dot {
+        background: #10b981;
+        transform: scale(1.1);
+    }
+
+    .maths-pw-rule[data-met="false"] .maths-pw-dot {
+        background: #ef4444;
+    }
+
+    @keyframes mathsPwShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-4px); }
+        40% { transform: translateX(4px); }
+        60% { transform: translateX(-3px); }
+        80% { transform: translateX(3px); }
+    }
+
+    .maths-pw-shake {
+        animation: mathsPwShake 320ms ease;
+    }
+</style>
+
+<script>
+    (function () {
+        if (window.__mathsStrongPasswordBound) return;
+        window.__mathsStrongPasswordBound = true;
+
+        const RULES = [
+            { key: 'len', label: '8-20 characters', test: (v) => v.length >= 8 && v.length <= 20 },
+            { key: 'upper', label: 'Uppercase (A-Z)', test: (v) => /[A-Z]/.test(v) },
+            { key: 'lower', label: 'Lowercase (a-z)', test: (v) => /[a-z]/.test(v) },
+            { key: 'digit', label: 'Number (0-9)', test: (v) => /[0-9]/.test(v) },
+            { key: 'symbol', label: 'Special (!@#$...)', test: (v) => /[^A-Za-z0-9]/.test(v) },
+        ];
+
+        function evaluate(value) {
+            const results = {};
+            let passed = 0;
+
+            for (const rule of RULES) {
+                const ok = rule.test(value);
+                results[rule.key] = ok;
+                if (ok) passed++;
+            }
+
+            return {
+                results,
+                passed,
+                total: RULES.length,
+                valid: passed === RULES.length,
+            };
+        }
+
+        function findAnchor(input) {
+            return input.closest('.fi-input-wrp') || input.parentElement || input;
+        }
+
+        function getOrMountMeter(input) {
+            const anchor = findAnchor(input);
+            const next = anchor.nextElementSibling;
+            if (next && next.classList.contains('maths-pw-meter')) {
+                return next;
+            }
+
+            const meter = document.createElement('div');
+            meter.className = 'maths-pw-meter';
+            meter.setAttribute('data-state', 'idle');
+            meter.innerHTML = `
+                <div class="maths-pw-header">
+                    <span class="maths-pw-title">Password Strength</span>
+                    <span class="maths-pw-badge" data-tone="idle">0 / 5</span>
+                </div>
+                <div class="maths-pw-track">
+                    <div class="maths-pw-fill"></div>
+                </div>
+                <ul class="maths-pw-rules">
+                    ${RULES.map((r) => `
+                        <li class="maths-pw-rule" data-rule="${r.key}" data-met="idle">
+                            <span class="maths-pw-dot"></span>
+                            <span>${r.label}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+
+            anchor.insertAdjacentElement('afterend', meter);
+            return meter;
+        }
+
+        function renderMeter(input) {
+            if (!input || !input.isConnected) return;
+
+            const meter = getOrMountMeter(input);
+            const value = input.value || '';
+            const optional = input.getAttribute('data-password-optional') === 'true';
+
+            const badge = meter.querySelector('.maths-pw-badge');
+            const fill = meter.querySelector('.maths-pw-fill');
+            const ruleEls = meter.querySelectorAll('.maths-pw-rule');
+
+            if (value.length === 0) {
+                meter.setAttribute('data-state', 'idle');
+                badge.setAttribute('data-tone', 'idle');
+                badge.textContent = optional ? 'Optional on edit' : '0 / 5';
+                fill.style.width = '0%';
+                fill.style.background = '#94a3b8';
+                ruleEls.forEach((el) => el.setAttribute('data-met', 'idle'));
+                input.setCustomValidity('');
+                return;
+            }
+
+            const { results, passed, total, valid } = evaluate(value);
+            const pct = Math.round((passed / total) * 100);
+
+            fill.style.width = pct + '%';
+
+            if (valid) {
+                meter.setAttribute('data-state', 'strong');
+                badge.setAttribute('data-tone', 'strong');
+                badge.textContent = 'Strong';
+                fill.style.background = '#10b981';
+                input.setCustomValidity('');
+            } else if (passed >= 3) {
+                meter.setAttribute('data-state', 'weak');
+                badge.setAttribute('data-tone', 'fair');
+                badge.textContent = `Fair (${passed}/${total})`;
+                fill.style.background = '#f59e0b';
+                input.setCustomValidity('Password must be 8-20 characters and include uppercase, lowercase, number, and special character.');
+            } else {
+                meter.setAttribute('data-state', 'weak');
+                badge.setAttribute('data-tone', 'weak');
+                badge.textContent = `Weak (${passed}/${total})`;
+                fill.style.background = '#ef4444';
+                input.setCustomValidity('Password must be 8-20 characters and include uppercase, lowercase, number, and special character.');
+            }
+
+            ruleEls.forEach((el) => {
+                const key = el.getAttribute('data-rule');
+                el.setAttribute('data-met', results[key] ? 'true' : 'false');
+            });
+        }
+
+        function scanAll() {
+            document.querySelectorAll('input[data-strong-password="true"]').forEach(renderMeter);
+        }
+
+        document.addEventListener('input', (event) => {
+            if (event.target instanceof HTMLInputElement && event.target.matches('input[data-strong-password="true"]')) {
+                renderMeter(event.target);
+            }
+        });
+
+        document.addEventListener('change', (event) => {
+            if (event.target instanceof HTMLInputElement && event.target.matches('input[data-strong-password="true"]')) {
+                renderMeter(event.target);
+            }
+        });
+
+        document.addEventListener('submit', (event) => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement)) return;
+
+            const inputs = form.querySelectorAll('input[data-strong-password="true"]');
+            for (const input of inputs) {
+                const value = input.value || '';
+                const optional = input.getAttribute('data-password-optional') === 'true';
+
+                if (value.length === 0 && optional) {
+                    continue;
+                }
+
+                const { valid } = evaluate(value);
+                if (!valid) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    renderMeter(input);
+
+                    const meter = getOrMountMeter(input);
+                    meter.classList.remove('maths-pw-shake');
+                    void meter.offsetWidth;
+                    meter.classList.add('maths-pw-shake');
+                    input.focus();
+                    return;
+                }
+            }
+        }, true);
+
+        const observer = new MutationObserver(() => {
+            scanAll();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        document.addEventListener('livewire:init', () => {
+            if (window.Livewire?.hook) {
+                window.Livewire.hook('commit', ({ succeed }) => {
+                    succeed(() => {
+                        requestAnimationFrame(scanAll);
+                    });
+                });
+            }
+        });
+
+        document.addEventListener('livewire:navigated', scanAll);
+        scanAll();
+    })();
+</script>

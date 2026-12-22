@@ -11,6 +11,7 @@ use App\Filament\Resources\Schools\Schemas\SchoolForm;
 use App\Filament\Resources\Schools\Tables\SchoolsTable;
 use App\Models\School;
 use App\Notifications\SchoolApprovedNotification;
+use App\Support\StrongPassword;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -21,7 +22,6 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Support\Str;
 
 class SchoolResource extends Resource
 {
@@ -141,13 +141,15 @@ class SchoolResource extends Resource
                     ->password()
                     ->revealable()
                     ->required()
-                    ->minLength(6)
-                    ->maxLength(255)
+                    ->rules(StrongPassword::rules())
+                    ->extraInputAttributes(StrongPassword::inputAttributes())
+                    ->maxLength(StrongPassword::MAX_LENGTH)
+                    ->helperText('8-20 chars with uppercase, lowercase, number, and special character.')
                     ->suffixAction(
                         Action::make('generateResetPassword')
                             ->icon(Heroicon::OutlinedSparkles)
                             ->tooltip('Generate strong password')
-                            ->action(fn (Set $set) => $set('new_password', Str::password(12, symbols: false)))
+                            ->action(fn (Set $set) => $set('new_password', StrongPassword::generate()))
                     ),
             ])
             ->action(function (School $record, array $data): void {

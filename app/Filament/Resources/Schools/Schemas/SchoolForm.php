@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Schools\Schemas;
 
 use App\Filament\Support\ContactRepeaterSchema;
 use App\Models\School;
+use App\Support\StrongPassword;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -17,7 +18,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Str;
 
 class SchoolForm
 {
@@ -107,15 +107,17 @@ class SchoolForm
                                             ->revealable()
                                             ->visible(fn (Get $get): bool => (bool) $get('is_active'))
                                             ->required(fn (Get $get, ?School $record): bool => (bool) $get('is_active') && blank($record?->password))
+                                            ->rules(StrongPassword::rules())
+                                            ->extraInputAttributes(fn (?School $record): array => StrongPassword::inputAttributes(filled($record?->password)))
                                             ->dehydrated(fn (?string $state): bool => filled($state))
                                             ->suffixAction(
                                                 Action::make('generatePassword')
                                                     ->icon(Heroicon::OutlinedSparkles)
                                                     ->tooltip('Generate strong password')
-                                                    ->action(fn (Set $set) => $set('password', Str::password(12, symbols: false)))
+                                                    ->action(fn (Set $set) => $set('password', StrongPassword::generate()))
                                             )
-                                            ->helperText('Leave blank on edit to keep the existing password.')
-                                            ->maxLength(255),
+                                            ->helperText('8-20 chars with uppercase, lowercase, number, and special character. Leave blank on edit to keep existing.')
+                                            ->maxLength(StrongPassword::MAX_LENGTH),
                                         TextInput::make('max_participants')
                                             ->label('Max Participants Cap')
                                             ->numeric()

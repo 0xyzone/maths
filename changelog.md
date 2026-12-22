@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.16.0] - 2026-12-22
+
+### Added
+- Add live strong password validation (8-20 chars, mixed case, number, symbol) across all password forms
+
 ## [v0.15.1] - 2026-12-22
 
 ### Fixed

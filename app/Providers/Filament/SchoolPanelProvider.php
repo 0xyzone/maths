@@ -69,6 +69,10 @@ class SchoolPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
+                fn () => view('components.password-strength-meter'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
                 fn () => view('components.school-realtime-sync'),
             )
             ->discoverResources(in: app_path('Filament/School/Resources'), for: 'App\Filament\School\Resources')

@@ -254,11 +254,11 @@ class SchoolAndPortalTest extends TestCase
         Livewire::actingAs($superAdmin)
             ->test(EditSchool::class, ['record' => $school->getRouteKey()])
             ->callAction('resetPassword', data: [
-                'new_password' => 'NewSecret123',
+                'new_password' => 'NewSecret123!',
             ])
             ->assertHasNoActionErrors();
 
-        $this->assertTrue(Hash::check('NewSecret123', $school->fresh()->password));
+        $this->assertTrue(Hash::check('NewSecret123!', $school->fresh()->password));
     }
 
     public function test_portal_widgets_respect_shield_permissions(): void

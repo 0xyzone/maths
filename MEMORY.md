@@ -2,6 +2,8 @@
 
 Read this file at the start of every task so you have immediate context without scanning the entire repository. Update this file whenever you add major features, routes, models, Filament resources, or architectural changes.
 
+> **Core Directive**: Never make assumptions. Always ask the user whenever their input or clarification is required before implementing.
+
 ## 1. Tech Stack & Environment
 - **Framework**: Laravel `^13.17` on PHP `8.4`
 - **Admin / Portal**: Filament `^5.0` (`PortalPanelProvider` at `app/Providers/Filament/PortalPanelProvider.php`, path `/portal`)
