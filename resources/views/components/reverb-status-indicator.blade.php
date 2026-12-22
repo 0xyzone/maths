@@ -1,3 +1,10 @@
+@php
+    $webUser = auth('web')->user();
+    $canViewReverbIndicator = $webUser instanceof \App\Models\User
+        && $webUser->hasAnyRole(['super_admin', 'admin']);
+@endphp
+
+@if ($canViewReverbIndicator)
 <span
     data-reverb-indicator
     title="WebSocket Server Status"
@@ -69,3 +76,4 @@
         }
     })();
 </script>
+@endif

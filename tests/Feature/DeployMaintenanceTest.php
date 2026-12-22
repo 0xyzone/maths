@@ -3,11 +3,17 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\DeployMaintenanceCommand;
+use App\Models\School;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class DeployMaintenanceTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function tearDown(): void
     {
         $flagPath = DeployMaintenanceCommand::flagPath();
@@ -50,17 +56,17 @@ class DeployMaintenanceTest extends TestCase
             ->assertJson(['active' => false]);
     }
 
-    public function test_pages_render_deploy_maintenance_wall_and_reverb_indicator(): void
+    public function test_pages_render_deploy_maintenance_wall_and_reverb_indicator_only_for_admins(): void
     {
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('maths-deploy-maintenance-wall', false)
-            ->assertSee('data-reverb-indicator', false);
+            ->assertDontSee('title="WebSocket Server Status"', false);
 
         $this->get('/changelog')
             ->assertStatus(200)
             ->assertSee('maths-deploy-maintenance-wall', false)
-            ->assertSee('data-reverb-indicator', false);
+            ->assertDontSee('title="WebSocket Server Status"', false);
 
         $this->get('/portal/login')
             ->assertStatus(200)
@@ -69,5 +75,42 @@ class DeployMaintenanceTest extends TestCase
         $this->get('/school/login')
             ->assertStatus(200)
             ->assertSee('maths-deploy-maintenance-wall', false);
+
+        $regularUser = User::factory()->create();
+        $this->actingAs($regularUser, 'web')
+            ->get('/')
+            ->assertStatus(200)
+            ->assertDontSee('title="WebSocket Server Status"', false);
+
+        $adminUser = User::factory()->create();
+        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $adminUser->assignRole($adminRole);
+
+        $this->actingAs($adminUser, 'web')
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('title="WebSocket Server Status"', false);
+
+        $superAdmin = User::factory()->create();
+        $superAdminRole = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        $superAdmin->assignRole($superAdminRole);
+        $this->actingAs($superAdmin, 'web')
+            ->get('/changelog')
+            ->assertStatus(200)
+            ->assertSee('title="WebSocket Server Status"', false);
+
+        auth('web')->logout();
+
+        $school = School::create([
+            'name' => 'Indicator Visibility School',
+            'email' => 'indicator-visibility@example.edu',
+            'password' => 'secret123',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($school, 'school')
+            ->get('/school')
+            ->assertStatus(200)
+            ->assertDontSee('title="WebSocket Server Status"', false);
     }
 }
