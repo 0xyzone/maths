@@ -9,6 +9,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 
 class ParticipantFormSchema
@@ -82,16 +83,18 @@ class ParticipantFormSchema
                                         ->maxDate(now())
                                         ->live()
                                         ->afterStateUpdated(function (?string $state, Set $set): void {
-                                            if (filled($state)) {
-                                                $set('age', Carbon::parse($state)->age);
-                                            }
+                                            $set('age', filled($state) ? Carbon::parse($state)->age : null);
                                         }),
                                     TextInput::make('age')
                                         ->label('Age')
                                         ->numeric()
-                                        ->minValue(1)
-                                        ->maxValue(100)
-                                        ->helperText('Auto-calculated from Date of Birth, or enter directly.'),
+                                        ->disabled()
+                                        ->dehydrated(true)
+                                        ->visible(fn (Get $get): bool => filled($get('date_of_birth')))
+                                        ->extraInputAttributes([
+                                            'style' => 'opacity: 0.65; cursor: not-allowed;',
+                                        ])
+                                        ->helperText('Automatically calculated from Date of Birth.'),
                                 ]),
                         ]),
                 ]),

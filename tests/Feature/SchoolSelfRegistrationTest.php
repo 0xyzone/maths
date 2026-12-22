@@ -152,7 +152,7 @@ class SchoolSelfRegistrationTest extends TestCase
             ->fillForm([
                 'name' => 'Student One',
                 'grade' => 'Grade 10',
-                'age' => 15,
+                'date_of_birth' => now()->subYears(15)->toDateString(),
                 'contacts' => [
                     [
                         'relation' => 'Mother',

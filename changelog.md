@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.14.4] - 2026-12-22
+
+### Fixed
+- Made Participant Age field hidden until Date of Birth is picked, disabled/grayed out from direct input, and auto-calculated from Date of Birth.
+
 ## [v0.14.3] - 2026-12-22
 
 ### Fixed
