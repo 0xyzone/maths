@@ -1,17 +1,17 @@
 @php
     $isProd = app()->environment('production');
-    $glowPrimary = $isProd ? 'rgba(6, 182, 212, 0.11)' : 'rgba(100, 116, 139, 0.12)';
-    $glowAccent = $isProd ? 'rgba(14, 165, 233, 0.08)' : 'rgba(71, 85, 105, 0.08)';
+    $glowPrimary = $isProd ? 'rgba(6, 182, 212, 0.22)' : 'rgba(148, 163, 184, 0.16)';
+    $glowAccent = $isProd ? 'rgba(56, 189, 248, 0.14)' : 'rgba(100, 116, 139, 0.12)';
 @endphp
 
 <style>
     /* Frosted Glass Command-Center Theme for /portal (distinct from /school) */
     body.fi-body {
-        background-color: #f1f5f9 !important;
+        background-color: #eef2f7 !important;
         background-image:
-            radial-gradient(ellipse 70% 45% at 85% 0%, {{ $glowPrimary }}, transparent 55%),
-            radial-gradient(ellipse 55% 40% at 10% 95%, {{ $glowAccent }}, transparent 55%),
-            radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px) !important;
+            radial-gradient(ellipse 65% 45% at 85% 0%, {{ $glowPrimary }}, transparent 58%),
+            radial-gradient(ellipse 55% 45% at 15% 95%, {{ $glowAccent }}, transparent 58%),
+            radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px) !important;
         background-size: 100% 100%, 100% 100%, 26px 26px !important;
         background-attachment: fixed !important;
     }
@@ -19,9 +19,9 @@
     html.dark body.fi-body {
         background-color: #03060d !important;
         background-image:
-            radial-gradient(ellipse 70% 45% at 85% 0%, {{ $glowPrimary }}, transparent 55%),
-            radial-gradient(ellipse 55% 40% at 10% 95%, {{ $glowAccent }}, transparent 55%),
-            radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px) !important;
+            radial-gradient(ellipse 65% 45% at 82% 4%, {{ $glowPrimary }}, transparent 58%),
+            radial-gradient(ellipse 55% 45% at 18% 92%, {{ $glowAccent }}, transparent 58%),
+            radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px) !important;
         background-size: 100% 100%, 100% 100%, 26px 26px !important;
         background-attachment: fixed !important;
     }
@@ -29,21 +29,21 @@
     /* Frosted Glass Sidebar & Topbar */
     .fi-sidebar,
     .fi-topbar {
-        background: rgba(255, 255, 255, 0.68) !important;
-        backdrop-filter: blur(24px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+        background: rgba(255, 255, 255, 0.62) !important;
+        backdrop-filter: blur(26px) saturate(170%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
         border-color: rgba(15, 23, 42, 0.08) !important;
     }
 
     html.dark .fi-sidebar,
     html.dark .fi-topbar {
-        background: rgba(7, 11, 20, 0.62) !important;
-        border-color: rgba(255, 255, 255, 0.08) !important;
+        background: rgba(7, 11, 22, 0.55) !important;
+        border-color: rgba(255, 255, 255, 0.09) !important;
     }
 
     /* Gigantic Ultra-Thin Command Titles */
     .fi-header-heading {
-        font-size: clamp(2.35rem, 4.6vw, 3.85rem) !important;
+        font-size: clamp(2.4rem, 4.6vw, 3.85rem) !important;
         font-weight: 200 !important;
         letter-spacing: -0.04em !important;
         line-height: 1.06 !important;
@@ -51,39 +51,43 @@
 
     /* Ultra-Thin Stat Numbers */
     .fi-wi-stats-overview-stat-value {
-        font-size: clamp(2rem, 3.2vw, 2.75rem) !important;
+        font-size: clamp(2.1rem, 3.4vw, 2.85rem) !important;
         font-weight: 200 !important;
         letter-spacing: -0.04em !important;
     }
 
-    /* Frosted Glass Cards, Tables, Widgets, & Auth */
-    .fi-section,
+    /* Frosted Glass Cards, Tables, Widgets, & Auth (excluding non-contained wrappers) */
+    .fi-section:not(.fi-section-not-contained),
     .fi-ta-ctn,
     .fi-wi-stats-overview-stat,
     .fi-simple-main {
-        background: rgba(255, 255, 255, 0.72) !important;
-        backdrop-filter: blur(24px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        background: rgba(255, 255, 255, 0.66) !important;
+        backdrop-filter: blur(26px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65) !important;
         border-radius: 1.25rem !important;
-        box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+        box-shadow: 0 8px 28px -8px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
     }
 
-    html.dark .fi-section,
+    html.dark .fi-section:not(.fi-section-not-contained),
     html.dark .fi-ta-ctn,
     html.dark .fi-wi-stats-overview-stat,
     html.dark .fi-simple-main {
-        background: rgba(13, 19, 33, 0.55) !important;
-        border: 1px solid rgba(255, 255, 255, 0.09) !important;
-        box-shadow: 0 6px 24px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        background: rgba(255, 255, 255, 0.055) !important;
+        backdrop-filter: blur(26px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 8px 28px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
     }
 
-    .fi-ta-header-ctn,
-    .fi-ta-table thead tr,
+    /* Ensure non-contained widget sections never render an outer box */
+    .fi-section-not-contained,
+    html.dark .fi-section-not-contained,
     .fi-wi-stats-overview .fi-section,
+    html.dark .fi-wi-stats-overview .fi-section,
     .fi-wi-stats-overview .fi-section-content-ctn,
-    .fi-wi-table .fi-section,
-    .fi-section .fi-section {
+    .fi-ta-header-ctn,
+    .fi-ta-table thead tr {
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;

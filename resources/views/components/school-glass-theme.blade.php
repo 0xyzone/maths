@@ -44,8 +44,8 @@
         line-height: 1.05 !important;
     }
 
-    /* Frosted Glass Cards, Tables, & Auth Panels */
-    .fi-section,
+    /* Frosted Glass Cards, Tables, & Auth Panels (excluding non-contained wrappers) */
+    .fi-section:not(.fi-section-not-contained),
     .fi-ta-ctn,
     .fi-wi-stats-overview-stat,
     .fi-simple-main {
@@ -54,21 +54,24 @@
         -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
         border: 1px solid rgba(15, 23, 42, 0.08) !important;
         border-radius: 1.35rem !important;
-        box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+        box-shadow: 0 8px 28px -8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
     }
 
-    html.dark .fi-section,
+    html.dark .fi-section:not(.fi-section-not-contained),
     html.dark .fi-ta-ctn,
     html.dark .fi-wi-stats-overview-stat,
     html.dark .fi-simple-main {
-        background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+        background: rgba(255, 255, 255, 0.055) !important;
         border: 1px solid rgba(255, 255, 255, 0.11) !important;
-        box-shadow: 0 24px 55px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+        box-shadow: 0 8px 28px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     }
 
+    .fi-section-not-contained,
+    html.dark .fi-section-not-contained,
     .fi-ta-header-ctn,
     .fi-ta-table thead tr,
     .fi-wi-stats-overview .fi-section,
+    html.dark .fi-wi-stats-overview .fi-section,
     .fi-wi-stats-overview .fi-section-content-ctn,
     .fi-wi-table .fi-section,
     .fi-section .fi-section {
