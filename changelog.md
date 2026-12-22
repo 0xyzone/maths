@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.6.0] - 2026-12-22
+
+### Added
+- Added a live **WebSocket Server Status** indicator (`WS Live` / `WS Connecting` / `WS Offline`) in the top bar across public pages (`/`, `/changelog`) and both Filament panels (`/portal`, `/school`).
+
 ## [v0.5.0] - 2026-12-22
 
 ### Added

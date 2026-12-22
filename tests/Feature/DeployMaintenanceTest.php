@@ -50,11 +50,17 @@ class DeployMaintenanceTest extends TestCase
             ->assertJson(['active' => false]);
     }
 
-    public function test_pages_render_deploy_maintenance_wall_container(): void
+    public function test_pages_render_deploy_maintenance_wall_and_reverb_indicator(): void
     {
         $this->get('/')
             ->assertStatus(200)
-            ->assertSee('maths-deploy-maintenance-wall', false);
+            ->assertSee('maths-deploy-maintenance-wall', false)
+            ->assertSee('data-reverb-indicator', false);
+
+        $this->get('/changelog')
+            ->assertStatus(200)
+            ->assertSee('maths-deploy-maintenance-wall', false)
+            ->assertSee('data-reverb-indicator', false);
 
         $this->get('/portal/login')
             ->assertStatus(200)

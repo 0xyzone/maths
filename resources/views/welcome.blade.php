@@ -43,7 +43,8 @@
             <a href="{{ url('/') }}" style="text-decoration: none; color: inherit;">
                 <x-brand-logo />
             </a>
-            <nav style="display: flex; align-items: center; gap: 1rem; font-size: 0.875rem; font-weight: 500;">
+            <nav style="display: flex; align-items: center; gap: 0.85rem; font-size: 0.875rem; font-weight: 500;">
+                <x-reverb-status-indicator />
                 <a href="{{ url('/changelog') }}" style="color: inherit; text-decoration: none; opacity: 0.82;">Changelog</a>
                 <a href="{{ url('/portal') }}" style="padding: 0.45rem 0.95rem; border-radius: 0.5rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-weight: 600;">
                     Open Portal

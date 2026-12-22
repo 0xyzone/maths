@@ -41,6 +41,10 @@ class SchoolPanelProvider extends PanelProvider
                 fn () => view('components.vite-hot-reload'),
             )
             ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn () => view('components.reverb-status-indicator'),
+            )
+            ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.version-timeline-modal'),
             )
