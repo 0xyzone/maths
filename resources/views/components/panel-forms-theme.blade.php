@@ -171,7 +171,10 @@
 
     @media (min-width: 640px) {
         .fi-modal-slide-over .fi-modal-window {
-            margin: 0.75rem !important;
+            margin-top: 0.75rem !important;
+            margin-bottom: 0.75rem !important;
+            margin-inline-end: 0.75rem !important;
+            margin-inline-start: auto !important;
             height: calc(100dvh - 1.5rem) !important;
             max-height: calc(100dvh - 1.5rem) !important;
             border-radius: 1.35rem !important;
