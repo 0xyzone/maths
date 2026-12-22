@@ -34,7 +34,6 @@
 
     .fi-wi-stats-overview-stat,
     .maths-glass-panel,
-    .fi-section:not(.fi-section-not-contained),
     .fi-ta-ctn {
         position: relative;
         overflow: hidden;
@@ -43,6 +42,18 @@
             border-color 240ms cubic-bezier(0.2, 0, 0, 1),
             box-shadow 240ms cubic-bezier(0.2, 0, 0, 1);
         animation: mathsFadeRise 380ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+    }
+
+    .fi-section:not(.fi-section-not-contained) {
+        position: relative;
+        overflow: visible !important;
+        transition:
+            border-color 240ms cubic-bezier(0.2, 0, 0, 1),
+            box-shadow 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .fi-section:not(.fi-section-not-contained):focus-within {
+        z-index: 40;
     }
 
     /* Subtle stagger for stat cards */

@@ -45,7 +45,8 @@
     .fi-select-panel,
     .fi-fo-select .choices__list--dropdown,
     .fi-fo-date-time-picker-panel {
-        background: rgba(255, 255, 255, 0.88) !important;
+        z-index: 60 !important;
+        background: rgba(255, 255, 255, 0.96) !important;
         backdrop-filter: blur(26px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
         border: 1px solid rgba(15, 23, 42, 0.12) !important;
@@ -57,9 +58,9 @@
     html.dark .fi-select-panel,
     html.dark .fi-fo-select .choices__list--dropdown,
     html.dark .fi-fo-date-time-picker-panel {
-        background: rgba(11, 17, 30, 0.86) !important;
+        background: rgba(11, 17, 30, 0.96) !important;
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        box-shadow: 0 26px 55px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 26px 55px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
     }
 
     .fi-select-option:hover,
