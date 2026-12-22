@@ -73,9 +73,9 @@
     html.dark .fi-ta-ctn,
     html.dark .fi-wi-stats-overview-stat,
     html.dark .fi-simple-main {
-        background: linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        box-shadow: 0 24px 55px -20px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        background: rgba(13, 19, 33, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        box-shadow: 0 6px 24px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
     }
 
     .fi-ta-header-ctn,

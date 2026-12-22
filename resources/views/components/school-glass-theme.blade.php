@@ -93,9 +93,9 @@
     }
 
     html.dark .maths-glass-panel {
-        background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.11);
-        box-shadow: 0 24px 55px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        background: rgba(13, 19, 33, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 6px 24px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .maths-thin-display {

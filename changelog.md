@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.12.2] - 2026-12-22
+
+### Fixed
+- Refined frosted glass card shadows and backgrounds to eliminate dark shadow artifacts under stat widgets.
+
 ## [v0.12.1] - 2026-12-22
 
 ### Fixed
