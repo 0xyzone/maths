@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ### Added
 - Added a live **WebSocket Server Status** indicator (`WS Live` / `WS Connecting` / `WS Offline`) in the top bar across public pages (`/`, `/changelog`) and both Filament panels (`/portal`, `/school`).
+- Added `.htaccess` WebSocket proxy rules (`^app` -> `ws://127.0.0.1:8080/app`) for shared cPanel hosting compatibility without root Apache config.
 
 ## [v0.5.0] - 2026-12-22
 
