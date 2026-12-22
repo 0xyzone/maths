@@ -31,6 +31,8 @@ class PortalPanelProvider extends PanelProvider
             ->id('portal')
             ->path('portal')
             ->login()
+            ->sidebarCollapsibleOnDesktop()
+            ->maxContentWidth('full')
             ->colors([
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
@@ -45,6 +47,10 @@ class PortalPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => view('components.vite-hot-reload'),
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => view('components.portal-glass-theme'),
             )
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
