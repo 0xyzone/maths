@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.18.3] - 2026-12-22
+
+### Fixed
+- Apply frosted glassmorphism theme to slide-over modals and database notifications
+
 ## [v0.18.2] - 2026-12-22
 
 ### Fixed

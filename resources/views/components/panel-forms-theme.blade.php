@@ -143,4 +143,73 @@
             font-size: 0.65rem !important;
         }
     }
+
+    /* Frosted Glass Modals, Slide-Overs & Database Notifications */
+    .fi-modal-close-overlay {
+        background: rgba(2, 6, 23, 0.52) !important;
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
+    }
+
+    .fi-modal-window {
+        background: rgba(255, 255, 255, 0.78) !important;
+        backdrop-filter: blur(28px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+        border: 1px solid rgba(15, 23, 42, 0.1) !important;
+        box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.25) !important;
+    }
+
+    html.dark .fi-modal-window {
+        background: rgba(9, 14, 28, 0.78) !important;
+        border-color: rgba(255, 255, 255, 0.11) !important;
+        box-shadow:
+            0 28px 70px -16px rgba(0, 0, 0, 0.68),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .fi-modal-slide-over .fi-modal-window {
+        border-radius: 1.25rem 0 0 1.25rem !important;
+        border-right: none !important;
+    }
+
+    .fi-modal-header {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+    }
+
+    html.dark .fi-modal-header {
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .fi-no-database .fi-modal-heading {
+        font-weight: 300 !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    .fi-no-notifications {
+        gap: 0.7rem !important;
+    }
+
+    .fi-no-notification,
+    .fi-no-notification-read-ctn,
+    .fi-no-notification-unread-ctn {
+        background: rgba(255, 255, 255, 0.56) !important;
+        backdrop-filter: blur(16px) saturate(155%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        border-radius: 1rem !important;
+        transition: border-color 180ms ease, transform 180ms ease !important;
+    }
+
+    html.dark .fi-no-notification,
+    html.dark .fi-no-notification-read-ctn,
+    html.dark .fi-no-notification-unread-ctn {
+        background: rgba(15, 23, 42, 0.58) !important;
+        border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+
+    .fi-no-notification-unread-ctn {
+        border-color: {{ $accentGlow }} !important;
+        box-shadow: inset 3px 0 0 {{ $accent }}, 0 10px 24px -12px {{ $accentSoft }} !important;
+    }
 </style>
