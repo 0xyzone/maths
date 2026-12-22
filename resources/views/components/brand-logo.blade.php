@@ -33,6 +33,5 @@
     >
         <span style="width: 0.4rem; height: 0.4rem; border-radius: 9999px; background: {{ $isProd ? '#06b6d4' : '#64748b' }};"></span>
         <span>{{ $version }}</span>
-        <span style="opacity: 0.7; font-size: 0.625rem;">{{ $envLabel }}</span>
     </button>
 </div>
