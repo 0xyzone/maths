@@ -4,10 +4,8 @@ namespace App\Filament\Support;
 
 use Carbon\Carbon;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -58,49 +56,16 @@ class ParticipantFormSchema
                                 ]),
 
                             Section::make('Participant Contacts (Parent / Guardian)')
+                                ->description('At least 1 contact and 1 primary contact required.')
                                 ->schema([
-                                    Repeater::make('contacts')
-                                        ->relationship('contacts')
-                                        ->columns(['default' => 1, 'sm' => 2])
-                                        ->defaultItems(0)
-                                        ->addActionLabel('Add Contact')
-                                        ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
-                                        ->collapsible()
-                                        ->schema([
-                                            TextInput::make('relation')
-                                                ->label('Relation')
-                                                ->datalist([
-                                                    'Parent',
-                                                    'Father',
-                                                    'Mother',
-                                                    'Guardian',
-                                                    'Sibling',
-                                                    'Other',
-                                                ])
-                                                ->placeholder('e.g. Mother, Father, Guardian')
-                                                ->required()
-                                                ->maxLength(100),
-                                            TextInput::make('name')
-                                                ->label('Contact Name')
-                                                ->required()
-                                                ->maxLength(255),
-                                            TextInput::make('phone')
-                                                ->label('Phone Number')
-                                                ->tel()
-                                                ->maxLength(50),
-                                            TextInput::make('alt_phone')
-                                                ->label('Alt Phone Number')
-                                                ->tel()
-                                                ->maxLength(50),
-                                            TextInput::make('email')
-                                                ->label('Email Address')
-                                                ->email()
-                                                ->maxLength(255),
-                                            Toggle::make('is_primary')
-                                                ->label('Primary Contact')
-                                                ->default(false)
-                                                ->inline(false),
-                                        ]),
+                                    ContactRepeaterSchema::make([
+                                        'Parent',
+                                        'Father',
+                                        'Mother',
+                                        'Guardian',
+                                        'Sibling',
+                                        'Other',
+                                    ], 'Add Contact'),
                                 ]),
                         ]),
 

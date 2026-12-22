@@ -213,9 +213,27 @@ class SchoolAndPortalTest extends TestCase
             ->fillForm([
                 'name' => 'No Login School',
                 'is_active' => false,
+                'contacts' => [
+                    [
+                        'relation' => 'Representative',
+                        'name' => 'Primary Rep',
+                        'phone' => '555-0100',
+                        'is_primary' => true,
+                    ],
+                ],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
+
+        Livewire::actingAs($superAdmin)
+            ->test(CreateSchool::class)
+            ->fillForm([
+                'name' => 'Missing Contact School',
+                'is_active' => false,
+                'contacts' => [],
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['contacts']);
 
         $this->assertDatabaseHas('schools', [
             'name' => 'No Login School',
@@ -258,5 +276,33 @@ class SchoolAndPortalTest extends TestCase
         $this->assertFalse(MathsStatsOverview::canView());
         $this->assertFalse(LatestSchoolsWidget::canView());
         $this->assertFalse(RecentActionLogsWidget::canView());
+    }
+
+    public function test_only_one_primary_contact_per_school_or_participant_is_allowed(): void
+    {
+        $schoolA = School::create(['name' => 'Scope School A']);
+        $schoolB = School::create(['name' => 'Scope School B']);
+
+        $contactA1 = $schoolA->contacts()->create([
+            'relation' => 'Representative',
+            'name' => 'A1',
+            'is_primary' => true,
+        ]);
+        $contactB1 = $schoolB->contacts()->create([
+            'relation' => 'Representative',
+            'name' => 'B1',
+            'is_primary' => true,
+        ]);
+
+        // Adding a new primary contact to School A demotes A1, but leaves B1 untouched
+        $contactA2 = $schoolA->contacts()->create([
+            'relation' => 'Principal',
+            'name' => 'A2',
+            'is_primary' => true,
+        ]);
+
+        $this->assertFalse($contactA1->fresh()->is_primary);
+        $this->assertTrue($contactA2->fresh()->is_primary);
+        $this->assertTrue($contactB1->fresh()->is_primary);
     }
 }

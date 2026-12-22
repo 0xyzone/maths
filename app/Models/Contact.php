@@ -35,6 +35,22 @@ class Contact extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (Contact $contact): void {
+            if (! $contact->is_primary || blank($contact->contactable_type) || blank($contact->contactable_id)) {
+                return;
+            }
+
+            static::query()
+                ->where('contactable_type', $contact->contactable_type)
+                ->where('contactable_id', $contact->contactable_id)
+                ->where('id', '!=', $contact->id)
+                ->where('is_primary', true)
+                ->update(['is_primary' => false]);
+        });
+    }
+
     public function contactable(): MorphTo
     {
         return $this->morphTo();

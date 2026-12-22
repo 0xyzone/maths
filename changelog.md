@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.14.3] - 2026-12-22
+
+### Fixed
+- Enforced minimum 1 contact and scoped single primary contact (with live auto-switch and model-level enforcement) for every School and Participant.
+
 ## [v0.14.2] - 2026-12-22
 
 ### Fixed

@@ -153,6 +153,14 @@ class SchoolSelfRegistrationTest extends TestCase
                 'name' => 'Student One',
                 'grade' => 'Grade 10',
                 'age' => 15,
+                'contacts' => [
+                    [
+                        'relation' => 'Mother',
+                        'name' => 'Parent One',
+                        'phone' => '555-1234',
+                        'is_primary' => true,
+                    ],
+                ],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
