@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.17.0] - 2026-12-22
+
+### Added
+- Enforce 1:1 PNG school logos with auto-crop editor, GD optimization, storage cleanup, and /school pending-logo admin approval
+
 ## [v0.16.0] - 2026-12-22
 
 ### Added

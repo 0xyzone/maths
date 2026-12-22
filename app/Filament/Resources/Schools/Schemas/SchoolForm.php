@@ -3,10 +3,11 @@
 namespace App\Filament\Resources\Schools\Schemas;
 
 use App\Filament\Support\ContactRepeaterSchema;
+use App\Filament\Support\SchoolLogoUpload;
 use App\Models\School;
 use App\Support\StrongPassword;
 use Filament\Actions\Action;
-use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -18,6 +19,8 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 
 class SchoolForm
 {
@@ -75,12 +78,23 @@ class SchoolForm
                             ->schema([
                                 Section::make('School Logo')
                                     ->schema([
-                                        FileUpload::make('logo')
-                                            ->hiddenLabel()
-                                            ->image()
-                                            ->imageEditor()
-                                            ->disk('public')
-                                            ->directory('school-logos'),
+                                        SchoolLogoUpload::make('logo')
+                                            ->hiddenLabel(),
+                                        Placeholder::make('pending_logo_preview')
+                                            ->label('Pending Logo (Awaiting Admin Approval)')
+                                            ->visible(fn (?School $record): bool => filled($record?->pending_logo))
+                                            ->content(function (?School $record): HtmlString {
+                                                $url = $record?->pending_logo
+                                                    ? Storage::disk('public')->url($record->pending_logo)
+                                                    : '';
+
+                                                return new HtmlString(
+                                                    '<div style="display:flex;align-items:center;gap:0.75rem;">'
+                                                    .'<img src="'.e($url).'" alt="Pending school logo" style="width:3.5rem;height:3.5rem;border-radius:0.75rem;object-fit:cover;border:1px solid rgba(245,158,11,0.45);">'
+                                                    .'<span style="font-size:0.75rem;color:#fbbf24;">Submitted by school. Use Approve Logo / Reject Logo in table actions.</span>'
+                                                    .'</div>'
+                                                );
+                                            }),
                                     ]),
 
                                 Section::make('School Portal Access (/school)')

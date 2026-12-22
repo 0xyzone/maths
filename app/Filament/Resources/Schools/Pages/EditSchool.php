@@ -13,6 +13,8 @@ class EditSchool extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            SchoolResource::approveLogoAction(),
+            SchoolResource::rejectLogoAction(),
             SchoolResource::resetPasswordAction(),
             DeleteAction::make(),
         ];

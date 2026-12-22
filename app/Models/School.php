@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class School extends Authenticatable implements FilamentUser
 {
@@ -41,6 +42,7 @@ class School extends Authenticatable implements FilamentUser
         'address',
         'website',
         'logo',
+        'pending_logo',
         'email',
         'password',
         'is_active',
@@ -77,9 +79,68 @@ class School extends Authenticatable implements FilamentUser
 
     protected static function booted(): void
     {
+        static::updating(function (School $school): void {
+            if ($school->isDirty('logo')) {
+                $oldLogo = $school->getOriginal('logo');
+                if (filled($oldLogo) && $oldLogo !== $school->logo && $oldLogo !== $school->pending_logo) {
+                    static::deleteLogoFile($oldLogo);
+                }
+            }
+
+            if ($school->isDirty('pending_logo')) {
+                $oldPending = $school->getOriginal('pending_logo');
+                if (filled($oldPending) && $oldPending !== $school->pending_logo && $oldPending !== $school->logo) {
+                    static::deleteLogoFile($oldPending);
+                }
+            }
+        });
+
+        static::deleting(function (School $school): void {
+            static::deleteLogoFile($school->logo);
+
+            if ($school->pending_logo !== $school->logo) {
+                static::deleteLogoFile($school->pending_logo);
+            }
+        });
+
         static::saved(function (School $school): void {
             SchoolDataUpdated::dispatchSafely((int) $school->getKey(), 'school');
         });
+    }
+
+    public static function deleteLogoFile(?string $path): void
+    {
+        if (blank($path)) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        if ($disk->exists($path)) {
+            $disk->delete($path);
+        }
+    }
+
+    public function approvePendingLogo(): void
+    {
+        if (blank($this->pending_logo)) {
+            return;
+        }
+
+        $this->update([
+            'logo' => $this->pending_logo,
+            'pending_logo' => null,
+        ]);
+    }
+
+    public function rejectPendingLogo(): void
+    {
+        if (blank($this->pending_logo)) {
+            return;
+        }
+
+        $this->update([
+            'pending_logo' => null,
+        ]);
     }
 
     public function hasRole(mixed ...$args): bool

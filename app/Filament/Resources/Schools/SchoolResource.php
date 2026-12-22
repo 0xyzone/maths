@@ -126,6 +126,44 @@ class SchoolResource extends Resource
             });
     }
 
+    public static function approveLogoAction(): Action
+    {
+        return Action::make('approveLogo')
+            ->label('Approve Logo')
+            ->icon(Heroicon::OutlinedCheckBadge)
+            ->color('success')
+            ->requiresConfirmation()
+            ->visible(fn (School $record): bool => filled($record->pending_logo))
+            ->action(function (School $record): void {
+                $record->approvePendingLogo();
+
+                Notification::make()
+                    ->success()
+                    ->title('School logo approved')
+                    ->body("The new logo for {$record->name} is now live.")
+                    ->send();
+            });
+    }
+
+    public static function rejectLogoAction(): Action
+    {
+        return Action::make('rejectLogo')
+            ->label('Reject Logo')
+            ->icon(Heroicon::OutlinedTrash)
+            ->color('danger')
+            ->requiresConfirmation()
+            ->visible(fn (School $record): bool => filled($record->pending_logo))
+            ->action(function (School $record): void {
+                $record->rejectPendingLogo();
+
+                Notification::make()
+                    ->warning()
+                    ->title('Pending logo rejected')
+                    ->body("The pending logo for {$record->name} has been removed.")
+                    ->send();
+            });
+    }
+
     public static function resetPasswordAction(): Action
     {
         return Action::make('resetPassword')

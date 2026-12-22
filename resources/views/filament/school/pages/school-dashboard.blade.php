@@ -18,9 +18,14 @@
                 @endif
 
                 <div style="min-width: 0;">
-                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; margin-bottom: 0.45rem;">
+                    <div style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; margin-bottom: 0.45rem;">
                         <span style="width: 0.4rem; height: 0.4rem; border-radius: 9999px; background: {{ $accent }};"></span>
                         <span>School Workspace &middot; {{ $school->registration_locked ? 'Locked' : 'Open' }}</span>
+                        @if ($school->pending_logo)
+                            <span style="padding: 0.12rem 0.55rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.38); color: #fcd34d; letter-spacing: 0.04em;">
+                                New Logo Pending Approval
+                            </span>
+                        @endif
                     </div>
                     <h1 class="maths-thin-display" style="margin: 0;">
                         {{ $school->name }}

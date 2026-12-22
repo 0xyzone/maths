@@ -4,8 +4,12 @@ namespace App\Filament\School\Pages;
 
 use App\Filament\School\Resources\ParticipantResource;
 use App\Filament\School\Widgets\SchoolParticipantsWidget;
+use App\Filament\Support\SchoolLogoUpload;
 use App\Models\School;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Dashboard;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\On;
 
@@ -24,6 +28,39 @@ class SchoolDashboard extends Dashboard
     public function getHeading(): string|Htmlable|null
     {
         return '';
+    }
+
+    /**
+     * @return array<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('uploadLogo')
+                ->label('Update School Logo')
+                ->icon(Heroicon::OutlinedPhoto)
+                ->color('gray')
+                ->modalHeading('Upload School Logo')
+                ->modalDescription('PNG only, 1:1 square ratio. Your current logo remains active until an administrator approves the new logo.')
+                ->schema([
+                    SchoolLogoUpload::make('pending_logo')
+                        ->label('School Logo (PNG, 1:1)')
+                        ->required(),
+                ])
+                ->action(function (array $data): void {
+                    /** @var School $school */
+                    $school = auth('school')->user();
+                    $school->update([
+                        'pending_logo' => $data['pending_logo'],
+                    ]);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Logo submitted for approval')
+                        ->body('Your new logo will be reflected once approved by an administrator.')
+                        ->send();
+                }),
+        ];
     }
 
     /**

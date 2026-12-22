@@ -22,6 +22,11 @@ class SchoolsTable
                 ImageColumn::make('logo')
                     ->disk('public')
                     ->circular(),
+                ImageColumn::make('pending_logo')
+                    ->label('Pending Logo')
+                    ->disk('public')
+                    ->circular()
+                    ->toggleable(),
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable()
@@ -74,6 +79,8 @@ class SchoolsTable
             ->recordActions([
                 SchoolResource::approveAction(),
                 SchoolResource::rejectAction(),
+                SchoolResource::approveLogoAction(),
+                SchoolResource::rejectLogoAction(),
                 EditAction::make(),
                 SchoolResource::resetPasswordAction(),
             ])
