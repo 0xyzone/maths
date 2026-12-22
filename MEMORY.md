@@ -59,4 +59,5 @@ Project-local skills are stored in `.agents/skills/` and `.gemini/skills/`:
 1. Update `changelog.md` with the new version/changes if user-facing or structural changes were made.
 2. Update `MEMORY.md` if new key files, routes, models, or conventions were introduced.
 3. Run `./scripts/complete-task.sh "Short task summary"` (stages, commits, pushes to `origin main`, and notifies `ntfy.sh/maths-task`).
-4. **Never** run `npm run build`.
+4. **Deploy Trigger**: Whenever the user says `deploy`, run `./scripts/deploy.sh` (after ensuring `origin main` is up to date) to deploy to `sb` (`spelli@209.42.27.149` / `/home/spelli/maths`).
+5. **Never** run `npm run build` locally.

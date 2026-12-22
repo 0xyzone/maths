@@ -171,5 +171,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 2. **Maintain `changelog.md`**: Record user-facing or structural updates in `changelog.md` (Keep a Changelog + SemVer). The app's version pill and `/changelog` timeline read directly from `changelog.md`.
 3. **Never Run `npm run build`**: Never run `npm run build`, `vite build`, `yarn build`, or `pnpm build`.
 4. **Mandatory Task Completion (`git push` + `ntfy.sh`)**: At the end of every completed task, run `./scripts/complete-task.sh "Short summary of what was done"` to commit, push to `origin main`, and send a notification to `https://ntfy.sh/maths-task`.
-5. **UI/UX Craft**: Activate the project-local skills in `.agents/skills/` / `.gemini/skills/` (`ui-ux-pro-max`, `unslop`, `motion-design`, `gsap-*`, `threejs-*`, `ui-styling`, `design-system`, `modern-web-guidance`) before building UI so interfaces look intentional and crafted.
+5. **Deploy Trigger**: Whenever the user says `deploy` (or asks to deploy), run `./scripts/deploy.sh` to deploy to the production server (`sb` / `spelli@209.42.27.149`). Ensure any local changes are committed and pushed to `origin main` first.
+6. **UI/UX Craft**: Activate the project-local skills in `.agents/skills/` / `.gemini/skills/` (`ui-ux-pro-max`, `unslop`, `motion-design`, `gsap-*`, `threejs-*`, `ui-styling`, `design-system`, `modern-web-guidance`) before building UI so interfaces look intentional and crafted.
 </project-rules>
