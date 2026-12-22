@@ -128,6 +128,7 @@ class SchoolForm
                                                 School::STATUS_REJECTED => 'Rejected',
                                             ])
                                             ->default(School::STATUS_APPROVED)
+                                            ->native(false)
                                             ->required(),
                                         Toggle::make('is_active')
                                             ->label('Active for School Login')

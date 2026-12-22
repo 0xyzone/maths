@@ -53,6 +53,10 @@ class PortalPanelProvider extends PanelProvider
                 fn () => view('components.portal-glass-theme'),
             )
             ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => view('components.panel-forms-theme'),
+            )
+            ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('components.reverb-status-indicator'),
             )

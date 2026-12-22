@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.14.0] - 2026-12-22
+
+### Added
+- Added custom frosted-glass Grade select dropdown, custom themed Calendar DatePicker, unified glass input styling across all forms, and mobile responsiveness optimizations across /portal and /school.
+
 ## [v0.13.0] - 2026-12-22
 
 ### Added
