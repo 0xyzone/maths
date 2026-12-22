@@ -16,6 +16,7 @@ class UserForm
         return $schema
             ->components([
                 Grid::make(['default' => 1, 'lg' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         Group::make()
                             ->columnSpan(['lg' => 2])
