@@ -56,7 +56,7 @@
         <div class="surface" style="max-width: 44rem; width: 100%; border-radius: 1.25rem; padding: 2.5rem; box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12);">
             <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $accentSoft }}; color: {{ $accent }}; margin-bottom: 1.25rem;">
                 <span style="width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: {{ $accent }};"></span>
-                <span>{{ $isProd ? 'Production Environment (Cyan Scheme)' : 'Local Environment (Grayed-out Scheme)' }}</span>
+                {{-- <span>{{ $isProd ? 'Production Environment (Cyan Scheme)' : 'Local Environment (Grayed-out Scheme)' }}</span> --}}
             </div>
 
             <h1 style="margin: 0 0 0.75rem; font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;">
@@ -69,7 +69,7 @@
 
             <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
                 <a href="{{ url('/portal') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-                    Go to Filament Portal &rarr;
+                    Go to Portal &rarr;
                 </a>
                 <button
                     type="button"
