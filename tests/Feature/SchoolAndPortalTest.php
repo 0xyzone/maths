@@ -37,7 +37,8 @@ class SchoolAndPortalTest extends TestCase
             ->get('/portal')
             ->assertStatus(200)
             ->assertSee('data-reverb-indicator', false)
-            ->assertDontSee('fi-filament-info-widget');
+            ->assertDontSee('fi-filament-info-widget')
+            ->assertDontSee('Filament Shield</span>', false);
 
         Livewire::actingAs($superAdmin)
             ->test(MathsStatsOverview::class)
@@ -69,7 +70,9 @@ class SchoolAndPortalTest extends TestCase
         $this->actingAs($superAdmin, 'web')
             ->get('/portal/shield/roles/create')
             ->assertStatus(200)
-            ->assertSee('Permissions');
+            ->assertSee('Permissions')
+            ->assertSee('Manage Participants')
+            ->assertSee('Reset School Password');
 
         $role = Role::where('name', 'admin')->firstOrFail();
 

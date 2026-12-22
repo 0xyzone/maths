@@ -4,72 +4,41 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
-use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Participant;
 use Illuminate\Auth\Access\HandlesAuthorization;
+use Illuminate\Foundation\Auth\User as AuthUser;
 
 class ParticipantPolicy
 {
     use HandlesAuthorization;
-    
+
     public function viewAny(AuthUser $authUser): bool
     {
-        return $authUser->can('ViewAny:Participant');
+        return $authUser->can('View:School') || $authUser->can('ManageParticipants:School');
     }
 
     public function view(AuthUser $authUser, Participant $participant): bool
     {
-        return $authUser->can('View:Participant');
+        return $authUser->can('View:School') || $authUser->can('ManageParticipants:School');
     }
 
     public function create(AuthUser $authUser): bool
     {
-        return $authUser->can('Create:Participant');
+        return $authUser->can('ManageParticipants:School');
     }
 
     public function update(AuthUser $authUser, Participant $participant): bool
     {
-        return $authUser->can('Update:Participant');
+        return $authUser->can('ManageParticipants:School');
     }
 
     public function delete(AuthUser $authUser, Participant $participant): bool
     {
-        return $authUser->can('Delete:Participant');
+        return $authUser->can('ManageParticipants:School');
     }
 
     public function deleteAny(AuthUser $authUser): bool
     {
-        return $authUser->can('DeleteAny:Participant');
+        return $authUser->can('ManageParticipants:School');
     }
-
-    public function restore(AuthUser $authUser, Participant $participant): bool
-    {
-        return $authUser->can('Restore:Participant');
-    }
-
-    public function forceDelete(AuthUser $authUser, Participant $participant): bool
-    {
-        return $authUser->can('ForceDelete:Participant');
-    }
-
-    public function forceDeleteAny(AuthUser $authUser): bool
-    {
-        return $authUser->can('ForceDeleteAny:Participant');
-    }
-
-    public function restoreAny(AuthUser $authUser): bool
-    {
-        return $authUser->can('RestoreAny:Participant');
-    }
-
-    public function replicate(AuthUser $authUser, Participant $participant): bool
-    {
-        return $authUser->can('Replicate:Participant');
-    }
-
-    public function reorder(AuthUser $authUser): bool
-    {
-        return $authUser->can('Reorder:Participant');
-    }
-
 }

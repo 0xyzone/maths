@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Schools;
 
+use Agroezinger\FilamentShieldEnhanced\Traits\HasResourceShield;
 use App\Filament\Resources\Schools\Pages\CreateSchool;
 use App\Filament\Resources\Schools\Pages\EditSchool;
 use App\Filament\Resources\Schools\Pages\ListSchools;
@@ -22,6 +23,8 @@ use Illuminate\Support\Str;
 
 class SchoolResource extends Resource
 {
+    use HasResourceShield;
+
     protected static ?string $model = School::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
@@ -45,12 +48,30 @@ class SchoolResource extends Resource
         ];
     }
 
+    /**
+     * @return array<string, array{text: string, description: string}>
+     */
+    public static function getShieldResourcePermissions(): array
+    {
+        return [
+            'manageParticipants' => [
+                'text' => 'Manage Participants',
+                'description' => 'Create, edit, and delete participants inside a school.',
+            ],
+            'resetPassword' => [
+                'text' => 'Reset School Password',
+                'description' => 'Reset the /school portal login password for a school.',
+            ],
+        ];
+    }
+
     public static function resetPasswordAction(): Action
     {
         return Action::make('resetPassword')
             ->label('Reset Password')
             ->icon(Heroicon::OutlinedKey)
             ->color('warning')
+            ->visible(fn (): bool => static::canShield('resetPassword'))
             ->modalHeading(fn (School $record): string => "Reset Password for {$record->name}")
             ->modalDescription('Set a new login password for this school (/school).')
             ->schema([
