@@ -66,6 +66,16 @@
                         <span style="display: inline-block; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; background: {{ $accentSoft }}; color: {{ $accent }};">
                             {{ $release['version'] }}
                         </span>
+                        @php
+                            $typeStyles = match ($release['type'] ?? 'patch') {
+                                'major' => 'background: rgba(239, 68, 68, 0.12); color: #dc2626;',
+                                'minor' => 'background: rgba(6, 182, 212, 0.12); color: #0891b2;',
+                                default => 'background: rgba(16, 185, 129, 0.12); color: #059669;',
+                            };
+                        @endphp
+                        <span style="display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; {{ $typeStyles }}">
+                            {{ $release['type_label'] ?? 'Patch' }}
+                        </span>
                         @if ($release['date'])
                             <time class="muted" style="font-size: 0.85rem; color: #64748b;">
                                 {{ $release['date'] }}

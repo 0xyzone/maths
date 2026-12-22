@@ -25,7 +25,8 @@ Read this file at the start of every task so you have immediate context without 
   - `app/Filament/Resources/Schools/` (`SchoolResource` + `ParticipantsRelationManager`) — Manage schools, portal login credentials, contacts, and participants (no separate `ParticipantResource` in `/portal`).
   - `app/Filament/Resources/ActionLogs/` (`ActionLogResource`) — Read-only audit trail (`/portal/action-logs`) powered by `spatie/laravel-activitylog` v5 (`LogsModelActivity` trait on `User`, `School`, `Participant`, `Contact`).
   - `app/Filament/Widgets/` (`MathsStatsOverview`, `LatestSchoolsWidget`, `RecentActionLogsWidget`) — `/portal` dashboard widgets (default Filament/Account widgets removed).
-  - `app/Filament/School/` (`SchoolDashboard` + read-only `ParticipantResource`) — School-facing overview & participants list.
+  - `app/Filament/School/` (`SchoolDashboard`, `SchoolStatsOverview`, `SchoolParticipantsWidget`, read-only `ParticipantResource`) — School-facing overview, stats, & participants list.
+  - `app/Console/Commands/VersionBumpCommand.php` (`php artisan version:bump <major|minor|patch>`) — Strict SemVer bumping into `changelog.md` with release-type classification (`Major` / `Minor` / `Patch`) in `ChangelogService`.
   - `app/Filament/Pages/Changelog.php` — Version Timeline page inside `/portal`.
 - **Seeders**:
   - `database/seeders/RoleAndAdminSeeder.php` — Seeds `super_admin`, `admin`, Shield permissions, and local `admin@maths.local` (`password`).

@@ -14,6 +14,17 @@ class BrandingAndChangelogTest extends TestCase
 
         $this->assertNotEmpty($releases);
         $this->assertSame($releases[0]['version'], $latest);
+        $this->assertContains($releases[0]['type'], ['major', 'minor', 'patch']);
+    }
+
+    public function test_changelog_service_calculates_major_minor_and_patch_bumps(): void
+    {
+        $latest = ChangelogService::latestVersion();
+        [$maj, $min, $pat] = ChangelogService::parseSemver($latest);
+
+        $this->assertSame('v'.($maj + 1).'.0.0', ChangelogService::nextVersion('major'));
+        $this->assertSame("v{$maj}.".($min + 1).'.0', ChangelogService::nextVersion('minor'));
+        $this->assertSame("v{$maj}.{$min}.".($pat + 1), ChangelogService::nextVersion('patch'));
     }
 
     public function test_home_page_renders_brand_logo_version_pill_and_local_favicon(): void

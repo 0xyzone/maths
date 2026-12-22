@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.8.0] - 2026-12-22
+
+### Added
+- Added School panel widgets (SchoolStatsOverview, SchoolParticipantsWidget), smart SemVer classification with Major/Minor/Patch badges and version:bump command, and 2/3 + 1/3 asymmetric Filament form layouts.
+
 ## [v0.7.0] - 2026-12-22
 
 ### Changed

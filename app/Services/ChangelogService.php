@@ -5,7 +5,7 @@ namespace App\Services;
 class ChangelogService
 {
     /**
-     * Get the latest version string from changelog.md (e.g. "v0.1.0").
+     * Get the latest version string from changelog.md (e.g. "v0.7.0").
      */
     public static function latestVersion(): string
     {
@@ -15,9 +15,31 @@ class ChangelogService
     }
 
     /**
+     * Compute the next SemVer string given a bump type ("major", "minor", or "patch").
+     */
+    public static function nextVersion(string $type): string
+    {
+        $latest = static::latestVersion();
+        [$major, $minor, $patch] = static::parseSemver($latest);
+
+        return match (strtolower(trim($type))) {
+            'major' => 'v'.($major + 1).'.0.0',
+            'minor' => 'v'.$major.'.'.($minor + 1).'.0',
+            'patch' => 'v'.$major.'.'.$minor.'.'.($patch + 1),
+            default => throw new \InvalidArgumentException("Invalid bump type '{$type}'. Expected major, minor, or patch."),
+        };
+    }
+
+    /**
      * Parse changelog.md into a structured list of releases for the version timeline.
      *
-     * @return array<int, array{version: string, date: ?string, sections: array<string, array<int, string>>}>
+     * @return array<int, array{
+     *     version: string,
+     *     date: ?string,
+     *     type: string,
+     *     type_label: string,
+     *     sections: array<string, array<int, string>>
+     * }>
      */
     public static function releases(): array
     {
@@ -35,7 +57,7 @@ class ChangelogService
         foreach ($lines as $line) {
             $trimmed = trim($line);
 
-            if (preg_match('/^##\s+\[([^\]]+)\](?:\s*-\s*(.+))?$/', $trimmed, $matches)) {
+            if (preg_match('/^##\s+\[([^\]]+)\](?:\s*-\s*([^\[]+?))?(?:\s*\[(MAJOR|MINOR|PATCH)\])?$/i', $trimmed, $matches)) {
                 if ($currentRelease !== null) {
                     $releases[] = $currentRelease;
                 }
@@ -45,9 +67,16 @@ class ChangelogService
                     $version = 'v'.$version;
                 }
 
+                $explicitType = isset($matches[3]) ? strtolower(trim($matches[3])) : null;
+                $semver = static::parseSemver($version);
+
                 $currentRelease = [
                     'version' => $version,
-                    'date' => isset($matches[2]) ? trim($matches[2]) : null,
+                    'date' => isset($matches[2]) && trim($matches[2]) !== '' ? trim($matches[2]) : null,
+                    'explicit_type' => $explicitType,
+                    'semver' => $semver,
+                    'type' => $explicitType ?? 'patch',
+                    'type_label' => ucfirst($explicitType ?? 'patch'),
                     'sections' => [],
                 ];
                 $currentSection = 'Updates';
@@ -75,6 +104,57 @@ class ChangelogService
             $releases[] = $currentRelease;
         }
 
+        // Infer release type by comparing each release against the previous (older) release
+        $count = count($releases);
+        for ($i = 0; $i < $count; $i++) {
+            $explicit = $releases[$i]['explicit_type'];
+            if ($explicit !== null) {
+                $type = $explicit;
+            } elseif ($i + 1 < $count) {
+                [$maj, $min] = $releases[$i]['semver'];
+                [$prevMaj, $prevMin] = $releases[$i + 1]['semver'];
+
+                if ($maj > $prevMaj) {
+                    $type = 'major';
+                } elseif ($min > $prevMin) {
+                    $type = 'minor';
+                } else {
+                    $type = 'patch';
+                }
+            } else {
+                [$maj, $min, $pat] = $releases[$i]['semver'];
+                if ($maj > 0 && $min === 0 && $pat === 0) {
+                    $type = 'major';
+                } elseif ($min > 0 && $pat === 0) {
+                    $type = 'minor';
+                } else {
+                    $type = 'patch';
+                }
+            }
+
+            $releases[$i]['type'] = $type;
+            $releases[$i]['type_label'] = match ($type) {
+                'major' => 'Major',
+                'minor' => 'Minor',
+                default => 'Patch',
+            };
+
+            unset($releases[$i]['explicit_type'], $releases[$i]['semver']);
+        }
+
         return $releases;
+    }
+
+    /**
+     * @return array{0: int, 1: int, 2: int}
+     */
+    public static function parseSemver(string $version): array
+    {
+        $clean = ltrim(trim($version), 'vV');
+        if (preg_match('/^(\d+)\.(\d+)\.(\d+)/', $clean, $m)) {
+            return [(int) $m[1], (int) $m[2], (int) $m[3]];
+        }
+
+        return [0, 1, 0];
     }
 }

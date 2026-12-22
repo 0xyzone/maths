@@ -16,6 +16,9 @@
 
                     <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;">
                         <span style="font-weight: 700; font-size: 1rem;">{{ $release['version'] }}</span>
+                        <x-filament::badge :color="match ($release['type'] ?? 'patch') { 'major' => 'danger', 'minor' => 'info', default => 'success' }">
+                            {{ $release['type_label'] ?? 'Patch' }}
+                        </x-filament::badge>
                         @if ($release['date'])
                             <span style="font-size: 0.82rem; opacity: 0.65;">{{ $release['date'] }}</span>
                         @endif

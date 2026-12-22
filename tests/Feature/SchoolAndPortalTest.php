@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\School\Widgets\SchoolParticipantsWidget;
+use App\Filament\School\Widgets\SchoolStatsOverview;
 use App\Filament\Widgets\LatestSchoolsWidget;
 use App\Filament\Widgets\MathsStatsOverview;
 use App\Filament\Widgets\RecentActionLogsWidget;
@@ -146,6 +148,17 @@ class SchoolAndPortalTest extends TestCase
             ->get('/school')
             ->assertStatus(200)
             ->assertSee('Alpha School');
+
+        Livewire::actingAs($schoolA, 'school')
+            ->test(SchoolStatsOverview::class)
+            ->assertSee('Registered Participants')
+            ->assertSee('School Contacts')
+            ->assertSee('Portal Status');
+
+        Livewire::actingAs($schoolA, 'school')
+            ->test(SchoolParticipantsWidget::class)
+            ->assertSee('Alpha Kid')
+            ->assertDontSee('Beta Kid');
 
         $this->actingAs($schoolA, 'school')
             ->get('/school/participants')

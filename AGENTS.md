@@ -168,7 +168,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 === maths project rules ===
 
 1. **Read `MEMORY.md` First**: Always read `MEMORY.md` at the start of a task for architecture, branding, and environment context instead of scanning the entire repository. Update `MEMORY.md` when adding major features or files.
-2. **Maintain `changelog.md`**: Record user-facing or structural updates in `changelog.md` (Keep a Changelog + SemVer). The app's version pill and `/changelog` timeline read directly from `changelog.md`.
+2. **Maintain `changelog.md` (Strict SemVer)**: Record user-facing or structural updates in `changelog.md` using `php artisan version:bump <major|minor|patch> --summary="..."` (or matching format). Differentiate bumps strictly: **MAJOR** (`X.0.0`) for breaking/architectural overhauls, **MINOR** (`0.X.0`) for new features/resources/panels, and **PATCH** (`0.0.X`) for bug fixes, UI tweaks, and docs. The app's version pill and `/changelog` timeline read directly from `changelog.md`.
 3. **Never Run `npm run build`**: Never run `npm run build`, `vite build`, `yarn build`, or `pnpm build`.
 4. **Mandatory Task Completion (`git push` + `ntfy.sh`)**: At the end of every completed task, run `./scripts/complete-task.sh "Short summary of what was done"` to commit, push to `origin main`, and send a notification to `https://ntfy.sh/maths-task`.
 5. **Deploy Trigger**: Whenever the user says `deploy` (or asks to deploy), run `./scripts/deploy.sh` to deploy to the production server (`sb` / `spelli@209.42.27.149`). Ensure any local changes are committed and pushed to `origin main` first.
