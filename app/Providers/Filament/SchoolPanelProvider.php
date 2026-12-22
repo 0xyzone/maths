@@ -31,6 +31,8 @@ class SchoolPanelProvider extends PanelProvider
             ->authGuard('school')
             ->login()
             ->registration(RegisterSchool::class)
+            ->topNavigation()
+            ->maxContentWidth('7xl')
             ->colors([
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
@@ -40,6 +42,10 @@ class SchoolPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => view('components.vite-hot-reload'),
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => view('components.school-glass-theme'),
             )
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,

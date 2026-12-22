@@ -1,0 +1,102 @@
+@php
+    $isProd = app()->environment('production');
+    $glowPrimary = $isProd ? 'rgba(6, 182, 212, 0.14)' : 'rgba(100, 116, 139, 0.14)';
+    $glowSecondary = $isProd ? 'rgba(34, 211, 238, 0.08)' : 'rgba(148, 163, 184, 0.08)';
+@endphp
+
+<style>
+    /* Frosted Glassmorphism & Minimalist Editorial Theme for /school */
+    body.fi-body {
+        background:
+            radial-gradient(ellipse 80% 50% at 15% -10%, {{ $glowPrimary }}, transparent 60%),
+            radial-gradient(ellipse 60% 45% at 88% 15%, {{ $glowSecondary }}, transparent 55%),
+            #f8fafc !important;
+        background-attachment: fixed !important;
+    }
+
+    html.dark body.fi-body {
+        background:
+            radial-gradient(ellipse 80% 50% at 15% -10%, {{ $glowPrimary }}, transparent 60%),
+            radial-gradient(ellipse 60% 45% at 88% 15%, {{ $glowSecondary }}, transparent 55%),
+            #050811 !important;
+        background-attachment: fixed !important;
+    }
+
+    /* Translucent Frosted Topbar */
+    .fi-topbar {
+        background: rgba(255, 255, 255, 0.65) !important;
+        backdrop-filter: blur(22px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+        box-shadow: none !important;
+    }
+
+    html.dark .fi-topbar {
+        background: rgba(9, 13, 24, 0.58) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Gigantic Huge Thin Page Titles */
+    .fi-header-heading {
+        font-size: clamp(2.5rem, 5.2vw, 4.25rem) !important;
+        font-weight: 200 !important;
+        letter-spacing: -0.04em !important;
+        line-height: 1.05 !important;
+    }
+
+    /* Frosted Glass Cards, Tables, & Auth Panels */
+    .fi-section,
+    .fi-ta-ctn,
+    .fi-wi-stats-overview-stat,
+    .fi-simple-main {
+        background: rgba(255, 255, 255, 0.68) !important;
+        backdrop-filter: blur(24px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        border-radius: 1.35rem !important;
+        box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    }
+
+    html.dark .fi-section,
+    html.dark .fi-ta-ctn,
+    html.dark .fi-wi-stats-overview-stat,
+    html.dark .fi-simple-main {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.11) !important;
+        box-shadow: 0 24px 55px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+
+    .fi-ta-header-ctn,
+    .fi-ta-table thead tr {
+        background: transparent !important;
+    }
+
+    .maths-glass-panel {
+        background: rgba(255, 255, 255, 0.66);
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 1.45rem;
+        box-shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    html.dark .maths-glass-panel {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: 0 24px 55px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .maths-thin-display {
+        font-size: clamp(2.65rem, 6vw, 4.75rem);
+        font-weight: 200;
+        letter-spacing: -0.045em;
+        line-height: 1.02;
+    }
+
+    .maths-thin-metric {
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        font-weight: 200;
+        letter-spacing: -0.04em;
+        line-height: 1;
+    }
+</style>
