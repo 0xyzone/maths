@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -23,14 +24,23 @@ class PortalPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $isProduction = app()->environment('production');
+
         return $panel
             ->default()
             ->id('portal')
             ->path('portal')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
+            ->favicon(asset($isProduction ? 'favicon-prod.svg' : 'favicon-local.svg'))
+            ->brandLogo(fn () => view('components.brand-logo', ['inFilament' => true]))
+            ->brandLogoHeight('2.25rem')
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('components.version-timeline-modal'),
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
