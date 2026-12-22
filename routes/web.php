@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\DeployMaintenanceCommand;
+use App\Models\School;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,6 +11,23 @@ Route::get('/', function () {
 Route::get('/changelog', function () {
     return view('changelog');
 })->name('changelog');
+
+Route::get('/school/verify-email/{id}/{hash}', function (int $id, string $hash) {
+    $school = School::findOrFail($id);
+
+    abort_unless(hash_equals(sha1((string) $school->email), $hash), 403);
+
+    if ($school->email_verified_at === null) {
+        $school->forceFill([
+            'email_verified_at' => now(),
+            'status' => $school->status === School::STATUS_PENDING_VERIFICATION
+                ? School::STATUS_PENDING_APPROVAL
+                : $school->status,
+        ])->save();
+    }
+
+    return view('school-verified', ['school' => $school]);
+})->middleware('signed')->name('school.verify-email');
 
 Route::get('/deploy-maintenance-status', function () {
     $flagPath = DeployMaintenanceCommand::flagPath();

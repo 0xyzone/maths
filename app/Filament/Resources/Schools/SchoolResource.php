@@ -10,8 +10,10 @@ use App\Filament\Resources\Schools\RelationManagers\ParticipantsRelationManager;
 use App\Filament\Resources\Schools\Schemas\SchoolForm;
 use App\Filament\Resources\Schools\Tables\SchoolsTable;
 use App\Models\School;
+use App\Notifications\SchoolApprovedNotification;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -63,6 +65,65 @@ class SchoolResource extends Resource
                 'description' => 'Reset the /school portal login password for a school.',
             ],
         ];
+    }
+
+    public static function approveAction(): Action
+    {
+        return Action::make('approve')
+            ->label('Approve')
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->requiresConfirmation()
+            ->visible(fn (School $record): bool => $record->status !== School::STATUS_APPROVED)
+            ->action(function (School $record): void {
+                $record->update([
+                    'status' => School::STATUS_APPROVED,
+                    'is_active' => true,
+                    'approved_at' => now(),
+                    'rejected_reason' => null,
+                ]);
+
+                if (filled($record->email)) {
+                    try {
+                        $record->notify(new SchoolApprovedNotification);
+                    } catch (\Throwable) {
+                        // Mailer may be unavailable in some environments
+                    }
+                }
+
+                Notification::make()
+                    ->success()
+                    ->title('School approved')
+                    ->body("{$record->name} can now log in at /school.")
+                    ->send();
+            });
+    }
+
+    public static function rejectAction(): Action
+    {
+        return Action::make('reject')
+            ->label('Reject')
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->visible(fn (School $record): bool => in_array($record->status, [School::STATUS_PENDING_VERIFICATION, School::STATUS_PENDING_APPROVAL], true))
+            ->schema([
+                Textarea::make('rejected_reason')
+                    ->label('Reason (Optional)')
+                    ->rows(3),
+            ])
+            ->action(function (School $record, array $data): void {
+                $record->update([
+                    'status' => School::STATUS_REJECTED,
+                    'is_active' => false,
+                    'rejected_reason' => $data['rejected_reason'] ?? null,
+                ]);
+
+                Notification::make()
+                    ->warning()
+                    ->title('School rejected')
+                    ->body("{$record->name} has been marked as rejected.")
+                    ->send();
+            });
     }
 
     public static function resetPasswordAction(): Action

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\School\Pages\RegisterSchool;
 use App\Filament\School\Pages\SchoolDashboard;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -29,6 +30,7 @@ class SchoolPanelProvider extends PanelProvider
             ->path('school')
             ->authGuard('school')
             ->login()
+            ->registration(RegisterSchool::class)
             ->colors([
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])

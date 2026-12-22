@@ -69,8 +69,14 @@
             </p>
 
             <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-                <a href="{{ url('/portal') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-                    Go to Portal &rarr;
+                <a href="{{ url('/school/register') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                    Register School &rarr;
+                </a>
+                <a href="{{ url('/school/login') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                    School Login
+                </a>
+                <a href="{{ url('/portal') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                    Go to Portal
                 </a>
                 <button
                     type="button"
@@ -80,9 +86,6 @@
                 >
                     View Version Timeline
                 </button>
-                <a href="{{ url('/changelog') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1rem; border-radius: 0.6rem; color: {{ $accent }}; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-                    /changelog
-                </a>
             </div>
         </div>
     </main>

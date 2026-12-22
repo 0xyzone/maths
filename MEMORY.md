@@ -13,7 +13,7 @@ Read this file at the start of every task so you have immediate context without 
 ## 2. Key Files & Directories
 - **Auth & Panels**:
   - `/portal` (`app/Providers/Filament/PortalPanelProvider.php`): Admin panel (`web` guard) for `super_admin` & `admin` users (`App\Models\User` with `HasRoles`), protected by `FilamentShieldPlugin` + `FilamentShieldEnhancedPlugin`.
-  - `/school` (`app/Providers/Filament/SchoolPanelProvider.php`): Separate school portal (`school` guard, `App\Models\School` as `Authenticatable`) where registered schools log in to view their registration, contacts, participants, and future event updates/scores.
+  - `/school` (`app/Providers/Filament/SchoolPanelProvider.php`): Separate school portal (`school` guard, `App\Models\School` as `Authenticatable`) with self-registration (`/school/register`, honeypot + timing + IP rate limit + signed email verification `/school/verify-email/{id}/{hash}`), admin approval workflow, and capped/lockable self-managed participants.
   - `config/auth.php`: Defines `web` (`users`) and `school` (`schools`) guards/providers.
 - **Models & Migrations**:
   - `app/Models/User.php` — Admin/super_admin accounts (`HasRoles`, `FilamentUser`).

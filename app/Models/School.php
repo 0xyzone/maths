@@ -15,6 +15,23 @@ class School extends Authenticatable implements FilamentUser
 {
     use HasFactory, LogsModelActivity, Notifiable;
 
+    public const STATUS_PENDING_VERIFICATION = 'pending_verification';
+
+    public const STATUS_PENDING_APPROVAL = 'pending_approval';
+
+    public const STATUS_APPROVED = 'approved';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => self::STATUS_APPROVED,
+        'max_participants' => 50,
+        'registration_locked' => false,
+    ];
+
     /**
      * @var list<string>
      */
@@ -26,6 +43,12 @@ class School extends Authenticatable implements FilamentUser
         'email',
         'password',
         'is_active',
+        'status',
+        'email_verified_at',
+        'approved_at',
+        'rejected_reason',
+        'max_participants',
+        'registration_locked',
     ];
 
     /**
@@ -44,12 +67,35 @@ class School extends Authenticatable implements FilamentUser
         return [
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'email_verified_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'max_participants' => 'integer',
+            'registration_locked' => 'boolean',
         ];
+    }
+
+    public function hasRole(mixed ...$args): bool
+    {
+        return false;
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $panel->getId() === 'school' && $this->is_active;
+        return $panel->getId() === 'school'
+            && $this->is_active
+            && $this->status === self::STATUS_APPROVED;
+    }
+
+    public function canManageParticipants(): bool
+    {
+        return $this->is_active
+            && $this->status === self::STATUS_APPROVED
+            && ! $this->registration_locked;
+    }
+
+    public function hasReachedParticipantLimit(): bool
+    {
+        return $this->participants()->count() >= ($this->max_participants ?? 50);
     }
 
     public function contacts(): MorphMany

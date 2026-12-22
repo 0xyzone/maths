@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.10.0] - 2026-12-22
+
+### Added
+- Added self-service school registration (/school/register) with honeypot, timing check, IP rate limiting, signed email verification, admin Approve/Reject queue in /portal/schools, and capped/lockable self-managed participants in /school.
+
 ## [v0.9.3] - 2026-12-22
 
 ### Fixed

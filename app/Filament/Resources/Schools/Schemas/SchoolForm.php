@@ -6,6 +6,7 @@ use App\Models\School;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -118,6 +119,16 @@ class SchoolForm
 
                                 Section::make('School Portal Access (/school)')
                                     ->schema([
+                                        Select::make('status')
+                                            ->label('Approval Status')
+                                            ->options([
+                                                School::STATUS_PENDING_VERIFICATION => 'Pending Verification',
+                                                School::STATUS_PENDING_APPROVAL => 'Pending Approval',
+                                                School::STATUS_APPROVED => 'Approved',
+                                                School::STATUS_REJECTED => 'Rejected',
+                                            ])
+                                            ->default(School::STATUS_APPROVED)
+                                            ->required(),
                                         Toggle::make('is_active')
                                             ->label('Active for School Login')
                                             ->default(false)
@@ -138,6 +149,17 @@ class SchoolForm
                                             )
                                             ->helperText('Leave blank on edit to keep the existing password.')
                                             ->maxLength(255),
+                                        TextInput::make('max_participants')
+                                            ->label('Max Participants Cap')
+                                            ->numeric()
+                                            ->default(50)
+                                            ->minValue(1)
+                                            ->maxValue(1000)
+                                            ->required(),
+                                        Toggle::make('registration_locked')
+                                            ->label('Lock Participant Edits')
+                                            ->default(false)
+                                            ->helperText('Freeze participant additions/edits from the /school portal.'),
                                     ]),
                             ]),
                     ]),
