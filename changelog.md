@@ -3,6 +3,18 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.2.0] - 2026-12-22
+
+### Added
+- Installed and configured **Filament Shield** (`bezhansalleh/filament-shield`) and **Filament Shield Enhanced** (`agroezinger/filament-shield-enhanced`) on `/portal`.
+- Added `UserResource` in `/portal` to manage `super_admin` and `admin` users.
+- Added `School`, `Participant`, and polymorphic `Contact` models & migrations:
+  - Schools include name (mandatory), address, website, logo, email, portal active toggle, password, and multiple contacts with relation and `is_primary` toggle.
+  - Participants include name, grade, date of birth (auto-calculates age) or direct age input, and multiple contacts (parent/father/mother/guardian/etc.) with `is_primary` toggle.
+- Added `SchoolResource`, `ParticipantResource`, and `ParticipantsRelationManager` in `/portal`.
+- Added a separate `school` authentication guard and `/school` Filament panel (`SchoolPanelProvider`) so registered schools can log in independently to view their registration details, contacts, participants, and future event updates/scores.
+- Seeded `super_admin` and `admin` roles with generated Shield permissions, plus local `admin@maths.local` (`password`).
+
 ## [v0.1.0] - 2026-12-22
 
 ### Added

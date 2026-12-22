@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use Agroezinger\FilamentShieldEnhanced\FilamentShieldEnhancedPlugin;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -41,6 +43,10 @@ class PortalPanelProvider extends PanelProvider
                 PanelsRenderHook::BODY_END,
                 fn () => view('components.version-timeline-modal'),
             )
+            ->plugins([
+                FilamentShieldPlugin::make(),
+                FilamentShieldEnhancedPlugin::make(),
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

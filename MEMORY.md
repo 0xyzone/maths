@@ -11,16 +11,31 @@ Read this file at the start of every task so you have immediate context without 
 - **Laravel Boost**: Installed (`laravel/boost` v2.11).
 
 ## 2. Key Files & Directories
-- `app/Services/ChangelogService.php` — Parses `changelog.md` to extract the latest version (`vX.Y.Z`) and structured release timeline entries.
-- `app/Providers/Filament/PortalPanelProvider.php` — Configures the `/portal` Filament panel: environment-aware primary color (`Color::Cyan` in production, `Color::Slate` in local), custom **M** brand logo + version pill, environment-aware favicon, and `Changelog` page.
-- `app/Filament/Pages/Changelog.php` & `resources/views/filament/pages/changelog.blade.php` — Version Timeline page inside Filament `/portal`.
-- `resources/views/components/brand-logo.blade.php` — Reusable **M** brand logo + interactive version pill component (opens Version Timeline modal and links to `/changelog`).
-- `resources/views/components/version-timeline-modal.blade.php` — Reusable modal displaying the parsed `changelog.md` timeline.
-- `resources/views/changelog.blade.php` — Dedicated public `/changelog` timeline page.
-- `resources/views/welcome.blade.php` — Main landing page featuring the **M** brand logo, version pill, and environment indicator.
-- `public/favicon-prod.svg` & `public/favicon-local.svg` — Environment-specific **M** favicons (Cyan Blue for production, Grayed-out Slate for local).
-- `changelog.md` — Single source of truth for app version & release history.
-- `scripts/complete-task.sh` — Task completion script: commits/pushes to `origin main` and sends a notification to `https://ntfy.sh/maths-task`.
+- **Auth & Panels**:
+  - `/portal` (`app/Providers/Filament/PortalPanelProvider.php`): Admin panel (`web` guard) for `super_admin` & `admin` users (`App\Models\User` with `HasRoles`), protected by `FilamentShieldPlugin` + `FilamentShieldEnhancedPlugin`.
+  - `/school` (`app/Providers/Filament/SchoolPanelProvider.php`): Separate school portal (`school` guard, `App\Models\School` as `Authenticatable`) where registered schools log in to view their registration, contacts, participants, and future event updates/scores.
+  - `config/auth.php`: Defines `web` (`users`) and `school` (`schools`) guards/providers.
+- **Models & Migrations**:
+  - `app/Models/User.php` — Admin/super_admin accounts (`HasRoles`, `FilamentUser`).
+  - `app/Models/School.php` — `Authenticatable` school model (`name`, `address`, `website`, `logo`, `email`, `password`, `is_active`), `contacts()` (morphMany), `participants()` (hasMany).
+  - `app/Models/Participant.php` — Student participant (`school_id`, `name`, `grade`, `date_of_birth`, `age`, `resolved_age` accessor), `contacts()` (morphMany).
+  - `app/Models/Contact.php` — Polymorphic contact (`contactable`, `relation`, `name`, `phone`, `alt_phone`, `email`, `is_primary`).
+- **Filament Resources & Pages**:
+  - `app/Filament/Resources/Users/` (`UserResource`) — Manage `super_admin` & `admin` users.
+  - `app/Filament/Resources/Schools/` (`SchoolResource` + `ParticipantsRelationManager`) — Manage schools, portal login credentials, contacts, and participants.
+  - `app/Filament/Resources/Participants/` (`ParticipantResource`) — Manage participants, DOB/age auto-calc, and parent/guardian contacts.
+  - `app/Filament/School/` (`SchoolDashboard` + read-only `ParticipantResource`) — School-facing overview & participants list.
+  - `app/Filament/Pages/Changelog.php` — Version Timeline page inside `/portal`.
+- **Seeders**:
+  - `database/seeders/RoleAndAdminSeeder.php` — Seeds `super_admin`, `admin`, Shield permissions, and local `admin@maths.local` (`password`).
+- **Branding & Changelog**:
+  - `app/Services/ChangelogService.php` — Parses `changelog.md` to extract the latest version (`vX.Y.Z`) and structured release timeline entries.
+  - `resources/views/components/brand-logo.blade.php` — Reusable **M** brand logo + interactive version pill component (opens Version Timeline modal and links to `/changelog`).
+  - `resources/views/components/version-timeline-modal.blade.php` — Reusable modal displaying the parsed `changelog.md` timeline.
+  - `resources/views/changelog.blade.php` & `resources/views/welcome.blade.php` — Public `/changelog` timeline page and main landing page.
+  - `public/favicon-prod.svg` & `public/favicon-local.svg` — Environment-specific **M** favicons (Cyan Blue for production, Grayed-out Slate for local).
+  - `changelog.md` — Single source of truth for app version & release history.
+  - `scripts/complete-task.sh` — Task completion script: commits/pushes to `origin main` and sends a notification to `https://ntfy.sh/maths-task`.
 
 ## 3. Environment-Aware Branding Rules
 - **Production (`app()->environment('production')`)**:
