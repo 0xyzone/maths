@@ -22,8 +22,7 @@ Read this file at the start of every task so you have immediate context without 
   - `app/Models/Contact.php` — Polymorphic contact (`contactable`, `relation`, `name`, `phone`, `alt_phone`, `email`, `is_primary`).
 - **Filament Resources & Pages**:
   - `app/Filament/Resources/Users/` (`UserResource`) — Manage `super_admin` & `admin` users.
-  - `app/Filament/Resources/Schools/` (`SchoolResource` + `ParticipantsRelationManager`) — Manage schools, portal login credentials, contacts, and participants.
-  - `app/Filament/Resources/Participants/` (`ParticipantResource`) — Manage participants, DOB/age auto-calc, and parent/guardian contacts.
+  - `app/Filament/Resources/Schools/` (`SchoolResource` + `ParticipantsRelationManager`) — Manage schools, portal login credentials, contacts, and participants (no separate `ParticipantResource` in `/portal`).
   - `app/Filament/School/` (`SchoolDashboard` + read-only `ParticipantResource`) — School-facing overview & participants list.
   - `app/Filament/Pages/Changelog.php` — Version Timeline page inside `/portal`.
 - **Seeders**:

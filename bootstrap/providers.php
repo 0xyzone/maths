@@ -8,4 +8,5 @@ return [
     AppServiceProvider::class,
     PortalPanelProvider::class,
     SchoolPanelProvider::class,
+    SchoolPanelProvider::class,
 ];

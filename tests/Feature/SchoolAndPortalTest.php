@@ -34,10 +34,6 @@ class SchoolAndPortalTest extends TestCase
         $this->actingAs($superAdmin, 'web')
             ->get('/portal/schools')
             ->assertStatus(200);
-
-        $this->actingAs($superAdmin, 'web')
-            ->get('/portal/participants')
-            ->assertStatus(200);
     }
 
     public function test_user_without_admin_roles_cannot_access_portal(): void
