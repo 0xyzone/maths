@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.9.0] - 2026-12-22
+
+### Added
+- Conditional School Portal Access auth fields (Option 2), one-click password generator, Portal Active/Not Activated status badge, and admin Reset Password action.
+
 ## [v0.8.2] - 2026-12-22
 
 ### Fixed

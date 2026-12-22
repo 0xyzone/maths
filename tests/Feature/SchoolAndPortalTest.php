@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Schools\Pages\CreateSchool;
+use App\Filament\Resources\Schools\Pages\EditSchool;
 use App\Filament\School\Widgets\SchoolParticipantsWidget;
 use App\Filament\School\Widgets\SchoolStatsOverview;
 use App\Filament\Widgets\LatestSchoolsWidget;
@@ -12,6 +14,7 @@ use App\Models\School;
 use App\Models\User;
 use Database\Seeders\RoleAndAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -179,5 +182,44 @@ class SchoolAndPortalTest extends TestCase
         $this->actingAs($inactive, 'school')
             ->get('/school')
             ->assertStatus(403);
+    }
+
+    public function test_school_form_conditional_auth_and_reset_password_action(): void
+    {
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        Livewire::actingAs($superAdmin)
+            ->test(CreateSchool::class)
+            ->fillForm([
+                'name' => 'No Login School',
+                'is_active' => false,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('schools', [
+            'name' => 'No Login School',
+            'is_active' => false,
+        ]);
+
+        Livewire::actingAs($superAdmin)
+            ->test(CreateSchool::class)
+            ->fillForm([
+                'name' => 'Active Missing Auth School',
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['email', 'password']);
+
+        $school = School::where('name', 'No Login School')->firstOrFail();
+
+        Livewire::actingAs($superAdmin)
+            ->test(EditSchool::class, ['record' => $school->getRouteKey()])
+            ->callAction('resetPassword', data: [
+                'new_password' => 'NewSecret123',
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertTrue(Hash::check('NewSecret123', $school->fresh()->password));
     }
 }

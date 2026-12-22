@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Schools\Schemas;
 
+use App\Models\School;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -10,7 +12,11 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 
 class SchoolForm
 {
@@ -36,6 +42,8 @@ class SchoolForm
                                             ->label('School Email')
                                             ->email()
                                             ->unique(ignoreRecord: true)
+                                            ->required(fn (Get $get): bool => (bool) $get('is_active'))
+                                            ->helperText('Required when School Portal Login is active.')
                                             ->maxLength(255),
                                         TextInput::make('website')
                                             ->label('School Website')
@@ -112,13 +120,22 @@ class SchoolForm
                                     ->schema([
                                         Toggle::make('is_active')
                                             ->label('Active for School Login')
-                                            ->default(true)
-                                            ->helperText('Allows this school to sign in at /school using its email and password.'),
+                                            ->default(false)
+                                            ->live()
+                                            ->helperText('Allows this school to sign in at /school using its School Email and Password.'),
                                         TextInput::make('password')
                                             ->label('Portal Password')
                                             ->password()
                                             ->revealable()
+                                            ->visible(fn (Get $get): bool => (bool) $get('is_active'))
+                                            ->required(fn (Get $get, ?School $record): bool => (bool) $get('is_active') && blank($record?->password))
                                             ->dehydrated(fn (?string $state): bool => filled($state))
+                                            ->suffixAction(
+                                                Action::make('generatePassword')
+                                                    ->icon(Heroicon::OutlinedSparkles)
+                                                    ->tooltip('Generate strong password')
+                                                    ->action(fn (Set $set) => $set('password', Str::password(12, symbols: false)))
+                                            )
                                             ->helperText('Leave blank on edit to keep the existing password.')
                                             ->maxLength(255),
                                     ]),
