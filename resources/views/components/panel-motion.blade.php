@@ -132,8 +132,8 @@
         transition: background-color 160ms ease;
     }
 
-    /* Smooth modal entrance */
-    .fi-modal-window {
+    /* Smooth modal entrance (exclude bell popover which uses Alpine enter/leave spring) */
+    .fi-modal:not(.fi-no-database) .fi-modal-window {
         animation: mathsFadeRise 240ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
     }
 

@@ -182,17 +182,6 @@
     }
 
     /* Speech-Bubble Popover anchored directly below the Topbar Bell Icon */
-    @keyframes mathsBellBubbleOpen {
-        0% {
-            opacity: 0;
-            transform: translate3d(0, -8px, 0) scale(0.92);
-        }
-        100% {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
-    }
-
     /* Keep page & bell icon crisp (no full-screen blur/dimming for a popover) */
     .fi-modal.fi-no-database .fi-modal-close-overlay {
         background: transparent !important;
@@ -212,11 +201,35 @@
         max-height: min(31rem, calc(100dvh - 5.5rem)) !important;
         border-radius: 1.25rem !important;
         overflow: visible !important;
-        /* Override Filament slide-over horizontal translate-x-full so it blooms straight from the bell */
+        /* Override Filament slide-over horizontal translate so it blooms & tucks smoothly at the bell */
         --tw-translate-x: 0px !important;
         transform-origin: calc(100% - var(--bell-arrow-right, 1.45rem)) -6px !important;
-        animation: mathsBellBubbleOpen 240ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
-        transition: opacity 160ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+        will-change: transform, opacity;
+        animation: none !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-window.fi-transition-enter {
+        transition:
+            opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 320ms cubic-bezier(0.34, 1.38, 0.64, 1) !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-window.fi-transition-leave {
+        transition:
+            opacity 190ms cubic-bezier(0.4, 0, 1, 1),
+            transform 220ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-window.fi-transition-enter-start,
+    .fi-modal.fi-no-database .fi-modal-window.fi-transition-leave-end {
+        opacity: 0 !important;
+        transform: translate3d(0, -10px, 0) scale(0.9) !important;
+    }
+
+    .fi-modal.fi-no-database .fi-modal-window.fi-transition-enter-end,
+    .fi-modal.fi-no-database .fi-modal-window.fi-transition-leave-start {
+        opacity: 1 !important;
+        transform: translate3d(0, 0, 0) scale(1) !important;
     }
 
     .fi-modal.fi-no-database .fi-modal-window::before {

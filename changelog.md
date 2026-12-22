@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.18.8] - 2026-12-22
+
+### Fixed
+- Add smooth spring enter and exit transitions to bell notification popover
+
 ## [v0.18.7] - 2026-12-22
 
 ### Fixed
