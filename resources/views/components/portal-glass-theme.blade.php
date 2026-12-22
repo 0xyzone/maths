@@ -79,7 +79,19 @@
     }
 
     .fi-ta-header-ctn,
-    .fi-ta-table thead tr {
+    .fi-ta-table thead tr,
+    .fi-wi-stats-overview .fi-section,
+    .fi-wi-stats-overview .fi-section-content-ctn,
+    .fi-wi-table .fi-section,
+    .fi-section .fi-section {
         background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .fi-wi-stats-overview .fi-section-content {
+        padding: 0 !important;
     }
 </style>
