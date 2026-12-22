@@ -242,4 +242,21 @@ class SchoolAndPortalTest extends TestCase
 
         $this->assertTrue(Hash::check('NewSecret123', $school->fresh()->password));
     }
+
+    public function test_portal_widgets_respect_shield_permissions(): void
+    {
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+        $limitedAdmin = User::factory()->create();
+        $limitedAdmin->assignRole('admin');
+
+        $this->actingAs($superAdmin, 'web');
+        $this->assertTrue(MathsStatsOverview::canView());
+        $this->assertTrue(LatestSchoolsWidget::canView());
+        $this->assertTrue(RecentActionLogsWidget::canView());
+
+        $this->actingAs($limitedAdmin, 'web');
+        $this->assertFalse(MathsStatsOverview::canView());
+        $this->assertFalse(LatestSchoolsWidget::canView());
+        $this->assertFalse(RecentActionLogsWidget::canView());
+    }
 }

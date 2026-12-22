@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -9,6 +10,8 @@ use Spatie\Activitylog\Models\Activity;
 
 class RecentActionLogsWidget extends TableWidget
 {
+    use HasWidgetShield;
+
     protected static ?int $sort = 3;
 
     protected int|string|array $columnSpan = 'full';

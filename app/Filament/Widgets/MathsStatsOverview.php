@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\Contact;
 use App\Models\Participant;
 use App\Models\School;
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -12,6 +13,8 @@ use Spatie\Activitylog\Models\Activity;
 
 class MathsStatsOverview extends StatsOverviewWidget
 {
+    use HasWidgetShield;
+
     protected static ?int $sort = 1;
 
     protected function getStats(): array
