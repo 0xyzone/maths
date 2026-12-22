@@ -26,6 +26,8 @@ class SchoolResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Competitions';
+
     public static function form(Schema $schema): Schema
     {
         return SchoolForm::configure($schema);

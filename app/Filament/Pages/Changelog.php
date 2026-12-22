@@ -13,6 +13,8 @@ class Changelog extends Page
 
     protected static ?string $navigationLabel = 'Version Timeline';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'System';
+
     protected static ?string $title = 'Version Timeline';
 
     protected static ?int $navigationSort = 99;

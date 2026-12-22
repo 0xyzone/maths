@@ -34,6 +34,11 @@ class PortalPanelProvider extends PanelProvider
             ->colors([
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
+            ->navigationGroups([
+                'Competitions',
+                'Administration',
+                'System',
+            ])
             ->favicon(asset($isProduction ? 'favicon-prod.svg' : 'favicon-local.svg'))
             ->brandLogo(fn () => view('components.brand-logo', ['inFilament' => true]))
             ->brandLogoHeight('2.25rem')

@@ -16,6 +16,7 @@ use Database\Seeders\RoleAndAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class SchoolAndPortalTest extends TestCase
@@ -60,6 +61,22 @@ class SchoolAndPortalTest extends TestCase
         $this->actingAs($superAdmin, 'web')
             ->get('/portal/schools')
             ->assertStatus(200);
+
+        $this->actingAs($superAdmin, 'web')
+            ->get('/portal/shield/roles')
+            ->assertStatus(200);
+
+        $this->actingAs($superAdmin, 'web')
+            ->get('/portal/shield/roles/create')
+            ->assertStatus(200)
+            ->assertSee('Permissions');
+
+        $role = Role::where('name', 'admin')->firstOrFail();
+
+        $this->actingAs($superAdmin, 'web')
+            ->get("/portal/shield/roles/{$role->id}/edit")
+            ->assertStatus(200)
+            ->assertSee('Permissions');
     }
 
     public function test_user_without_admin_roles_cannot_access_portal(): void
