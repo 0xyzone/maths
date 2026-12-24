@@ -15,6 +15,8 @@ trait LogsModelActivity
             ->logFillable()
             ->logOnlyDirty()
             ->logExcept(['password', 'remember_token'])
+            ->dontLogIfAttributesChangedOnly(['remember_token'])
+            ->dontLogEmptyChanges()
             ->useLogName(strtolower(class_basename(static::class)));
     }
 }

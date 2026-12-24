@@ -46,8 +46,12 @@ class ActionLogsTable
                     ->label('Record')
                     ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatSubjectLabel($record)),
                 TextColumn::make('description')
+                    ->label('Changes')
+                    ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatChangeSummary($record))
+                    ->tooltip(fn (Activity $record): string => ActionLogResource::formatChangeSummary($record))
                     ->searchable()
-                    ->limit(50),
+                    ->wrap()
+                    ->limit(90),
             ])
             ->filters([
                 SelectFilter::make('event')

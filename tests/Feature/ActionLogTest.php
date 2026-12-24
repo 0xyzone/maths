@@ -83,12 +83,23 @@ class ActionLogTest extends TestCase
             'is_active' => true,
         ]);
 
+        $school->update([
+            'name' => 'Renamed Audit Academy',
+            'max_participants' => 80,
+        ]);
+
         $this->actingAs($admin, 'web')
             ->get('/portal/action-logs')
             ->assertStatus(200)
             ->assertSee('Action Logs')
-            ->assertSee('Named Audit Academy')
+            ->assertSee('Renamed Audit Academy')
+            ->assertSee('Name: Named Audit Academy → Renamed Audit Academy')
+            ->assertSee('Max Participants: 50 → 80')
             ->assertDontSee("School #{$school->id}");
+
+        $logCountBeforeToken = Activity::count();
+        $school->update(['remember_token' => 'ignored-token']);
+        $this->assertSame($logCountBeforeToken, Activity::count());
 
         $school->delete();
 
@@ -99,6 +110,6 @@ class ActionLogTest extends TestCase
             ->latest('id')
             ->firstOrFail();
 
-        $this->assertSame('Named Audit Academy', ActionLogResource::formatSubjectLabel($deletedLog));
+        $this->assertSame('Renamed Audit Academy', ActionLogResource::formatSubjectLabel($deletedLog));
     }
 }

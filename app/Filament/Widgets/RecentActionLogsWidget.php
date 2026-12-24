@@ -53,7 +53,11 @@ class RecentActionLogsWidget extends TableWidget
                     ->label('Record')
                     ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatSubjectLabel($record)),
                 TextColumn::make('description')
-                    ->limit(45),
+                    ->label('Changes')
+                    ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatChangeSummary($record))
+                    ->tooltip(fn (Activity $record): string => ActionLogResource::formatChangeSummary($record))
+                    ->wrap()
+                    ->limit(85),
             ]);
     }
 }

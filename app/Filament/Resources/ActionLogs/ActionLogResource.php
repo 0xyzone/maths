@@ -76,6 +76,8 @@ class ActionLogResource extends Resource
                             ->label('Target')
                             ->formatStateUsing(fn (?string $state, Activity $record): string => static::formatSubjectLabel($record)),
                         TextEntry::make('description')
+                            ->label('Changes')
+                            ->formatStateUsing(fn (?string $state, Activity $record): string => static::formatChangeSummary($record))
                             ->columnSpanFull(),
                     ]),
 
@@ -133,6 +135,100 @@ class ActionLogResource extends Resource
         }
 
         return class_basename($record->subject_type).' #'.$record->subject_id;
+    }
+
+    public static function formatChangeSummary(Activity $record): string
+    {
+        $old = $record->attribute_changes?->get('old', []);
+        $attributes = $record->attribute_changes?->get('attributes', []);
+
+        $old = is_array($old) ? $old : [];
+        $attributes = is_array($attributes) ? $attributes : [];
+
+        if ($record->event === 'updated' && $attributes !== []) {
+            $parts = [];
+
+            foreach ($attributes as $field => $newValue) {
+                $oldValue = $old[$field] ?? null;
+                if ($oldValue === $newValue) {
+                    continue;
+                }
+
+                $parts[] = static::formatFieldName((string) $field)
+                    .': '.static::formatAuditValue($oldValue)
+                    .' → '.static::formatAuditValue($newValue);
+            }
+
+            if ($parts !== []) {
+                return implode(' · ', $parts);
+            }
+        }
+
+        if ($record->event === 'created' && $attributes !== []) {
+            $parts = [];
+
+            foreach ($attributes as $field => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
+                $parts[] = static::formatFieldName((string) $field).': '.static::formatAuditValue($value);
+
+                if (count($parts) >= 4) {
+                    break;
+                }
+            }
+
+            if ($parts !== []) {
+                return 'Created ('.implode(', ', $parts).')';
+            }
+        }
+
+        if ($record->event === 'deleted' && $old !== []) {
+            $parts = [];
+
+            foreach ($old as $field => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
+                $parts[] = static::formatFieldName((string) $field).': '.static::formatAuditValue($value);
+
+                if (count($parts) >= 4) {
+                    break;
+                }
+            }
+
+            if ($parts !== []) {
+                return 'Deleted ('.implode(', ', $parts).')';
+            }
+        }
+
+        return filled($record->description) ? $record->description : '—';
+    }
+
+    private static function formatFieldName(string $field): string
+    {
+        return ucwords(str_replace('_', ' ', $field));
+    }
+
+    private static function formatAuditValue(mixed $value): string
+    {
+        if ($value === null || $value === '') {
+            return 'empty';
+        }
+
+        if (is_bool($value)) {
+            return $value ? 'Yes' : 'No';
+        }
+
+        if (is_array($value)) {
+            return (string) json_encode($value, JSON_UNESCAPED_SLASHES);
+        }
+
+        $text = (string) $value;
+
+        return mb_strlen($text) > 40 ? mb_substr($text, 0, 37).'...' : $text;
     }
 
     /**
