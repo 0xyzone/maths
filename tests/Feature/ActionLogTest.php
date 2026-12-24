@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\ActionLogs\ActionLogResource;
 use App\Models\School;
 use App\Models\User;
 use Database\Seeders\RoleAndAdminSeeder;
@@ -75,9 +76,29 @@ class ActionLogTest extends TestCase
     {
         $admin = User::where('email', 'admin@maths.local')->firstOrFail();
 
+        $school = School::create([
+            'name' => 'Named Audit Academy',
+            'email' => 'named-audit@example.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+        ]);
+
         $this->actingAs($admin, 'web')
             ->get('/portal/action-logs')
             ->assertStatus(200)
-            ->assertSee('Action Logs');
+            ->assertSee('Action Logs')
+            ->assertSee('Named Audit Academy')
+            ->assertDontSee("School #{$school->id}");
+
+        $school->delete();
+
+        $deletedLog = Activity::query()
+            ->where('subject_type', School::class)
+            ->where('subject_id', $school->id)
+            ->where('event', 'deleted')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame('Named Audit Academy', ActionLogResource::formatSubjectLabel($deletedLog));
     }
 }

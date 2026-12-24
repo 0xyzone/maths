@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\ActionLogs\ActionLogResource;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -23,7 +24,7 @@ class RecentActionLogsWidget extends TableWidget
         return $table
             ->query(
                 Activity::query()
-                    ->with('causer')
+                    ->with(['causer', 'subject'])
                     ->latest('created_at')
                     ->limit(6)
             )
@@ -50,9 +51,7 @@ class RecentActionLogsWidget extends TableWidget
                     ->color('info'),
                 TextColumn::make('subject_type')
                     ->label('Record')
-                    ->formatStateUsing(fn (?string $state, Activity $record): string => $state
-                        ? class_basename($state).' #'.$record->subject_id
-                        : '—'),
+                    ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatSubjectLabel($record)),
                 TextColumn::make('description')
                     ->limit(45),
             ]);

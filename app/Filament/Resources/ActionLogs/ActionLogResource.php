@@ -74,9 +74,7 @@ class ActionLogResource extends Resource
                             }),
                         TextEntry::make('subject_type')
                             ->label('Target')
-                            ->formatStateUsing(fn (?string $state, Activity $record): string => $state
-                                ? class_basename($state).' #'.$record->subject_id
-                                : '—'),
+                            ->formatStateUsing(fn (?string $state, Activity $record): string => static::formatSubjectLabel($record)),
                         TextEntry::make('description')
                             ->columnSpanFull(),
                     ]),
@@ -104,6 +102,37 @@ class ActionLogResource extends Resource
         return [
             'index' => ListActionLogs::route('/'),
         ];
+    }
+
+    public static function formatSubjectLabel(Activity $record): string
+    {
+        if (blank($record->subject_type)) {
+            return '—';
+        }
+
+        $subject = $record->subject;
+        $name = $subject?->getAttribute('name')
+            ?? $subject?->getAttribute('title')
+            ?? $subject?->getAttribute('email');
+
+        if (blank($name)) {
+            $old = $record->attribute_changes?->get('old', []) ?? [];
+            $attributes = $record->attribute_changes?->get('attributes', []) ?? [];
+
+            $name = $attributes['name']
+                ?? $old['name']
+                ?? $attributes['title']
+                ?? $old['title']
+                ?? $attributes['email']
+                ?? $old['email']
+                ?? null;
+        }
+
+        if (filled($name)) {
+            return (string) $name;
+        }
+
+        return class_basename($record->subject_type).' #'.$record->subject_id;
     }
 
     /**

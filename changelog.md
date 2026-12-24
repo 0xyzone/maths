@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.18.9] - 2026-12-24
+
+### Fixed
+- Display record name instead of ID number in Action Logs and Recent Action Logs widget
+
 ## [v0.18.8] - 2026-12-22
 
 ### Fixed

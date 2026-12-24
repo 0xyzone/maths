@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ActionLogs\Tables;
 
+use App\Filament\Resources\ActionLogs\ActionLogResource;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -13,6 +14,7 @@ class ActionLogsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['causer', 'subject']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')
@@ -42,9 +44,7 @@ class ActionLogsTable
                     ->sortable(),
                 TextColumn::make('subject_type')
                     ->label('Record')
-                    ->formatStateUsing(fn (?string $state, Activity $record): string => $state
-                        ? class_basename($state).' #'.$record->subject_id
-                        : '—'),
+                    ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatSubjectLabel($record)),
                 TextColumn::make('description')
                     ->searchable()
                     ->limit(50),
