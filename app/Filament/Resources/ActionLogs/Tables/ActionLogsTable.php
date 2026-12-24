@@ -70,7 +70,8 @@ class ActionLogsTable
                     ]),
             ])
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()
+                    ->modalWidth('2xl'),
             ])
             ->toolbarActions([]);
     }

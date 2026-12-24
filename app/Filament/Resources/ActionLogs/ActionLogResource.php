@@ -5,7 +5,6 @@ namespace App\Filament\Resources\ActionLogs;
 use App\Filament\Resources\ActionLogs\Pages\ListActionLogs;
 use App\Filament\Resources\ActionLogs\Tables\ActionLogsTable;
 use BackedEnum;
-use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -57,9 +56,10 @@ class ActionLogResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
                 Section::make('Action Summary')
-                    ->columns(2)
+                    ->columns(['default' => 2, 'md' => 4])
                     ->schema([
                         TextEntry::make('causer.name')
                             ->label('Performed By')
@@ -78,22 +78,14 @@ class ActionLogResource extends Resource
                         TextEntry::make('subject_type')
                             ->label('Target')
                             ->formatStateUsing(fn (?string $state, Activity $record): string => static::formatSubjectLabel($record)),
-                        TextEntry::make('description')
-                            ->label('Changes')
-                            ->html()
-                            ->formatStateUsing(fn (?string $state, Activity $record): HtmlString => static::renderChangesHtml($record))
-                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Field Changes')
-                    ->columns(2)
                     ->schema([
-                        KeyValueEntry::make('attribute_changes.old')
-                            ->label('Previous Values')
-                            ->getStateUsing(fn (Activity $record): array => static::stringifyMap($record->attribute_changes?->get('old', []))),
-                        KeyValueEntry::make('attribute_changes.attributes')
-                            ->label('New Values')
-                            ->getStateUsing(fn (Activity $record): array => static::stringifyMap($record->attribute_changes?->get('attributes', []))),
+                        TextEntry::make('description')
+                            ->hiddenLabel()
+                            ->html()
+                            ->formatStateUsing(fn (?string $state, Activity $record): HtmlString => static::renderChangesHtml($record)),
                     ]),
             ]);
     }
