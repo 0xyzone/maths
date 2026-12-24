@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.19.0] - 2026-12-24
+
+### Added
+- Render rich visual Action Logs changes with before/after image thumbnails and human-friendly diff pills
+
 ## [v0.18.10] - 2026-12-24
 
 ### Fixed

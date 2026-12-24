@@ -7,6 +7,7 @@ use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\Models\Activity;
 
 class RecentActionLogsWidget extends TableWidget
@@ -54,10 +55,9 @@ class RecentActionLogsWidget extends TableWidget
                     ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatSubjectLabel($record)),
                 TextColumn::make('description')
                     ->label('Changes')
-                    ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatChangeSummary($record))
-                    ->tooltip(fn (Activity $record): string => ActionLogResource::formatChangeSummary($record))
-                    ->wrap()
-                    ->limit(85),
+                    ->html()
+                    ->formatStateUsing(fn (?string $state, Activity $record): HtmlString => ActionLogResource::renderChangesHtml($record))
+                    ->tooltip(fn (Activity $record): string => ActionLogResource::formatChangeSummary($record)),
             ]);
     }
 }

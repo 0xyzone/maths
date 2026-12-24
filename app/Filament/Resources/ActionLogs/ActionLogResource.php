@@ -13,6 +13,9 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\Models\Activity;
 
 class ActionLogResource extends Resource
@@ -77,7 +80,8 @@ class ActionLogResource extends Resource
                             ->formatStateUsing(fn (?string $state, Activity $record): string => static::formatSubjectLabel($record)),
                         TextEntry::make('description')
                             ->label('Changes')
-                            ->formatStateUsing(fn (?string $state, Activity $record): string => static::formatChangeSummary($record))
+                            ->html()
+                            ->formatStateUsing(fn (?string $state, Activity $record): HtmlString => static::renderChangesHtml($record))
                             ->columnSpanFull(),
                     ]),
 
@@ -135,6 +139,116 @@ class ActionLogResource extends Resource
         }
 
         return class_basename($record->subject_type).' #'.$record->subject_id;
+    }
+
+    public static function renderChangesHtml(Activity $record): HtmlString
+    {
+        $items = static::buildChangeItems($record);
+        $emptyText = match ($record->event) {
+            'created' => 'Record created',
+            'deleted' => 'Record deleted',
+            'updated' => 'Session / metadata updated',
+            default => filled($record->description) ? (string) $record->description : 'No details',
+        };
+
+        return new HtmlString(view('filament.action-logs.changes-summary', [
+            'items' => $items,
+            'emptyText' => $emptyText,
+        ])->render());
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function buildChangeItems(Activity $record): array
+    {
+        $old = $record->attribute_changes?->get('old', []);
+        $attributes = $record->attribute_changes?->get('attributes', []);
+
+        $old = is_array($old) ? $old : [];
+        $attributes = is_array($attributes) ? $attributes : [];
+
+        $imageFields = ['logo', 'pending_logo'];
+        $items = [];
+
+        if ($record->event === 'updated' && $attributes !== []) {
+            foreach ($attributes as $field => $newValue) {
+                $oldValue = $old[$field] ?? null;
+                if ($oldValue === $newValue) {
+                    continue;
+                }
+
+                $fieldName = (string) $field;
+                $label = static::formatFieldName($fieldName);
+
+                if (in_array($fieldName, $imageFields, true)) {
+                    $disk = Storage::disk('public');
+                    $oldPath = is_string($oldValue) && $oldValue !== '' ? $oldValue : null;
+                    $newPath = is_string($newValue) && $newValue !== '' ? $newValue : null;
+                    $oldExists = $oldPath !== null && $disk->exists($oldPath);
+                    $newExists = $newPath !== null && $disk->exists($newPath);
+
+                    $items[] = [
+                        'type' => 'image_diff',
+                        'label' => $label,
+                        'old_raw' => $oldPath,
+                        'new_raw' => $newPath,
+                        'old_exists' => $oldExists,
+                        'new_exists' => $newExists,
+                        'old_url' => $oldExists ? $disk->url($oldPath) : null,
+                        'new_url' => $newExists ? $disk->url($newPath) : null,
+                    ];
+
+                    continue;
+                }
+
+                $items[] = [
+                    'type' => 'diff',
+                    'label' => $label,
+                    'old' => static::formatHumanValue($fieldName, $oldValue),
+                    'new' => static::formatHumanValue($fieldName, $newValue),
+                ];
+            }
+
+            return $items;
+        }
+
+        $source = $record->event === 'deleted' ? $old : $attributes;
+        if ($source !== []) {
+            foreach ($source as $field => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+
+                $fieldName = (string) $field;
+                if (in_array($fieldName, $imageFields, true) && is_string($value)) {
+                    $disk = Storage::disk('public');
+                    $exists = $disk->exists($value);
+                    $items[] = [
+                        'type' => 'image_diff',
+                        'label' => static::formatFieldName($fieldName),
+                        'old_raw' => $record->event === 'deleted' ? $value : null,
+                        'new_raw' => $record->event === 'deleted' ? null : $value,
+                        'old_exists' => $record->event === 'deleted' ? $exists : false,
+                        'new_exists' => $record->event === 'deleted' ? false : $exists,
+                        'old_url' => ($record->event === 'deleted' && $exists) ? $disk->url($value) : null,
+                        'new_url' => ($record->event !== 'deleted' && $exists) ? $disk->url($value) : null,
+                    ];
+                } else {
+                    $items[] = [
+                        'type' => 'single',
+                        'label' => static::formatFieldName($fieldName),
+                        'value' => static::formatHumanValue($fieldName, $value),
+                    ];
+                }
+
+                if (count($items) >= 4) {
+                    break;
+                }
+            }
+        }
+
+        return $items;
     }
 
     public static function formatChangeSummary(Activity $record): string
@@ -209,7 +323,60 @@ class ActionLogResource extends Resource
 
     private static function formatFieldName(string $field): string
     {
-        return ucwords(str_replace('_', ' ', $field));
+        return match ($field) {
+            'logo' => 'School Logo',
+            'pending_logo' => 'Pending Logo',
+            'is_active' => 'Portal Login',
+            'registration_locked' => 'Participant Edits',
+            'max_participants' => 'Participant Limit',
+            'status' => 'Approval Status',
+            'date_of_birth' => 'Date of Birth',
+            'email_verified_at' => 'Email Verified',
+            'approved_at' => 'Approved On',
+            'rejected_reason' => 'Rejection Reason',
+            'is_primary' => 'Contact Priority',
+            'alt_phone' => 'Alt. Phone',
+            default => ucwords(str_replace('_', ' ', $field)),
+        };
+    }
+
+    private static function formatHumanValue(string $field, mixed $value): string
+    {
+        if ($value === null || $value === '') {
+            return 'None';
+        }
+
+        if ($field === 'is_active') {
+            return $value ? 'Enabled' : 'Disabled';
+        }
+
+        if ($field === 'registration_locked') {
+            return $value ? 'Locked' : 'Unlocked';
+        }
+
+        if ($field === 'is_primary') {
+            return $value ? 'Primary' : 'Secondary';
+        }
+
+        if ($field === 'status') {
+            return match ((string) $value) {
+                'pending_verification' => 'Pending Verification',
+                'pending_approval' => 'Pending Approval',
+                'approved' => 'Approved',
+                'rejected' => 'Rejected',
+                default => ucwords(str_replace('_', ' ', (string) $value)),
+            };
+        }
+
+        if (in_array($field, ['date_of_birth', 'email_verified_at', 'approved_at'], true) && is_string($value)) {
+            try {
+                return Carbon::parse($value)->format('M j, Y');
+            } catch (\Throwable) {
+                // Fall back to raw string
+            }
+        }
+
+        return static::formatAuditValue($value);
     }
 
     private static function formatAuditValue(mixed $value): string

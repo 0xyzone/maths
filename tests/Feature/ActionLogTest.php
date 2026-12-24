@@ -7,6 +7,7 @@ use App\Models\School;
 use App\Models\User;
 use Database\Seeders\RoleAndAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
@@ -83,9 +84,13 @@ class ActionLogTest extends TestCase
             'is_active' => true,
         ]);
 
+        Storage::fake('public');
+        Storage::disk('public')->put('school-logos/new-logo.png', 'png-bytes');
+
         $school->update([
             'name' => 'Renamed Audit Academy',
             'max_participants' => 80,
+            'logo' => 'school-logos/new-logo.png',
         ]);
 
         $this->actingAs($admin, 'web')
@@ -93,8 +98,9 @@ class ActionLogTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Action Logs')
             ->assertSee('Renamed Audit Academy')
-            ->assertSee('Name: Named Audit Academy → Renamed Audit Academy')
-            ->assertSee('Max Participants: 50 → 80')
+            ->assertSee('Participant Limit')
+            ->assertSee('School Logo')
+            ->assertSee('school-logos/new-logo.png', false)
             ->assertDontSee("School #{$school->id}");
 
         $logCountBeforeToken = Activity::count();

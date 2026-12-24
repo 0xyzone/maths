@@ -7,6 +7,7 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\Models\Activity;
 
 class ActionLogsTable
@@ -47,11 +48,10 @@ class ActionLogsTable
                     ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatSubjectLabel($record)),
                 TextColumn::make('description')
                     ->label('Changes')
-                    ->formatStateUsing(fn (?string $state, Activity $record): string => ActionLogResource::formatChangeSummary($record))
+                    ->html()
+                    ->formatStateUsing(fn (?string $state, Activity $record): HtmlString => ActionLogResource::renderChangesHtml($record))
                     ->tooltip(fn (Activity $record): string => ActionLogResource::formatChangeSummary($record))
-                    ->searchable()
-                    ->wrap()
-                    ->limit(90),
+                    ->searchable(),
             ])
             ->filters([
                 SelectFilter::make('event')
