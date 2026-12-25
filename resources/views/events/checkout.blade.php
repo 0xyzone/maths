@@ -32,23 +32,23 @@
     </div>
 
     <header class="glass-header sticky top-0 z-40">
-        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}"><x-brand-logo /></a>
-            <a href="{{ route('events.show', $event) }}" class="text-xs font-medium text-slate-300 hover:text-white transition">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="{{ url('/') }}" class="shrink-0"><x-brand-logo /></a>
+            <a href="{{ route('events.show', $event) }}" class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
                 &larr; Back to Event
             </a>
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-6 py-14">
-        <div class="glass-surface-3d rounded-[2.25rem] p-8 sm:p-11 space-y-7 hero-animate">
-            <div class="space-y-3 scroll-hero-stage">
-                <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-[11px] font-medium"
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div class="glass-surface-3d rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-11 space-y-7 hero-animate">
+            <div class="space-y-3">
+                <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-xs font-medium"
                       style="color: {{ $accentBright }};">
                     Visitor Passes
                 </span>
-                <h1 class="scroll-hero-title section-gigantic text-white">Book Tickets</h1>
-                <p class="body-minimal">
+                <h1 class="section-gigantic text-white">Book Tickets</h1>
+                <p class="body-readable">
                     {{ $event->title }} &middot; {{ $event->venue ?? 'Venue TBA' }} &middot; {{ $event->starts_at?->format('M j, Y · g:i A') ?? 'TBA' }}
                 </p>
             </div>

@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.28.2] - 2026-12-25
+
+### Fixed
+- Fix above-the-fold scroll visibility, raise body typography to 15-16px, add mobile-first layouts, and unify Filament panel themes
+
 ## [v0.28.1] - 2026-12-25
 
 ### Fixed

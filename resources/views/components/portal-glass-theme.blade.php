@@ -4,9 +4,15 @@
     $glowAccent = $isProd ? 'rgba(56, 189, 248, 0.14)' : 'rgba(100, 116, 139, 0.12)';
 @endphp
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
 <style>
     /* Frosted Glass Command-Center Theme for /portal (distinct from /school) */
     body.fi-body {
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+        font-size: 15px !important;
         background-color: #eef2f7 !important;
         background-image:
             radial-gradient(ellipse 65% 45% at 85% 0%, {{ $glowPrimary }}, transparent 58%),
@@ -97,5 +103,26 @@
 
     .fi-wi-stats-overview .fi-section-content {
         padding: 0 !important;
+    }
+
+    /* Mobile-First Optimization */
+    @media (max-width: 640px) {
+        .fi-main {
+            padding-inline: 1rem !important;
+            padding-block: 1.25rem !important;
+        }
+        .fi-header-heading {
+            font-size: clamp(2rem, 9vw, 2.75rem) !important;
+        }
+        .fi-header-actions {
+            width: 100% !important;
+            flex-wrap: wrap !important;
+        }
+        .fi-section-content {
+            padding: 1rem !important;
+        }
+        .fi-ta-ctn {
+            border-radius: 1rem !important;
+        }
     }
 </style>

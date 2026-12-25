@@ -22,21 +22,21 @@
     </div>
 
     <header class="glass-header sticky top-0 z-40">
-        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}"><x-brand-logo /></a>
-            <a href="{{ route('events.show', $order->event) }}" class="text-xs font-medium text-slate-300 hover:text-white transition">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="{{ url('/') }}" class="shrink-0"><x-brand-logo /></a>
+            <a href="{{ route('events.show', $order->event) }}" class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
                 &larr; Back to Event
             </a>
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-6 py-14 space-y-8">
-        <section class="scroll-hero-stage glass-surface-3d rounded-[2.25rem] p-8 sm:p-11 hero-animate">
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-8">
+        <section class="glass-surface-3d rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-11 hero-animate">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <div class="meta-minimal">Your Ticket Order</div>
-                    <h1 class="scroll-hero-title section-gigantic text-white mt-1">{{ $order->order_code }}</h1>
-                    <p class="body-minimal mt-2">
+                    <div class="meta-readable">Your Ticket Order</div>
+                    <h1 class="section-gigantic text-white mt-1">{{ $order->order_code }}</h1>
+                    <p class="body-readable mt-2">
                         {{ $order->event->title }} &middot; {{ $order->quantity }}x {{ $order->ticketType->name }}
                     </p>
                 </div>

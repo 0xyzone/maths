@@ -24,29 +24,29 @@
     </div>
 
     <header class="glass-header sticky top-0 z-40">
-        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="{{ url('/') }}" class="shrink-0">
                 <x-brand-logo />
             </a>
-            <nav class="flex items-center gap-4 text-xs font-medium">
+            <nav class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-medium">
                 <x-reverb-status-indicator />
-                <a href="{{ url('/') }}" class="text-slate-300 hover:text-white transition">Home</a>
+                <a href="{{ url('/') }}" class="text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
                 <a href="{{ route('events.index') }}" class="text-slate-300 hover:text-white transition">Exhibitions</a>
                 <a href="{{ url('/login') }}" class="glass-emboss-btn px-4 py-2 rounded-full text-white font-semibold">Sign In</a>
             </nav>
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-6 py-14 space-y-12">
-        <div class="scroll-hero-stage space-y-4">
-            <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-medium"
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
+        <div class="space-y-4">
+            <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
                   style="color: {{ $accentBright }};">
                 Release History
             </span>
-            <h1 class="hero-animate scroll-hero-title hero-gigantic text-white">
+            <h1 class="hero-animate hero-gigantic text-white">
                 Version <span style="color: {{ $accentBright }};">timeline</span>
             </h1>
-            <p class="hero-animate body-minimal">
+            <p class="hero-animate body-readable">
                 What is new across every release of {{ config('app.name', 'maths') }}.
             </p>
         </div>

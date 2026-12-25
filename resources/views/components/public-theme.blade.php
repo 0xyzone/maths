@@ -16,13 +16,11 @@
 <style>
     :root {
         --ds-bg: #050811;
-        --ds-surface: rgba(15, 23, 42, 0.42);
-        --ds-surface-strong: rgba(13, 20, 38, 0.62);
+        --ds-surface: rgba(15, 23, 42, 0.44);
         --ds-surface-inset: rgba(5, 9, 19, 0.56);
-        --ds-border: rgba(255, 255, 255, 0.10);
-        --ds-border-highlight: rgba(255, 255, 255, 0.20);
+        --ds-border: rgba(255, 255, 255, 0.11);
+        --ds-border-highlight: rgba(255, 255, 255, 0.22);
         --ds-text: #f8fafc;
-        --ds-text-muted: #94a3b8;
         --ds-accent: {{ $accent }};
         --ds-accent-2: {{ $accentSecondary }};
         --ds-accent-3: {{ $accentTertiary }};
@@ -34,7 +32,7 @@
 
     body.pub-canvas {
         font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-        font-size: 13px;
+        font-size: 16px;
         line-height: 1.65;
         background-color: var(--ds-bg);
         color: var(--ds-text);
@@ -47,15 +45,14 @@
         font-family: 'JetBrains Mono', ui-monospace, monospace;
     }
 
-    /* Subtle atmospheric ambient gradient stage */
+    /* Atmospheric multi-orb blurred gradient stage */
     .ambient-stage {
         position: fixed;
         inset: 0;
         z-index: -1;
         pointer-events: none;
         overflow: hidden;
-        background:
-            radial-gradient(ellipse 90% 60% at 50% -15%, rgba(15, 23, 42, 0.92), var(--ds-bg));
+        background: radial-gradient(ellipse 90% 60% at 50% -15%, rgba(15, 23, 42, 0.92), var(--ds-bg));
     }
 
     .ambient-orb {
@@ -67,29 +64,35 @@
     }
 
     .ambient-orb--one {
-        width: 46rem;
-        height: 46rem;
-        top: -16rem;
-        right: -10rem;
+        width: 30rem;
+        height: 30rem;
+        top: -12rem;
+        right: -8rem;
         background: radial-gradient(circle, var(--ds-accent) 0%, transparent 70%);
     }
 
     .ambient-orb--two {
-        width: 40rem;
-        height: 40rem;
+        width: 26rem;
+        height: 26rem;
         top: 34vh;
-        left: -14rem;
+        left: -10rem;
         background: radial-gradient(circle, var(--ds-accent-2) 0%, transparent 72%);
         opacity: 0.30;
     }
 
     .ambient-orb--three {
-        width: 34rem;
-        height: 34rem;
-        bottom: -12rem;
-        right: 16%;
+        width: 24rem;
+        height: 24rem;
+        bottom: -10rem;
+        right: 12%;
         background: radial-gradient(circle, var(--ds-accent-3) 0%, transparent 72%);
         opacity: 0.22;
+    }
+
+    @media (min-width: 768px) {
+        .ambient-orb--one { width: 46rem; height: 46rem; top: -16rem; right: -10rem; }
+        .ambient-orb--two { width: 40rem; height: 40rem; left: -14rem; }
+        .ambient-orb--three { width: 34rem; height: 34rem; bottom: -12rem; right: 16%; }
     }
 
     .scroll-progress-bar {
@@ -105,45 +108,67 @@
         opacity: 0.85;
     }
 
-    /* Gigantic ultra-thin titles + minimal small body contrast */
+    /* Mobile-first gigantic thin titles + readable body copy */
     .hero-gigantic {
-        font-size: clamp(3.4rem, 9.2vw, 7.5rem);
+        font-size: clamp(2.65rem, 8.2vw, 6.75rem);
         font-weight: 200;
-        letter-spacing: -0.048em;
-        line-height: 0.94;
+        letter-spacing: -0.045em;
+        line-height: 0.96;
     }
 
     .section-gigantic {
-        font-size: clamp(2.25rem, 5vw, 4.1rem);
+        font-size: clamp(1.95rem, 5vw, 3.75rem);
         font-weight: 200;
-        letter-spacing: -0.038em;
-        line-height: 1.02;
+        letter-spacing: -0.036em;
+        line-height: 1.05;
     }
 
     .card-title-thin {
-        font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+        font-size: clamp(1.45rem, 2.6vw, 2rem);
         font-weight: 200;
-        letter-spacing: -0.03em;
-        line-height: 1.1;
+        letter-spacing: -0.028em;
+        line-height: 1.12;
     }
 
-    .body-minimal {
-        font-size: 0.8125rem;
+    .body-readable {
+        font-size: 0.9375rem;
         font-weight: 300;
         line-height: 1.7;
-        color: rgba(203, 213, 225, 0.82);
+        color: #cbd5e1;
     }
 
-    .meta-minimal {
-        font-size: 0.72rem;
+    @media (min-width: 640px) {
+        .body-readable {
+            font-size: 1rem;
+        }
+    }
+
+    .meta-readable {
+        font-size: 0.8125rem;
         font-weight: 400;
-        line-height: 1.5;
-        color: rgba(148, 163, 184, 0.85);
+        line-height: 1.55;
+        color: #94a3b8;
+    }
+
+    @media (min-width: 640px) {
+        .meta-readable {
+            font-size: 0.875rem;
+        }
+    }
+
+    /* Gentle CSS-only hero entrance that never leaves content hidden */
+    @keyframes pubHeroRise {
+        from { transform: translateY(10px); }
+        to { transform: translateY(0); }
+    }
+
+    .hero-animate {
+        animation: pubHeroRise 480ms var(--ds-ease) both;
     }
 
     /* Layered frosted glassmorphism with subtle emboss */
     .glass-header {
-        background: rgba(5, 8, 17, 0.58);
+        background: rgba(5, 8, 17, 0.62);
         backdrop-filter: blur(28px) saturate(160%);
         -webkit-backdrop-filter: blur(28px) saturate(160%);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -153,9 +178,9 @@
     .glass-surface-3d {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(150deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(6, 10, 22, 0.55) 100%);
-        backdrop-filter: blur(36px) saturate(155%);
-        -webkit-backdrop-filter: blur(36px) saturate(155%);
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(6, 10, 22, 0.56) 100%);
+        backdrop-filter: blur(34px) saturate(155%);
+        -webkit-backdrop-filter: blur(34px) saturate(155%);
         border: 1px solid var(--ds-border);
         box-shadow:
             inset 0 1px 0 var(--ds-border-highlight),
@@ -185,7 +210,7 @@
     }
 
     .glass-tilt:hover {
-        border-color: rgba(255, 255, 255, 0.20);
+        border-color: rgba(255, 255, 255, 0.22);
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.28),
             inset 0 -1px 0 rgba(0, 0, 0, 0.40),
@@ -197,7 +222,7 @@
         background: var(--ds-surface-inset);
         backdrop-filter: blur(20px) saturate(135%);
         -webkit-backdrop-filter: blur(20px) saturate(135%);
-        border: 1px solid rgba(255, 255, 255, 0.075);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         box-shadow:
             inset 0 2px 8px rgba(0, 0, 0, 0.42),
             inset 0 -1px 0 rgba(255, 255, 255, 0.06);
@@ -226,7 +251,7 @@
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 100%);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.18),
             inset 0 -1px 0 rgba(0, 0, 0, 0.32),
@@ -246,7 +271,7 @@
 
     .ds-input {
         background: rgba(5, 9, 19, 0.62);
-        border: 1px solid rgba(255, 255, 255, 0.11);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
@@ -260,11 +285,13 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+        .hero-animate,
         .ambient-orb,
         .scroll-progress-bar,
         .glass-surface-3d,
         .glass-emboss-btn,
         .glass-emboss-pill {
+            animation: none !important;
             transform: none !important;
             transition: none !important;
         }
@@ -303,91 +330,56 @@
                     const orb3 = document.querySelector('.ambient-orb--three');
                     if (orb1) {
                         window.gsap.to(orb1, {
-                            y: 160,
-                            x: -70,
-                            scale: 1.08,
+                            y: 140,
+                            x: -60,
+                            scale: 1.06,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.1, start: 'top top', end: 'bottom bottom' },
                         });
                     }
                     if (orb2) {
                         window.gsap.to(orb2, {
-                            y: -170,
-                            x: 90,
-                            scale: 0.94,
+                            y: -150,
+                            x: 80,
+                            scale: 0.95,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.3, start: 'top top', end: 'bottom bottom' },
                         });
                     }
                     if (orb3) {
                         window.gsap.to(orb3, {
-                            y: -110,
-                            x: -50,
+                            y: -95,
+                            x: -45,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.0, start: 'top top', end: 'bottom bottom' },
                         });
                     }
 
-                    // Hero initial entrance + scroll-linked depth exit
-                    const heroItems = document.querySelectorAll('.hero-animate');
-                    if (heroItems.length) {
-                        window.gsap.fromTo(
-                            heroItems,
-                            { opacity: 0, y: 24 },
-                            { opacity: 1, y: 0, duration: 0.78, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
-                        );
-                    }
+                    // Smart viewport-aware blur-to-sharp + scale reveal ONLY for below-the-fold elements
+                    const foldY = window.innerHeight * 0.92;
 
-                    const heroStage = document.querySelector('.scroll-hero-stage');
-                    const heroTitle = document.querySelector('.scroll-hero-title');
-                    if (heroStage && heroTitle) {
-                        window.gsap.to(heroTitle, {
-                            y: -36,
-                            opacity: 0.45,
-                            ease: 'none',
-                            scrollTrigger: {
-                                trigger: heroStage,
-                                start: 'top top',
-                                end: 'bottom top',
-                                scrub: 0.75,
-                            },
-                        });
-                    }
+                    document.querySelectorAll('.scroll-title, .motion-reveal').forEach((el) => {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.top < foldY) {
+                            return; // Already in view: keep 100% sharp & visible immediately
+                        }
 
-                    // Scroll-position-scrubbed gigantic section titles
-                    document.querySelectorAll('.scroll-title').forEach((title) => {
                         window.gsap.fromTo(
-                            title,
-                            { y: 38, opacity: 0.18 },
-                            {
-                                y: 0,
-                                opacity: 1,
-                                ease: 'none',
-                                scrollTrigger: {
-                                    trigger: title,
-                                    start: 'top 92%',
-                                    end: 'top 48%',
-                                    scrub: 0.85,
-                                },
-                            }
-                        );
-                    });
-
-                    // Scroll-position-scrubbed glass cards
-                    document.querySelectorAll('.motion-reveal').forEach((card) => {
-                        window.gsap.fromTo(
-                            card,
-                            { y: 42, scale: 0.965, opacity: 0.12 },
+                            el,
+                            { y: 24, scale: 0.975, opacity: 0.35, filter: 'blur(7px)' },
                             {
                                 y: 0,
                                 scale: 1,
                                 opacity: 1,
-                                ease: 'none',
+                                filter: 'blur(0px)',
+                                duration: 0.65,
+                                ease: 'power3.out',
+                                clearProps: 'transform,filter',
                                 scrollTrigger: {
-                                    trigger: card,
-                                    start: 'top 95%',
+                                    trigger: el,
+                                    start: 'top 92%',
                                     end: 'top 62%',
-                                    scrub: 0.8,
+                                    scrub: 0.65,
                                 },
                             }
                         );

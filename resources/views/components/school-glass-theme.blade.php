@@ -4,9 +4,15 @@
     $glowSecondary = $isProd ? 'rgba(163, 230, 53, 0.08)' : 'rgba(148, 163, 184, 0.08)';
 @endphp
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
 <style>
     /* Frosted Glassmorphism & Minimalist Editorial Theme for /school */
     body.fi-body {
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+        font-size: 15px !important;
         background:
             radial-gradient(ellipse 80% 50% at 15% -10%, {{ $glowPrimary }}, transparent 60%),
             radial-gradient(ellipse 60% 45% at 88% 15%, {{ $glowSecondary }}, transparent 55%),
@@ -113,5 +119,24 @@
         font-weight: 200;
         letter-spacing: -0.04em;
         line-height: 1;
+    }
+
+    /* Mobile-First Optimization */
+    @media (max-width: 640px) {
+        .fi-main {
+            padding-inline: 1rem !important;
+            padding-block: 1.25rem !important;
+        }
+        .fi-header-heading {
+            font-size: clamp(2rem, 9vw, 2.75rem) !important;
+        }
+        .fi-header-actions {
+            width: 100% !important;
+            flex-wrap: wrap !important;
+        }
+        .maths-glass-panel {
+            border-radius: 1.15rem;
+            padding: 1.15rem !important;
+        }
     }
 </style>
