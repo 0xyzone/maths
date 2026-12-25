@@ -1,14 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 640" fill="none">
   <defs>
-    <linearGradient id="sutraProdGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+    <linearGradient id="sutraFavProdA" x1="120" y1="80" x2="760" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="50%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="sutraFavProdB" x1="760" y1="80" x2="120" y2="560" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="55%" stop-color="#06b6d4"/>
-      <stop offset="100%" stop-color="#0891b2"/>
+      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0284c7"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#sutraProdGrad)"/>
-  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="#67e8f9" stroke-opacity="0.45" stroke-width="1.5"/>
-  <path d="M45 19C45 13.6 37.6 11.2 31.6 13.8C24.4 16.8 24.2 25.6 32 30C39.8 34.4 40.2 43.6 32.4 46.8C26.2 49.4 19 46.8 19 41.2" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
-  <circle cx="45" cy="19" r="4.2" fill="#cffafe"/>
-  <circle cx="19" cy="41.2" r="4.2" fill="#cffafe"/>
+  <path d="M 650 135 Q 440 60 250 150" stroke="url(#sutraFavProdA)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 250 150 Q 130 235 440 320" stroke="url(#sutraFavProdB)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 440 320 Q 750 405 630 490" stroke="url(#sutraFavProdA)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 630 490 Q 440 580 230 505" stroke="url(#sutraFavProdB)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

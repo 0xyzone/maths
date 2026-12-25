@@ -43,18 +43,23 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-20 space-y-12 sm:space-y-16">
-        <div class="space-y-4 sm:space-y-5 max-w-4xl">
-            <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
-                  style="color: {{ $accentBright }};">
-                Maths Exhibitions
-            </span>
-            <h1 class="hero-animate hero-gigantic text-white">
-                Upcoming &amp; active<br>
-                <span style="color: {{ $accentBright }};">exhibitions</span>
-            </h1>
-            <p class="hero-animate body-readable max-w-xl">
-                Browse live mathematics demonstrations, speaker sessions, and school booths — and book your visitor passes online.
-            </p>
+        <div class="flex items-center justify-between gap-8">
+            <div class="space-y-4 sm:space-y-5 max-w-3xl">
+                <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
+                      style="color: {{ $accentBright }};">
+                    Maths Exhibitions
+                </span>
+                <h1 class="hero-animate hero-gigantic text-white">
+                    Upcoming &amp; active<br>
+                    <span style="color: {{ $accentBright }};">exhibitions</span>
+                </h1>
+                <p class="hero-animate body-readable max-w-xl">
+                    Browse live mathematics demonstrations, speaker sessions, and school booths — and book your visitor passes online.
+                </p>
+            </div>
+            <div class="hidden lg:flex items-center justify-center shrink-0 opacity-75 pointer-events-none select-none" aria-hidden="true">
+                <x-brand-logo size="xl" :mark-only="true" />
+            </div>
         </div>
 
         @if ($events->isEmpty())

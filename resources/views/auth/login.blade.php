@@ -33,6 +33,9 @@
     <main class="flex-1 flex items-center justify-center p-6">
         <div class="w-full max-w-md rounded-3xl border border-white/10 bg-[#090e1c]/80 backdrop-blur-2xl p-8 shadow-2xl"
              style="box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);">
+            <div class="mb-6 flex justify-center">
+                <x-brand-logo size="lg" :show-version="false" />
+            </div>
             <div class="mb-7">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-3"
                       style="background: {{ $accentSoft }}; border: 1px solid {{ $accentGlow }}; color: {{ $isProd ? '#67e8f9' : '#cbd5e1' }};">

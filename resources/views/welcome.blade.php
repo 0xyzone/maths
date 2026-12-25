@@ -64,33 +64,39 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-16 lg:py-24 space-y-16 sm:space-y-28">
         {{-- Mobile-First Gigantic Thin Hero --}}
         <section class="glass-surface-3d rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-12 lg:p-16">
-            <div class="max-w-4xl space-y-6 sm:space-y-8">
-                <div class="hero-animate inline-flex items-center gap-2.5 glass-recessed px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-200">
-                    <span class="w-2 h-2 rounded-full" style="background: {{ $accent }};"></span>
-                    <span>Live Maths Exhibitions &amp; Student Showcases</span>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+                <div class="max-w-3xl space-y-6 sm:space-y-8 relative z-10">
+                    <div class="hero-animate inline-flex items-center gap-2.5 glass-recessed px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-200">
+                        <span class="w-2 h-2 rounded-full" style="background: {{ $accent }};"></span>
+                        <span>Live Maths Exhibitions &amp; Student Showcases</span>
+                    </div>
+
+                    <h1 class="hero-animate hero-gigantic text-white">
+                        See mathematics<br>
+                        <span style="color: {{ $accentBright }};">come alive.</span>
+                    </h1>
+
+                    <p class="hero-animate body-readable max-w-xl">
+                        Walk through hands-on school booths, watch live demonstrations by mathematicians, and book your entry pass in seconds — built for curious visitors, families, and schools.
+                    </p>
+
+                    <div class="hero-animate flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+                        <a href="{{ route('events.index') }}"
+                           class="glass-emboss-btn px-6 py-3.5 rounded-full text-sm font-semibold text-white inline-flex items-center justify-center gap-2">
+                            <span>Browse Exhibitions</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </a>
+                        <a href="{{ url('/school/register') }}"
+                           class="glass-emboss-pill px-6 py-3.5 rounded-full text-sm font-medium text-slate-100 inline-flex items-center justify-center">
+                            Register a School
+                        </a>
+                    </div>
                 </div>
 
-                <h1 class="hero-animate hero-gigantic text-white">
-                    See mathematics<br>
-                    <span style="color: {{ $accentBright }};">come alive.</span>
-                </h1>
-
-                <p class="hero-animate body-readable max-w-xl">
-                    Walk through hands-on school booths, watch live demonstrations by mathematicians, and book your entry pass in seconds — built for curious visitors, families, and schools.
-                </p>
-
-                <div class="hero-animate flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                    <a href="{{ route('events.index') }}"
-                       class="glass-emboss-btn px-6 py-3.5 rounded-full text-sm font-semibold text-white inline-flex items-center justify-center gap-2">
-                        <span>Browse Exhibitions</span>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                        </svg>
-                    </a>
-                    <a href="{{ url('/school/register') }}"
-                       class="glass-emboss-pill px-6 py-3.5 rounded-full text-sm font-medium text-slate-100 inline-flex items-center justify-center">
-                        Register a School
-                    </a>
+                <div class="hidden md:flex items-center justify-center shrink-0 opacity-90 pointer-events-none select-none" aria-hidden="true">
+                    <x-brand-logo size="hero" :mark-only="true" />
                 </div>
             </div>
         </section>
