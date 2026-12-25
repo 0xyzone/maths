@@ -80,7 +80,6 @@ class RegisterSchool extends Register
                                     ]),
 
                                 Section::make('Portal Password')
-                                    ->columns(['default' => 1, 'sm' => 2])
                                     ->schema([
                                         $this->getPasswordFormComponent()
                                             ->rules(StrongPassword::rules())

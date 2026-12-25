@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.4] - 2026-12-25
+
+### Fixed
+- Make Portal Password and Password Strength meter span full section width on /school/register
+
 ## [v2.1.3] - 2026-12-25
 
 ### Fixed
