@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 640" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 640" fill="none">
   <defs>
-    <linearGradient id="sutraFavProdA" x1="120" y1="80" x2="760" y2="560" gradientUnits="userSpaceOnUse">
+    <linearGradient id="sutraFavProdA" x1="160" y1="110" x2="560" y2="530" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#67e8f9"/>
-      <stop offset="50%" stop-color="#06b6d4"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
       <stop offset="100%" stop-color="#6366f1"/>
     </linearGradient>
-    <linearGradient id="sutraFavProdB" x1="760" y1="80" x2="120" y2="560" gradientUnits="userSpaceOnUse">
+    <linearGradient id="sutraFavProdB" x1="560" y1="110" x2="160" y2="530" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#14b8a6"/>
+      <stop offset="55%" stop-color="#14b8a6"/>
       <stop offset="100%" stop-color="#0284c7"/>
     </linearGradient>
   </defs>
-  <path d="M 650 135 Q 440 60 250 150" stroke="url(#sutraFavProdA)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 250 150 Q 130 235 440 320" stroke="url(#sutraFavProdB)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 440 320 Q 750 405 630 490" stroke="url(#sutraFavProdA)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 630 490 Q 440 580 230 505" stroke="url(#sutraFavProdB)" stroke-width="122" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 550 130 L 210 130" stroke="url(#sutraFavProdA)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 210 130 L 510 320" stroke="url(#sutraFavProdB)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 510 320 L 210 510" stroke="url(#sutraFavProdA)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 210 510 L 550 510" stroke="url(#sutraFavProdB)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

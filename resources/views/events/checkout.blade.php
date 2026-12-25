@@ -129,17 +129,44 @@
                             <input type="hidden" name="payment_method" value="bank_transfer">
                         @endif
 
-                        <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-4 sm:grid-cols-2 items-start">
                             <div>
                                 <label for="reference_number" class="block text-xs font-medium text-slate-300 mb-1.5">Transaction / Reference ID</label>
                                 <input id="reference_number" name="reference_number" type="text" value="{{ old('reference_number') }}"
+                                       placeholder="e.g. TXN-984120"
                                        class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                                 @error('reference_number') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="receipt" class="block text-xs font-medium text-slate-300 mb-1.5">Payment receipt screenshot</label>
-                                <input id="receipt" name="receipt" type="file" accept="image/*"
-                                       class="ds-input w-full rounded-xl px-3.5 py-2 text-xs text-slate-300">
+                                <input id="receipt" name="receipt" type="file" accept="image/*" class="sr-only">
+                                <div id="receipt-dropzone"
+                                     role="button"
+                                     tabindex="0"
+                                     class="glass-recessed rounded-2xl p-4 border border-dashed border-white/15 hover:border-white/30 transition cursor-pointer flex flex-col gap-3">
+                                    <div id="receipt-empty-state" class="flex items-center gap-3">
+                                        <span class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-slate-300">
+                                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                                            </svg>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-medium text-white">Click or drop screenshot here</div>
+                                            <div class="text-[11px] text-slate-400">PNG, JPG, WebP up to 8 MB</div>
+                                        </div>
+                                    </div>
+
+                                    <div id="receipt-preview-state" class="hidden items-center gap-3">
+                                        <img id="receipt-preview-img" src="" alt="Receipt preview" class="w-16 h-16 rounded-xl object-cover border border-white/15 bg-black/40 shrink-0">
+                                        <div class="min-w-0 flex-1">
+                                            <div id="receipt-preview-name" class="text-xs font-medium text-white truncate"></div>
+                                            <div id="receipt-preview-size" class="text-[11px] text-slate-400 mt-0.5"></div>
+                                            <button id="receipt-clear-btn" type="button" class="mt-1.5 text-[11px] font-medium text-rose-300 hover:text-rose-200 cursor-pointer">
+                                                Remove &amp; choose another
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                                 @error('receipt') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                             </div>
                         </div>
@@ -189,6 +216,79 @@
 
             updateTotal();
             updateMethodCard();
+
+            // Frosted-glass receipt upload dropzone + live image preview
+            const receiptInput = document.getElementById('receipt');
+            const dropzone = document.getElementById('receipt-dropzone');
+            const emptyState = document.getElementById('receipt-empty-state');
+            const previewState = document.getElementById('receipt-preview-state');
+            const previewImg = document.getElementById('receipt-preview-img');
+            const previewName = document.getElementById('receipt-preview-name');
+            const previewSize = document.getElementById('receipt-preview-size');
+            const clearBtn = document.getElementById('receipt-clear-btn');
+            let objectUrl = null;
+
+            function renderReceiptPreview(file) {
+                if (objectUrl) {
+                    URL.revokeObjectURL(objectUrl);
+                    objectUrl = null;
+                }
+                if (!file) {
+                    emptyState?.classList.remove('hidden');
+                    previewState?.classList.add('hidden');
+                    previewState?.classList.remove('flex');
+                    if (previewImg) previewImg.src = '';
+                    return;
+                }
+
+                objectUrl = URL.createObjectURL(file);
+                if (previewImg) previewImg.src = objectUrl;
+                if (previewName) previewName.textContent = file.name;
+                if (previewSize) {
+                    const kb = Math.max(1, Math.round(file.size / 1024));
+                    previewSize.textContent = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+                }
+                emptyState?.classList.add('hidden');
+                previewState?.classList.remove('hidden');
+                previewState?.classList.add('flex');
+            }
+
+            dropzone?.addEventListener('click', (e) => {
+                if (clearBtn && (e.target === clearBtn || clearBtn.contains(e.target))) return;
+                receiptInput?.click();
+            });
+            dropzone?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    receiptInput?.click();
+                }
+            });
+            dropzone?.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-white/45');
+            });
+            dropzone?.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-white/45');
+            });
+            dropzone?.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-white/45');
+                const file = e.dataTransfer?.files?.[0];
+                if (file && receiptInput) {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    receiptInput.files = dt.files;
+                    renderReceiptPreview(file);
+                }
+            });
+            receiptInput?.addEventListener('change', () => {
+                renderReceiptPreview(receiptInput.files?.[0] || null);
+            });
+            clearBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (receiptInput) receiptInput.value = '';
+                renderReceiptPreview(null);
+            });
         })();
     </script>
 
