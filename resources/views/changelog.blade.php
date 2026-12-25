@@ -9,7 +9,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Release Notes — {{ config('app.name', 'maths') }}</title>
+    <title>Version Timeline — {{ config('app.name', 'sutra') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset($isProd ? 'favicon-prod.svg' : 'favicon-local.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-vite-hot-reload />
@@ -50,32 +50,39 @@
                 Version <span style="color: {{ $accentBright }};">timeline</span>
             </h1>
             <p class="hero-animate body-readable">
-                What is new across every release of {{ config('app.name', 'maths') }}.
+                What is new across every release of sutra.
             </p>
         </div>
 
-        <div class="glass-surface-3d rounded-[2rem] p-6 sm:p-10 space-y-7 motion-reveal">
+        <div class="glass-surface-3d rounded-3xl sm:rounded-[2rem] p-6 sm:p-10 space-y-8 motion-reveal">
             @foreach ($releases as $release)
-                <article class="relative pl-6 border-l border-white/15 space-y-2">
+                <article class="relative pl-6 border-l border-white/15 space-y-3">
                     <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full" style="background: {{ $accent }};"></span>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="text-lg font-medium text-white">v{{ $release['version'] }}</span>
-                        @if (! empty($release['type']))
-                            <span class="glass-recessed px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider" style="color: {{ $accentBright }};">
-                                {{ $release['type'] }}
+                        <span class="font-mono-code text-base sm:text-lg font-medium text-white">{{ $release['version'] }}</span>
+                        @if (! empty($release['type_label']))
+                            <span class="glass-recessed px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider" style="color: {{ $accentBright }};">
+                                {{ $release['type_label'] }}
                             </span>
                         @endif
                         @if (! empty($release['date']))
-                            <span class="text-xs text-slate-400">{{ $release['date'] }}</span>
+                            <span class="meta-readable">{{ $release['date'] }}</span>
                         @endif
                     </div>
 
-                    @if (! empty($release['items']))
-                        <ul class="space-y-1.5 text-sm text-slate-300 font-light list-disc list-inside">
-                            @foreach ($release['items'] as $item)
-                                <li>{{ $item }}</li>
+                    @if (! empty($release['sections']))
+                        <div class="space-y-2.5">
+                            @foreach ($release['sections'] as $section => $items)
+                                <div>
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">{{ $section }}</div>
+                                    <ul class="space-y-1.5 body-readable list-disc list-inside">
+                                        @foreach ($items as $item)
+                                            <li>{{ $item }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
                             @endforeach
-                        </ul>
+                        </div>
                     @endif
                 </article>
             @endforeach

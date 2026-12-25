@@ -34,14 +34,8 @@
         <div style="position: relative; margin-bottom: 1.5rem; transform: translateZ(26px); transform-style: preserve-3d;">
             <div aria-hidden="true" style="position: absolute; inset: -0.65rem; border-radius: 1.5rem; background: {{ $accentGlow }}; filter: blur(18px); opacity: 0.75; animation: mathsGlowBreath 3.2s ease-in-out infinite;"></div>
 
-            <div class="maths-3d-emblem" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; background: {{ $isProd ? 'linear-gradient(145deg, #67e8f9 0%, #06b6d4 45%, #0e7490 100%)' : 'linear-gradient(145deg, #cbd5e1 0%, #64748b 45%, #334155 100%)' }}; border: 1px solid rgba(255, 255, 255, 0.38); box-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -4px 8px rgba(0, 0, 0, 0.3); overflow: hidden;">
-                <svg viewBox="0 0 32 32" fill="none" style="position: relative; z-index: 2; width: 2.4rem; height: 2.4rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.28));" aria-hidden="true">
-                    <path d="M7.5 23.5V8.5L16 17.75L24.5 8.5V23.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="16" cy="23.25" r="1.6" fill="{{ $isProd ? '#cffafe' : '#e2e8f0' }}"/>
-                </svg>
-
-                {{-- Diagonal 3D Specular Shine Sweep --}}
-                <span aria-hidden="true" class="maths-shine-sweep" style="position: absolute; top: -40%; left: -120%; width: 75%; height: 180%; background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%); transform: rotate(12deg); pointer-events: none; z-index: 3;"></span>
+            <div class="maths-3d-emblem" style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 5.5rem; height: 5rem;">
+                <x-brand-logo size="lg" :mark-only="true" />
             </div>
         </div>
 
@@ -52,8 +46,8 @@
         </div>
 
         {{-- Centered Heading & Copy --}}
-        <h2 id="maths-deploy-wall-title" style="position: relative; margin: 0 0 0.6rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: #ffffff;">
-            Updating maths
+        <h2 id="maths-deploy-wall-title" style="position: relative; margin: 0 0 0.6rem; font-size: 1.75rem; font-weight: 200; letter-spacing: -0.03em; line-height: 1.2; color: #ffffff;">
+            Updating sutra
         </h2>
         <p id="maths-deploy-wall-message" style="position: relative; margin: 0 0 1.75rem; max-width: 24rem; font-size: 0.95rem; line-height: 1.65; color: rgba(226, 232, 240, 0.78);">
             {{ $initialMessage }}

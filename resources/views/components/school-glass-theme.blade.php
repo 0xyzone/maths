@@ -43,8 +43,9 @@
     }
 
     /* Gigantic Huge Thin Page Titles */
-    .fi-header-heading {
-        font-size: clamp(2.5rem, 5.2vw, 4.25rem) !important;
+    .fi-header-heading,
+    .fi-simple-header-heading {
+        font-size: clamp(2.25rem, 5vw, 4rem) !important;
         font-weight: 200 !important;
         letter-spacing: -0.04em !important;
         line-height: 1.05 !important;
@@ -56,20 +57,20 @@
     .fi-wi-stats-overview-stat,
     .fi-simple-main {
         background: rgba(255, 255, 255, 0.68) !important;
-        backdrop-filter: blur(24px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+        backdrop-filter: blur(32px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
         border: 1px solid rgba(15, 23, 42, 0.08) !important;
-        border-radius: 1.35rem !important;
-        box-shadow: 0 8px 28px -8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+        border-radius: 1.75rem !important;
+        box-shadow: 0 24px 54px -22px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
     }
 
     html.dark .fi-section:not(.fi-section-not-contained),
     html.dark .fi-ta-ctn,
     html.dark .fi-wi-stats-overview-stat,
     html.dark .fi-simple-main {
-        background: rgba(255, 255, 255, 0.055) !important;
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(6, 10, 22, 0.56) 100%) !important;
         border: 1px solid rgba(255, 255, 255, 0.11) !important;
-        box-shadow: 0 8px 28px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+        box-shadow: 0 24px 54px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35) !important;
     }
 
     .fi-section-not-contained,
