@@ -69,7 +69,7 @@ class TicketOrdersRelationManager extends RelationManager
                     ->schema([
                         Select::make('ticket_type_id')
                             ->label('Pass Tier')
-                            ->options(fn (): array => $event->ticketTypes()->where('is_active', true)->pluck('name', 'id')->all())
+                            ->options(fn (): array => $event->ticketTypes()->where('ticket_types.is_active', true)->pluck('ticket_types.name', 'ticket_types.id')->all())
                             ->native(false)
                             ->required(),
                         TextInput::make('buyer_name')
