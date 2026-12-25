@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.22.0] - 2026-12-25
+
+### Added
+- Add reusable Payment Methods (Bank, QR/Wallet, Cash, Other) with QR codes, attachable to Events and displayed live in payment modals
+
 ## [v0.21.0] - 2026-12-25
 
 ### Added

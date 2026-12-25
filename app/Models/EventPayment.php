@@ -33,6 +33,7 @@ class EventPayment extends Model
     protected $fillable = [
         'event_id',
         'school_id',
+        'payment_method_id',
         'amount',
         'currency',
         'payment_method',
@@ -98,6 +99,11 @@ class EventPayment extends Model
     public function school(): BelongsTo
     {
         return $this->belongsTo(School::class);
+    }
+
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
     }
 
     public function verifier(): BelongsTo

@@ -78,6 +78,11 @@ class Event extends Model
         return $this->hasMany(EventPayment::class);
     }
 
+    public function paymentMethods(): BelongsToMany
+    {
+        return $this->belongsToMany(PaymentMethod::class, 'event_payment_method')->withTimestamps();
+    }
+
     public function exhibitors(): HasMany
     {
         return $this->hasMany(EventExhibitor::class);

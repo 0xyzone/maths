@@ -120,6 +120,17 @@ class EventResource extends Resource
                                             ->numeric()
                                             ->minValue(1)
                                             ->placeholder('Unlimited'),
+                                        Select::make('paymentMethods')
+                                            ->label('Accepted Payment Methods')
+                                            ->relationship(
+                                                name: 'paymentMethods',
+                                                titleAttribute: 'name',
+                                                modifyQueryUsing: fn ($query) => $query->where('is_active', true)->orderBy('name'),
+                                            )
+                                            ->multiple()
+                                            ->preload()
+                                            ->searchable()
+                                            ->helperText('Exhibitors will see these banking/wallet details & QR codes when submitting payment.'),
                                     ]),
                             ]),
                     ]),

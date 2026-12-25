@@ -7,17 +7,21 @@ use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\RelationManagers\ExhibitorsRelationManager;
 use App\Filament\Resources\Events\RelationManagers\PaymentsRelationManager;
+use App\Filament\Resources\PaymentMethods\Pages\CreatePaymentMethod;
+use App\Filament\School\Pages\SchoolExhibitions;
 use App\Models\Event;
 use App\Models\EventExhibitor;
 use App\Models\EventPayment;
 use App\Models\EventSession;
 use App\Models\EventStaff;
 use App\Models\Participant;
+use App\Models\PaymentMethod;
 use App\Models\School;
 use App\Models\User;
 use Database\Seeders\RoleAndAdminSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event as EventFacade;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -191,5 +195,82 @@ class ExhibitionManagementTest extends TestCase
             ->assertSee('Visualizing Prime Spirals')
             ->assertSee('Ada Student')
             ->assertSee('Dr. Ramanujan Keynote');
+    }
+
+    public function test_admin_can_configure_payment_methods_attach_to_event_and_exhibitor_sees_qr_details(): void
+    {
+        Storage::disk('public')->put('payment-qrs/bank-qr.png', 'qr-bytes');
+        Storage::disk('public')->put('payment-qrs/new-qr.png', 'new-qr-bytes');
+
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        Filament::setCurrentPanel('portal');
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(CreatePaymentMethod::class)
+            ->fillForm([
+                'name' => 'NIC Asia Bank - Maths Expo',
+                'type' => PaymentMethod::TYPE_BANK_TRANSFER,
+                'is_active' => true,
+                'bank_name' => 'NIC Asia Bank',
+                'branch' => 'New Road',
+                'account_number' => '0123456789012345',
+                'account_name' => 'Maths Exhibition Trust',
+                'instructions' => 'Include your school name in remarks.',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $method = PaymentMethod::where('name', 'NIC Asia Bank - Maths Expo')->firstOrFail();
+        $method->update(['qr_code_path' => 'payment-qrs/bank-qr.png']);
+
+        // Replacing QR deletes old QR file
+        $method->update(['qr_code_path' => 'payment-qrs/new-qr.png']);
+        Storage::disk('public')->assertMissing('payment-qrs/bank-qr.png');
+        Storage::disk('public')->assertExists('payment-qrs/new-qr.png');
+
+        $event = Event::create([
+            'title' => 'QR Payment Exhibition',
+            'exhibitor_fee' => 2500,
+            'currency' => 'NPR',
+            'status' => Event::STATUS_OPEN,
+        ]);
+        $event->paymentMethods()->attach($method->getKey());
+
+        $school = School::create([
+            'name' => 'Noether College',
+            'email' => 'noether@school.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+            'status' => School::STATUS_APPROVED,
+        ]);
+
+        $renderedCard = view('components.payment-method-details-card', ['method' => $method])->render();
+        $this->assertStringContainsString('NIC Asia Bank', $renderedCard);
+        $this->assertStringContainsString('0123456789012345', $renderedCard);
+        $this->assertStringContainsString('Maths Exhibition Trust', $renderedCard);
+        $this->assertStringContainsString('payment-qrs/new-qr.png', $renderedCard);
+
+        Filament::setCurrentPanel('school');
+        Livewire::actingAs($school, 'school')
+            ->test(SchoolExhibitions::class)
+            ->callAction('submitPayment', data: [
+                'payment_method_id' => $method->getKey(),
+                'amount' => 2500,
+                'reference_number' => 'NICASIA-7788',
+                'paid_at' => now()->toDateString(),
+                'receipt_path' => UploadedFile::fake()->image('receipt.png'),
+            ], arguments: [
+                'eventId' => $event->getKey(),
+            ])
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseHas('event_payments', [
+            'event_id' => $event->getKey(),
+            'school_id' => $school->getKey(),
+            'payment_method_id' => $method->getKey(),
+            'payment_method' => PaymentMethod::TYPE_BANK_TRANSFER,
+            'reference_number' => 'NICASIA-7788',
+            'status' => EventPayment::STATUS_PENDING,
+        ]);
     }
 }

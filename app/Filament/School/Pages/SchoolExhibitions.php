@@ -5,6 +5,7 @@ namespace App\Filament\School\Pages;
 use App\Models\Event;
 use App\Models\EventExhibitor;
 use App\Models\EventPayment;
+use App\Models\PaymentMethod;
 use App\Models\School;
 use App\Services\PanelNotificationService;
 use BackedEnum;
@@ -12,13 +13,16 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Livewire\Attributes\On;
 
 class SchoolExhibitions extends Page
@@ -59,17 +63,48 @@ class SchoolExhibitions extends Page
             ->modalDescription('Submit your payment details and receipt. An administrator will verify it before confirming your exhibitor booth.')
             ->schema(function (array $arguments): array {
                 $event = Event::find($arguments['eventId'] ?? null);
+                $attachedMethods = $event?->paymentMethods()
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get() ?? collect();
+
+                $methodFields = $attachedMethods->isNotEmpty()
+                    ? [
+                        Select::make('payment_method_id')
+                            ->label('Payment Method')
+                            ->options($attachedMethods->mapWithKeys(fn (PaymentMethod $m): array => [
+                                $m->getKey() => "{$m->name} ({$m->typeLabel()})",
+                            ])->all())
+                            ->default($attachedMethods->count() === 1 ? $attachedMethods->first()->getKey() : null)
+                            ->native(false)
+                            ->live()
+                            ->required(),
+                        Placeholder::make('payment_method_preview')
+                            ->hiddenLabel()
+                            ->visible(fn (Get $get): bool => filled($get('payment_method_id')))
+                            ->content(function (Get $get): HtmlString {
+                                $method = PaymentMethod::find($get('payment_method_id'));
+                                if (! $method instanceof PaymentMethod) {
+                                    return new HtmlString('');
+                                }
+
+                                return new HtmlString(view('components.payment-method-details-card', ['method' => $method])->render());
+                            }),
+                    ]
+                    : [
+                        Select::make('payment_method')
+                            ->label('Payment Method')
+                            ->options([
+                                EventPayment::METHOD_BANK_TRANSFER => 'Bank Transfer / Deposit',
+                                EventPayment::METHOD_QR_WALLET => 'QR / Digital Wallet (eSewa, Khalti, Fonepay)',
+                                EventPayment::METHOD_CASH => 'Cash',
+                            ])
+                            ->native(false)
+                            ->required(),
+                    ];
 
                 return [
-                    Select::make('payment_method')
-                        ->label('Payment Method')
-                        ->options([
-                            EventPayment::METHOD_BANK_TRANSFER => 'Bank Transfer / Deposit',
-                            EventPayment::METHOD_QR_WALLET => 'QR / Digital Wallet (eSewa, Khalti, Fonepay)',
-                            EventPayment::METHOD_CASH => 'Cash',
-                        ])
-                        ->native(false)
-                        ->required(),
+                    ...$methodFields,
                     TextInput::make('amount')
                         ->numeric()
                         ->default((float) ($event?->exhibitor_fee ?? 0))
@@ -99,12 +134,17 @@ class SchoolExhibitions extends Page
                 $school = auth('school')->user();
                 $event = Event::findOrFail($arguments['eventId']);
 
+                $selectedMethod = filled($data['payment_method_id'] ?? null)
+                    ? PaymentMethod::find($data['payment_method_id'])
+                    : null;
+
                 EventPayment::create([
                     'event_id' => $event->getKey(),
                     'school_id' => $school->getKey(),
+                    'payment_method_id' => $selectedMethod?->getKey(),
                     'amount' => $data['amount'],
                     'currency' => $event->currency ?? 'NPR',
-                    'payment_method' => $data['payment_method'],
+                    'payment_method' => $selectedMethod?->type ?? ($data['payment_method'] ?? EventPayment::METHOD_BANK_TRANSFER),
                     'reference_number' => $data['reference_number'],
                     'receipt_path' => $data['receipt_path'],
                     'paid_at' => $data['paid_at'],

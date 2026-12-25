@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Events\RelationManagers;
 
 use App\Models\Event;
 use App\Models\EventPayment;
+use App\Models\PaymentMethod;
 use App\Models\School;
 use App\Services\PanelNotificationService;
 use Filament\Actions\Action;
@@ -12,16 +13,20 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 
 class PaymentsRelationManager extends RelationManager
 {
@@ -43,16 +48,44 @@ class PaymentsRelationManager extends RelationManager
                     ->options(fn (): array => School::query()->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()
                     ->required(),
+                Select::make('payment_method_id')
+                    ->label('Attached Payment Method (Optional)')
+                    ->options(fn (): array => $event->paymentMethods()
+                        ->where('is_active', true)
+                        ->orderBy('name')
+                        ->pluck('name', 'payment_methods.id')
+                        ->all())
+                    ->native(false)
+                    ->live()
+                    ->afterStateUpdated(function (?string $state, Set $set): void {
+                        $method = filled($state) ? PaymentMethod::find($state) : null;
+                        if ($method instanceof PaymentMethod) {
+                            $set('payment_method', $method->type);
+                        }
+                    }),
                 Select::make('payment_method')
-                    ->label('Payment Method')
+                    ->label('Method Type')
                     ->options([
                         EventPayment::METHOD_BANK_TRANSFER => 'Bank Transfer / Deposit',
                         EventPayment::METHOD_QR_WALLET => 'QR / Digital Wallet',
                         EventPayment::METHOD_CASH => 'Cash',
                         EventPayment::METHOD_WAIVED => 'Free / Fee Waived',
+                        'other' => 'Other / Custom',
                     ])
                     ->native(false)
                     ->required(),
+                Placeholder::make('payment_method_preview')
+                    ->hiddenLabel()
+                    ->visible(fn (Get $get): bool => filled($get('payment_method_id')))
+                    ->content(function (Get $get): HtmlString {
+                        $method = PaymentMethod::find($get('payment_method_id'));
+                        if (! $method instanceof PaymentMethod) {
+                            return new HtmlString('');
+                        }
+
+                        return new HtmlString(view('components.payment-method-details-card', ['method' => $method])->render());
+                    })
+                    ->columnSpanFull(),
                 TextInput::make('amount')
                     ->numeric()
                     ->default((float) ($event->exhibitor_fee ?? 0))
@@ -90,6 +123,9 @@ class PaymentsRelationManager extends RelationManager
                     ->searchable()
                     ->sortable()
                     ->weight('semibold'),
+                TextColumn::make('paymentMethod.name')
+                    ->label('Account / Channel')
+                    ->default('—'),
                 TextColumn::make('payment_method')
                     ->label('Method')
                     ->badge()
