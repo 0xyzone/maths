@@ -1,6 +1,7 @@
 @php
-    $accent = $isProd ? '#06b6d4' : '#64748b';
-    $accentSoft = $isProd ? 'rgba(6, 182, 212, 0.14)' : 'rgba(100, 116, 139, 0.16)';
+    $accent = $isProd ? '#84cc16' : '#64748b';
+    $accentSoft = $isProd ? 'rgba(132, 204, 22, 0.14)' : 'rgba(100, 116, 139, 0.16)';
+    $buttonText = $isProd ? '#0f172a' : '#ffffff';
 @endphp
 
 <x-filament-panels::page>
@@ -36,7 +37,7 @@
             @if ($canCreateParticipant)
                 <a
                     href="{{ $createParticipantUrl }}"
-                    style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.35rem; border-radius: 9999px; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.875rem; font-weight: 600; box-shadow: 0 12px 24px -8px {{ $accentSoft }}; transition: transform 150ms ease;"
+                    style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.35rem; border-radius: 9999px; background: {{ $accent }}; color: {{ $buttonText }}; text-decoration: none; font-size: 0.875rem; font-weight: 600; box-shadow: 0 12px 24px -8px {{ $accentSoft }}; transition: transform 150ms ease;"
                     onmouseover="this.style.transform='translateY(-1px)'"
                     onmouseout="this.style.transform='translateY(0)'"
                 >

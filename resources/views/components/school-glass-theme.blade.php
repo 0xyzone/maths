@@ -1,7 +1,7 @@
 @php
     $isProd = app()->environment('production');
-    $glowPrimary = $isProd ? 'rgba(6, 182, 212, 0.14)' : 'rgba(100, 116, 139, 0.14)';
-    $glowSecondary = $isProd ? 'rgba(34, 211, 238, 0.08)' : 'rgba(148, 163, 184, 0.08)';
+    $glowPrimary = $isProd ? 'rgba(132, 204, 22, 0.14)' : 'rgba(100, 116, 139, 0.14)';
+    $glowSecondary = $isProd ? 'rgba(163, 230, 53, 0.08)' : 'rgba(148, 163, 184, 0.08)';
 @endphp
 
 <style>

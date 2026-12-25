@@ -1,6 +1,6 @@
 @php
     $isProd = app()->environment('production');
-    $accent = $isProd ? '#06b6d4' : '#64748b';
+    $accent = $isProd ? '#84cc16' : '#64748b';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">

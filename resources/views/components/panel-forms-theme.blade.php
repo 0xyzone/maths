@@ -1,8 +1,9 @@
 @php
     $isProd = app()->environment('production');
-    $accent = $isProd ? '#06b6d4' : '#64748b';
-    $accentGlow = $isProd ? 'rgba(6, 182, 212, 0.28)' : 'rgba(100, 116, 139, 0.28)';
-    $accentSoft = $isProd ? 'rgba(6, 182, 212, 0.16)' : 'rgba(100, 116, 139, 0.18)';
+    $isSchoolPanel = \Filament\Facades\Filament::getCurrentPanel()?->getId() === 'school';
+    $accent = $isProd ? ($isSchoolPanel ? '#84cc16' : '#06b6d4') : '#64748b';
+    $accentGlow = $isProd ? ($isSchoolPanel ? 'rgba(132, 204, 22, 0.28)' : 'rgba(6, 182, 212, 0.28)') : 'rgba(100, 116, 139, 0.28)';
+    $accentSoft = $isProd ? ($isSchoolPanel ? 'rgba(132, 204, 22, 0.16)' : 'rgba(6, 182, 212, 0.16)') : 'rgba(100, 116, 139, 0.18)';
 @endphp
 
 <style>
