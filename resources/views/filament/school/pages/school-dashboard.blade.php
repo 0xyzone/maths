@@ -85,11 +85,11 @@
 
             <div class="maths-glass-panel" style="padding: 1.5rem 1.65rem;">
                 <div style="font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; margin-bottom: 0.75rem;">
-                    Event Updates
+                    Exhibitions
                 </div>
-                <div class="maths-thin-metric">0</div>
+                <div class="maths-thin-metric">{{ $school->eventExhibitors()->count() }}</div>
                 <div style="margin-top: 0.65rem; font-size: 0.8rem; opacity: 0.6;">
-                    Scores &amp; schedules soon
+                    Confirmed exhibitor booths
                 </div>
             </div>
         </section>

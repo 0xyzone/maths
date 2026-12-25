@@ -41,9 +41,9 @@ class SchoolStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedCheckBadge)
                 ->color($school->is_active ? 'success' : 'danger'),
 
-            Stat::make('Event Updates', '0')
-                ->description('Scores & schedules coming soon')
-                ->descriptionIcon(Heroicon::OutlinedTrophy)
+            Stat::make('Exhibitions', (string) $school->eventExhibitors()->count())
+                ->description('Confirmed exhibitor booths')
+                ->descriptionIcon(Heroicon::OutlinedSparkles)
                 ->color('warning'),
         ];
     }

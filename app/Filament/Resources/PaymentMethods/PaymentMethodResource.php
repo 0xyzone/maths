@@ -36,7 +36,7 @@ class PaymentMethodResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Competitions';
+    protected static string|\UnitEnum|null $navigationGroup = 'Exhibitions';
 
     protected static ?string $navigationLabel = 'Payment Methods';
 

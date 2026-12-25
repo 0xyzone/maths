@@ -41,7 +41,7 @@ class PortalPanelProvider extends PanelProvider
                 'primary' => $isProduction ? Color::Cyan : Color::Slate,
             ])
             ->navigationGroups([
-                'Competitions',
+                'Exhibitions',
                 'Administration',
                 'System',
             ])

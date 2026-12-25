@@ -37,7 +37,7 @@ class EventResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Competitions';
+    protected static string|\UnitEnum|null $navigationGroup = 'Exhibitions';
 
     protected static ?string $navigationLabel = 'Events';
 

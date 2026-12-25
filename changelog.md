@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.22.1] - 2026-12-25
+
+### Fixed
+- Remove competition/score terminology and rename navigation group and stats to Exhibitions
+
 ## [v0.22.0] - 2026-12-25
 
 ### Added
