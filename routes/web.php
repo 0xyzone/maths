@@ -5,6 +5,8 @@ use App\Http\Controllers\PublicEventsController;
 use App\Http\Controllers\UnifiedLoginController;
 use App\Models\School;
 use App\Services\PanelNotificationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,6 +17,26 @@ Route::get('/login', [UnifiedLoginController::class, 'show'])->name('login');
 Route::post('/login', [UnifiedLoginController::class, 'authenticate'])
     ->middleware('throttle:10,1')
     ->name('login.submit');
+
+Route::get('/portal/logout', function (Request $request) {
+    if (Auth::guard('web')->check()) {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+
+    return redirect()->route('login');
+});
+
+Route::get('/school/logout', function (Request $request) {
+    if (Auth::guard('school')->check()) {
+        Auth::guard('school')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+
+    return redirect()->route('login');
+});
 
 Route::get('/changelog', function () {
     return view('changelog');

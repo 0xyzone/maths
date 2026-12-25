@@ -129,4 +129,29 @@ class UnifiedLoginAndStudentsTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Students');
     }
+
+    public function test_get_logout_routes_redirect_cleanly_instead_of_405(): void
+    {
+        $admin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        $this->actingAs($admin, 'web')
+            ->get('/portal/logout')
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest('web');
+
+        $school = School::create([
+            'name' => 'Logout School',
+            'email' => 'logout@school.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+            'status' => School::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($school, 'school')
+            ->get('/school/logout')
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest('school');
+    }
 }
