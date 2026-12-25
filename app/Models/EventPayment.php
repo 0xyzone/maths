@@ -35,6 +35,8 @@ class EventPayment extends Model
         'school_id',
         'payment_method_id',
         'amount',
+        'student_count',
+        'selected_student_ids',
         'currency',
         'payment_method',
         'reference_number',
@@ -54,6 +56,8 @@ class EventPayment extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'student_count' => 'integer',
+            'selected_student_ids' => 'array',
             'paid_at' => 'date',
             'verified_at' => 'datetime',
         ];

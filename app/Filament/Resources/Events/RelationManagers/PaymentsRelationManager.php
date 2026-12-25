@@ -11,8 +11,10 @@ use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -47,6 +49,14 @@ class PaymentsRelationManager extends RelationManager
                     ->label('School (Exhibitor)')
                     ->options(fn (): array => School::query()->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()
+                    ->live()
+                    ->afterStateUpdated(function (Set $set) use ($event): void {
+                        $set('selected_student_ids', []);
+                        $set('student_count', 0);
+                        if ($event->isPerStudentFee()) {
+                            $set('amount', 0);
+                        }
+                    })
                     ->required(),
                 Select::make('payment_method_id')
                     ->label('Attached Payment Method (Optional)')
@@ -86,9 +96,26 @@ class PaymentsRelationManager extends RelationManager
                         return new HtmlString(view('components.payment-method-details-card', ['method' => $method])->render());
                     })
                     ->columnSpanFull(),
+                CheckboxList::make('selected_student_ids')
+                    ->label('Students Covered by This Payment')
+                    ->visible(fn (Get $get): bool => $event->isPerStudentFee() && filled($get('school_id')))
+                    ->options(fn (Get $get): array => filled($get('school_id'))
+                        ? School::find($get('school_id'))?->participants()->orderBy('name')->pluck('name', 'id')->all() ?? []
+                        : [])
+                    ->live()
+                    ->afterStateUpdated(function (?array $state, Set $set) use ($event): void {
+                        $count = count($state ?? []);
+                        $set('student_count', $count);
+                        $set('amount', $event->calculateFeeForStudents($count));
+                    })
+                    ->helperText(fn (Get $get): string => 'Per-student fee: '.$event->formattedFeeLabel().'. Selected: '.count($get('selected_student_ids') ?? []).' student(s).')
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Hidden::make('student_count')
+                    ->default(0),
                 TextInput::make('amount')
                     ->numeric()
-                    ->default((float) ($event->exhibitor_fee ?? 0))
+                    ->default(fn (): float => $event->isPerStudentFee() ? 0 : (float) ($event->exhibitor_fee ?? 0))
                     ->minValue(0)
                     ->required(),
                 TextInput::make('currency')
@@ -139,6 +166,10 @@ class PaymentsRelationManager extends RelationManager
                 TextColumn::make('amount')
                     ->formatStateUsing(fn ($state, EventPayment $record): string => "{$record->currency} ".number_format((float) $state, 0))
                     ->sortable(),
+                TextColumn::make('student_count')
+                    ->label('Students')
+                    ->default('—')
+                    ->toggleable(),
                 TextColumn::make('reference_number')
                     ->label('Reference')
                     ->default('—')

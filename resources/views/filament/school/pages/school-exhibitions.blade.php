@@ -45,7 +45,7 @@
                                 <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; opacity: 0.65;">
                                     <span>Venue: {{ $event->venue ?? 'TBA' }}</span>
                                     <span>Starts: {{ $event->starts_at?->format('M j, Y g:i A') ?? 'TBA' }}</span>
-                                    <span>Fee: {{ (float) $event->exhibitor_fee > 0 ? "{$event->currency} ".number_format((float) $event->exhibitor_fee, 0) : 'Free' }}</span>
+                                    <span>Fee: {{ $event->formattedFeeLabel() }}</span>
                                 </div>
                             </div>
 

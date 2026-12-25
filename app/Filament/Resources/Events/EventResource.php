@@ -23,6 +23,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -105,8 +106,18 @@ class EventResource extends Resource
                                             ->default(Event::STATUS_OPEN)
                                             ->native(false)
                                             ->required(),
+                                        Select::make('fee_type')
+                                            ->label('Fee Type')
+                                            ->options([
+                                                Event::FEE_BULK => 'Bulk (Flat per School)',
+                                                Event::FEE_PER_STUDENT => 'Per Student',
+                                            ])
+                                            ->default(Event::FEE_BULK)
+                                            ->native(false)
+                                            ->live()
+                                            ->required(),
                                         TextInput::make('exhibitor_fee')
-                                            ->label('Exhibitor Fee')
+                                            ->label(fn (Get $get): string => $get('fee_type') === Event::FEE_PER_STUDENT ? 'Fee per Student' : 'Exhibitor Fee (Flat per School)')
                                             ->numeric()
                                             ->default(0)
                                             ->minValue(0)
@@ -156,7 +167,7 @@ class EventResource extends Resource
                     ->default('—'),
                 TextColumn::make('exhibitor_fee')
                     ->label('Fee')
-                    ->formatStateUsing(fn ($state, Event $record): string => (float) $state > 0 ? "{$record->currency} ".number_format((float) $state, 0) : 'Free')
+                    ->formatStateUsing(fn ($state, Event $record): string => $record->formattedFeeLabel())
                     ->sortable(),
                 TextColumn::make('exhibitors_count')
                     ->counts('exhibitors')

@@ -273,4 +273,52 @@ class ExhibitionManagementTest extends TestCase
             'status' => EventPayment::STATUS_PENDING,
         ]);
     }
+
+    public function test_per_student_fee_calculates_total_from_selected_students_and_prefills_exhibitor_students(): void
+    {
+        $event = Event::create([
+            'title' => 'Per Student Maths Expo',
+            'exhibitor_fee' => 750,
+            'fee_type' => Event::FEE_PER_STUDENT,
+            'currency' => 'NPR',
+            'status' => Event::STATUS_OPEN,
+        ]);
+
+        $this->assertTrue($event->isPerStudentFee());
+        $this->assertSame('NPR 750 / student', $event->formattedFeeLabel());
+        $this->assertSame(1500.0, $event->calculateFeeForStudents(2));
+
+        $school = School::create([
+            'name' => 'Per Student Academy',
+            'email' => 'perstudent@school.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+            'status' => School::STATUS_APPROVED,
+        ]);
+
+        $s1 = Participant::create(['school_id' => $school->getKey(), 'name' => 'Student A', 'grade' => 'Grade 8']);
+        $s2 = Participant::create(['school_id' => $school->getKey(), 'name' => 'Student B', 'grade' => 'Grade 9']);
+        Participant::create(['school_id' => $school->getKey(), 'name' => 'Student C', 'grade' => 'Grade 10']);
+
+        Filament::setCurrentPanel('school');
+        Livewire::actingAs($school, 'school')
+            ->test(SchoolExhibitions::class)
+            ->assertSee('NPR 750 / student')
+            ->callAction('submitPayment', data: [
+                'selected_student_ids' => [$s1->getKey(), $s2->getKey()],
+                'payment_method' => EventPayment::METHOD_QR_WALLET,
+                'amount' => 1500,
+                'reference_number' => 'PER-STUDENT-2',
+                'paid_at' => now()->toDateString(),
+                'receipt_path' => UploadedFile::fake()->image('receipt.png'),
+            ], arguments: [
+                'eventId' => $event->getKey(),
+            ])
+            ->assertHasNoActionErrors();
+
+        $payment = EventPayment::where('reference_number', 'PER-STUDENT-2')->firstOrFail();
+        $this->assertSame(2, $payment->student_count);
+        $this->assertSame(1500.0, (float) $payment->amount);
+        $this->assertSame([$s1->getKey(), $s2->getKey()], $payment->selected_student_ids);
+    }
 }

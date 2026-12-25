@@ -13,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -20,6 +21,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
@@ -62,7 +64,10 @@ class SchoolExhibitions extends Page
             ->modalHeading('Submit Exhibition Payment')
             ->modalDescription('Submit your payment details and receipt. An administrator will verify it before confirming your exhibitor booth.')
             ->schema(function (array $arguments): array {
+                /** @var School $school */
+                $school = auth('school')->user();
                 $event = Event::find($arguments['eventId'] ?? null);
+                $isPerStudent = $event?->isPerStudentFee() ?? false;
                 $attachedMethods = $event?->paymentMethods()
                     ->where('is_active', true)
                     ->orderBy('name')
@@ -103,11 +108,33 @@ class SchoolExhibitions extends Page
                             ->required(),
                     ];
 
+                $studentFields = $isPerStudent
+                    ? [
+                        CheckboxList::make('selected_student_ids')
+                            ->label('Select Students Participating in This Event')
+                            ->options($school->participants()->orderBy('name')->pluck('name', 'id')->all())
+                            ->live()
+                            ->afterStateUpdated(function (?array $state, Set $set) use ($event): void {
+                                $count = count($state ?? []);
+                                $set('student_count', $count);
+                                $set('amount', $event?->calculateFeeForStudents($count) ?? 0);
+                            })
+                            ->helperText(fn (Get $get): string => 'Fee: '.$event->formattedFeeLabel().' · Selected: '.count($get('selected_student_ids') ?? []).' student(s).')
+                            ->columns(2)
+                            ->required()
+                            ->minItems(1),
+                        Hidden::make('student_count')->default(0),
+                    ]
+                    : [];
+
                 return [
+                    ...$studentFields,
                     ...$methodFields,
                     TextInput::make('amount')
+                        ->label($isPerStudent ? 'Total Calculated Fee' : 'Amount')
                         ->numeric()
-                        ->default((float) ($event?->exhibitor_fee ?? 0))
+                        ->default($isPerStudent ? 0 : (float) ($event?->exhibitor_fee ?? 0))
+                        ->readOnly($isPerStudent)
                         ->minValue(0)
                         ->required(),
                     TextInput::make('reference_number')
@@ -138,11 +165,26 @@ class SchoolExhibitions extends Page
                     ? PaymentMethod::find($data['payment_method_id'])
                     : null;
 
+                $selectedStudentIds = [];
+                $studentCount = null;
+                $amount = (float) ($data['amount'] ?? 0);
+
+                if ($event->isPerStudentFee()) {
+                    $selectedStudentIds = $school->participants()
+                        ->whereIn('id', $data['selected_student_ids'] ?? [])
+                        ->pluck('id')
+                        ->all();
+                    $studentCount = count($selectedStudentIds);
+                    $amount = $event->calculateFeeForStudents($studentCount);
+                }
+
                 EventPayment::create([
                     'event_id' => $event->getKey(),
                     'school_id' => $school->getKey(),
                     'payment_method_id' => $selectedMethod?->getKey(),
-                    'amount' => $data['amount'],
+                    'amount' => $amount,
+                    'student_count' => $studentCount,
+                    'selected_student_ids' => $selectedStudentIds !== [] ? $selectedStudentIds : null,
                     'currency' => $event->currency ?? 'NPR',
                     'payment_method' => $selectedMethod?->type ?? ($data['payment_method'] ?? EventPayment::METHOD_BANK_TRANSFER),
                     'reference_number' => $data['reference_number'],

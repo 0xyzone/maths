@@ -23,6 +23,10 @@ class Event extends Model
 
     public const string STATUS_CANCELLED = 'cancelled';
 
+    public const string FEE_BULK = 'bulk';
+
+    public const string FEE_PER_STUDENT = 'per_student';
+
     /**
      * @var list<string>
      */
@@ -36,6 +40,7 @@ class Event extends Model
         'ends_at',
         'registration_deadline',
         'exhibitor_fee',
+        'fee_type',
         'currency',
         'max_exhibitors',
         'status',
@@ -71,6 +76,34 @@ class Event extends Model
                 $event->slug = $slug;
             }
         });
+    }
+
+    public function isPerStudentFee(): bool
+    {
+        return $this->fee_type === self::FEE_PER_STUDENT;
+    }
+
+    public function calculateFeeForStudents(int $studentCount): float
+    {
+        $unitFee = (float) ($this->exhibitor_fee ?? 0);
+
+        if ($this->isPerStudentFee()) {
+            return round(max(0, $studentCount) * $unitFee, 2);
+        }
+
+        return round($unitFee, 2);
+    }
+
+    public function formattedFeeLabel(): string
+    {
+        $amount = (float) ($this->exhibitor_fee ?? 0);
+        if ($amount <= 0) {
+            return 'Free';
+        }
+
+        $formatted = ($this->currency ?? 'NPR').' '.number_format($amount, 0);
+
+        return $this->isPerStudentFee() ? "{$formatted} / student" : "{$formatted} (Bulk)";
     }
 
     public function payments(): HasMany

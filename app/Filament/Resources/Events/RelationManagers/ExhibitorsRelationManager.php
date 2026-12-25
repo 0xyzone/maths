@@ -73,6 +73,24 @@ class ExhibitorsRelationManager extends RelationManager
                         : 'Only schools with a Verified payment for this event are selectable.')
                     ->searchable()
                     ->live()
+                    ->afterStateUpdated(function (?string $state, Set $set) use ($event): void {
+                        if (blank($state)) {
+                            $set('students', []);
+
+                            return;
+                        }
+
+                        $verifiedPayment = EventPayment::query()
+                            ->where('event_id', $event->getKey())
+                            ->where('school_id', $state)
+                            ->where('status', EventPayment::STATUS_VERIFIED)
+                            ->latest('id')
+                            ->first();
+
+                        if ($verifiedPayment && is_array($verifiedPayment->selected_student_ids) && $verifiedPayment->selected_student_ids !== []) {
+                            $set('students', $verifiedPayment->selected_student_ids);
+                        }
+                    })
                     ->required()
                     ->disabledOn('edit'),
 
