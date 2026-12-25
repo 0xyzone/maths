@@ -17,7 +17,7 @@
         'sm' => ['markW' => '1.7rem', 'markH' => '1.5rem', 'font' => '0.98rem', 'subFont' => '0.58rem', 'gap' => '0.48rem'],
         'lg' => ['markW' => '2.65rem', 'markH' => '2.35rem', 'font' => '1.4rem', 'subFont' => '0.68rem', 'gap' => '0.7rem'],
         'xl' => ['markW' => '6rem', 'markH' => '5.35rem', 'font' => '2.2rem', 'subFont' => '0.75rem', 'gap' => '0.95rem'],
-        'hero' => ['markW' => 'min(68vw, 38rem)', 'markH' => 'min(60vw, 34rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
+        'hero' => ['markW' => 'min(108vw, 68rem)', 'markH' => 'min(95vw, 60rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
         default => ['markW' => '2rem', 'markH' => '1.78rem', 'font' => '1.08rem', 'subFont' => '0.6rem', 'gap' => '0.55rem'],
     };
 

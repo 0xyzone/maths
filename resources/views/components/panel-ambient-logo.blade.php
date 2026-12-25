@@ -17,7 +17,8 @@
         display: flex;
         align-items: flex-end;
         justify-content: flex-end;
-        padding: 0 4vw 3vh 0;
+        margin-right: -6vw;
+        margin-bottom: -10vh;
     }
 
     .panel-ambient-logo__inner {

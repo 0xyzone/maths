@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.1] - 2026-12-25
+
+### Fixed
+- Scale gigantic background Sutra emblem up to 68rem with edge-bleed framing across public pages and panels
+
 ## [v2.1.0] - 2026-12-25
 
 ### Added

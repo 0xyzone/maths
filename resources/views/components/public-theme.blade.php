@@ -118,7 +118,9 @@
         display: flex;
         align-items: flex-end;
         justify-content: flex-end;
-        padding: 0 2vw 2vh 0;
+        padding: 0;
+        margin-right: -10vw;
+        margin-bottom: -12vh;
         opacity: 0.14;
         filter: blur(1.2px);
         pointer-events: none;
@@ -127,7 +129,8 @@
 
     @media (min-width: 768px) {
         .ambient-logo-float {
-            padding: 0 5vw 4vh 0;
+            margin-right: -6vw;
+            margin-bottom: -10vh;
         }
     }
 
