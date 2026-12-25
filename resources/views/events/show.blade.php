@@ -171,7 +171,176 @@
                 </div>
             </section>
         @endif
+
+        <div id="event-live-streams-slot">
+            @include('events.partials.live-streams', ['event' => $event])
+        </div>
+
+        <div id="event-gallery-slot">
+            @include('events.partials.gallery', ['event' => $event])
+        </div>
     </main>
+
+    {{-- Subtle Live-Updated Pill --}}
+    <div id="event-live-sync-pill"
+         class="fixed bottom-5 right-5 z-50 glass-surface-3d px-4 py-2 rounded-full text-xs font-medium text-white flex items-center gap-2 opacity-0 pointer-events-none transition duration-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Updated live</span>
+    </div>
+
+    {{-- Gallery Lightbox Modal --}}
+    <div id="event-media-lightbox"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8 bg-black/80 backdrop-blur-xl">
+        <div class="glass-surface-3d rounded-3xl max-w-4xl w-full p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-4">
+                <h3 id="lightbox-title" class="text-base sm:text-lg font-light text-white truncate"></h3>
+                <button id="lightbox-close" type="button" class="glass-emboss-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-white cursor-pointer">
+                    Close
+                </button>
+            </div>
+            <div id="lightbox-stage" class="w-full max-h-[72vh] rounded-2xl overflow-hidden bg-black/60 flex items-center justify-center"></div>
+            <p id="lightbox-caption" class="meta-readable"></p>
+        </div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+    <script>
+        (function () {
+            const eventId = {{ $event->getKey() }};
+            const feedUrl = @json(route('events.media-feed', $event));
+            const streamsSlot = document.getElementById('event-live-streams-slot');
+            const gallerySlot = document.getElementById('event-gallery-slot');
+            const syncPill = document.getElementById('event-live-sync-pill');
+
+            const lightbox = document.getElementById('event-media-lightbox');
+            const lightboxStage = document.getElementById('lightbox-stage');
+            const lightboxTitle = document.getElementById('lightbox-title');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const lightboxClose = document.getElementById('lightbox-close');
+
+            function bindHlsPlayers(root) {
+                (root || document).querySelectorAll('video[data-hls-src]').forEach((video) => {
+                    if (video.dataset.hlsBound === '1') return;
+                    video.dataset.hlsBound = '1';
+                    const src = video.getAttribute('data-hls-src');
+                    if (!src) return;
+                    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        video.src = src;
+                    } else if (window.Hls && window.Hls.isSupported()) {
+                        const hls = new window.Hls();
+                        hls.loadSource(src);
+                        hls.attachMedia(video);
+                    }
+                });
+            }
+
+            function closeLightbox() {
+                if (!lightbox || !lightboxStage) return;
+                lightbox.classList.add('hidden');
+                lightbox.classList.remove('flex');
+                lightboxStage.innerHTML = '';
+            }
+
+            function bindLightboxTriggers(root) {
+                (root || document).querySelectorAll('[data-lightbox-trigger]').forEach((btn) => {
+                    if (btn.dataset.lbBound === '1') return;
+                    btn.dataset.lbBound = '1';
+                    btn.addEventListener('click', () => {
+                        if (!lightbox || !lightboxStage) return;
+                        const type = btn.getAttribute('data-lightbox-type');
+                        const src = btn.getAttribute('data-lightbox-src');
+                        const title = btn.getAttribute('data-lightbox-title') || '';
+                        const caption = btn.getAttribute('data-lightbox-caption') || '';
+
+                        lightboxTitle.textContent = title;
+                        lightboxCaption.textContent = caption;
+                        lightboxStage.innerHTML = '';
+
+                        if (type === 'video') {
+                            const vid = document.createElement('video');
+                            vid.src = src;
+                            vid.controls = true;
+                            vid.autoplay = true;
+                            vid.playsInline = true;
+                            vid.className = 'max-h-[70vh] w-full object-contain';
+                            lightboxStage.appendChild(vid);
+                        } else {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.alt = title;
+                            img.className = 'max-h-[70vh] w-full object-contain';
+                            lightboxStage.appendChild(img);
+                        }
+
+                        lightbox.classList.remove('hidden');
+                        lightbox.classList.add('flex');
+                    });
+                });
+            }
+
+            lightboxClose?.addEventListener('click', closeLightbox);
+            lightbox?.addEventListener('click', (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLightbox();
+            });
+
+            function flashLivePill() {
+                if (!syncPill) return;
+                syncPill.classList.remove('opacity-0');
+                syncPill.classList.add('opacity-100');
+                setTimeout(() => {
+                    syncPill.classList.remove('opacity-100');
+                    syncPill.classList.add('opacity-0');
+                }, 3200);
+            }
+
+            async function refreshMediaFeed() {
+                try {
+                    const res = await fetch(feedUrl, {
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store',
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (streamsSlot && typeof data.streamsHtml === 'string') {
+                        streamsSlot.innerHTML = data.streamsHtml;
+                        bindHlsPlayers(streamsSlot);
+                    }
+                    if (gallerySlot && typeof data.galleryHtml === 'string') {
+                        gallerySlot.innerHTML = data.galleryHtml;
+                        bindLightboxTriggers(gallerySlot);
+                    }
+                    flashLivePill();
+                } catch (_) {
+                    // Ignore transient network errors
+                }
+            }
+
+            function bindEcho() {
+                if (!window.Echo) return false;
+                window.Echo.channel(`event.${eventId}`)
+                    .listen('.EventMediaUpdated', () => {
+                        refreshMediaFeed();
+                    });
+                return true;
+            }
+
+            bindHlsPlayers(document);
+            bindLightboxTriggers(document);
+
+            if (!bindEcho()) {
+                let tries = 0;
+                const timer = setInterval(() => {
+                    tries++;
+                    if (bindEcho() || tries > 30) {
+                        clearInterval(timer);
+                    }
+                }, 400);
+            }
+        })();
+    </script>
 
     <x-version-timeline-modal />
     <x-deploy-maintenance-wall />

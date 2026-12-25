@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Models\TicketOrder;
 use App\Models\TicketType;
 use App\Services\PanelNotificationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,9 +37,28 @@ class PublicEventsController extends Controller
             'exhibitors.school',
             'exhibitors.students',
             'ticketTypes' => fn ($q) => $q->where('is_active', true)->orderBy('price'),
+            'liveStreams' => fn ($q) => $q->where('is_live', true)->orderBy('sort_order')->orderBy('id'),
+            'mediaItems' => fn ($q) => $q->where('is_published', true)->orderBy('sort_order')->orderByDesc('id'),
         ]);
 
         return view('events.show', ['event' => $event]);
+    }
+
+    public function mediaFeed(Event $event): JsonResponse
+    {
+        abort_if(in_array($event->status, [Event::STATUS_DRAFT, Event::STATUS_CANCELLED], true), 404);
+
+        $event->load([
+            'liveStreams' => fn ($q) => $q->where('is_live', true)->orderBy('sort_order')->orderBy('id'),
+            'mediaItems' => fn ($q) => $q->where('is_published', true)->orderBy('sort_order')->orderByDesc('id'),
+        ]);
+
+        return response()->json([
+            'streamsHtml' => view('events.partials.live-streams', ['event' => $event])->render(),
+            'galleryHtml' => view('events.partials.gallery', ['event' => $event])->render(),
+            'streamsCount' => $event->liveStreams->count(),
+            'mediaCount' => $event->mediaItems->count(),
+        ]);
     }
 
     public function checkout(Event $event): View

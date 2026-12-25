@@ -44,6 +44,7 @@ Route::get('/changelog', function () {
 
 Route::get('/events', [PublicEventsController::class, 'index'])->name('events.index');
 Route::get('/events/{event:slug}', [PublicEventsController::class, 'show'])->name('events.show');
+Route::get('/events/{event:slug}/media-feed', [PublicEventsController::class, 'mediaFeed'])->name('events.media-feed');
 Route::get('/events/{event:slug}/tickets', [PublicEventsController::class, 'checkout'])->name('events.checkout');
 Route::post('/events/{event:slug}/tickets', [PublicEventsController::class, 'purchase'])
     ->middleware('throttle:15,1')

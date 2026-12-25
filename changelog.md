@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.29.0] - 2026-12-25
+
+### Added
+- Add embedded event live streams and live-synced photo/video gallery with Reverb WebSocket updates
+
 ## [v0.28.2] - 2026-12-25
 
 ### Fixed

@@ -199,4 +199,14 @@ class Event extends Model
     {
         return $this->hasMany(Ticket::class);
     }
+
+    public function liveStreams(): HasMany
+    {
+        return $this->hasMany(EventLiveStream::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function mediaItems(): HasMany
+    {
+        return $this->hasMany(EventMedia::class)->orderBy('sort_order')->orderByDesc('id');
+    }
 }

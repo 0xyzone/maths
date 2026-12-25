@@ -7,6 +7,8 @@ use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\Pages\ListEvents;
 use App\Filament\Resources\Events\RelationManagers\ExhibitorsRelationManager;
+use App\Filament\Resources\Events\RelationManagers\LiveStreamsRelationManager;
+use App\Filament\Resources\Events\RelationManagers\MediaRelationManager;
 use App\Filament\Resources\Events\RelationManagers\PaymentsRelationManager;
 use App\Filament\Resources\Events\RelationManagers\SessionsRelationManager;
 use App\Filament\Resources\Events\RelationManagers\StaffRelationManager;
@@ -252,6 +254,8 @@ class EventResource extends Resource
             TicketOrdersRelationManager::class,
             SessionsRelationManager::class,
             StaffRelationManager::class,
+            LiveStreamsRelationManager::class,
+            MediaRelationManager::class,
         ];
     }
 

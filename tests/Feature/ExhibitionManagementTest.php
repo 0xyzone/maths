@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Events\EventMediaUpdated;
 use App\Events\PanelNotificationBroadcast;
 use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
@@ -11,6 +12,8 @@ use App\Filament\Resources\PaymentMethods\Pages\CreatePaymentMethod;
 use App\Filament\School\Pages\SchoolExhibitions;
 use App\Models\Event;
 use App\Models\EventExhibitor;
+use App\Models\EventLiveStream;
+use App\Models\EventMedia;
 use App\Models\EventPayment;
 use App\Models\EventSession;
 use App\Models\EventStaff;
@@ -381,5 +384,54 @@ class ExhibitionManagementTest extends TestCase
         $payment = EventPayment::where('reference_number', 'HYBRID-3500')->firstOrFail();
         $this->assertSame(3, $payment->student_count);
         $this->assertSame(3500.0, (float) $payment->amount);
+    }
+
+    public function test_event_live_streams_and_gallery_render_and_broadcast_updates(): void
+    {
+        EventFacade::fake([EventMediaUpdated::class]);
+
+        $event = Event::create([
+            'title' => 'Live Broadcast Maths Expo',
+            'status' => Event::STATUS_OPEN,
+        ]);
+
+        $stream = EventLiveStream::create([
+            'event_id' => $event->getKey(),
+            'title' => 'Main Stage Keynote',
+            'platform' => EventLiveStream::PLATFORM_YOUTUBE,
+            'stream_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'is_live' => true,
+        ]);
+
+        $this->assertSame('https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1', $stream->resolvedEmbedUrl());
+
+        $photoPath = UploadedFile::fake()->image('booth.png')->store('event-gallery', 'public');
+        $media = EventMedia::create([
+            'event_id' => $event->getKey(),
+            'title' => 'Fractal Origami Booth',
+            'caption' => 'Live student showcase',
+            'media_type' => EventMedia::TYPE_IMAGE,
+            'file_path' => $photoPath,
+            'is_published' => true,
+        ]);
+
+        EventFacade::assertDispatched(EventMediaUpdated::class, function (EventMediaUpdated $e) use ($event): bool {
+            return $e->eventId === $event->getKey();
+        });
+
+        $this->get("/events/{$event->slug}")
+            ->assertOk()
+            ->assertSee('Main Stage Keynote')
+            ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&amp;modestbranding=1', false)
+            ->assertSee('Fractal Origami Booth')
+            ->assertSee('EventMediaUpdated');
+
+        $this->getJson("/events/{$event->slug}/media-feed")
+            ->assertOk()
+            ->assertJsonPath('streamsCount', 1)
+            ->assertJsonPath('mediaCount', 1);
+
+        $media->delete();
+        Storage::disk('public')->assertMissing($photoPath);
     }
 }
