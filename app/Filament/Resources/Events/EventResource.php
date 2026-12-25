@@ -112,19 +112,31 @@ class EventResource extends Resource
                                         Select::make('fee_type')
                                             ->label('Fee Type')
                                             ->options([
-                                                Event::FEE_BULK => 'Bulk (Flat per School)',
+                                                Event::FEE_BULK => 'Bulk School Fee (Flat per School)',
                                                 Event::FEE_PER_STUDENT => 'Per Student',
+                                                Event::FEE_BOTH => 'Both (Bulk School Fee + Per Student)',
                                             ])
                                             ->default(Event::FEE_BULK)
                                             ->native(false)
                                             ->live()
                                             ->required(),
                                         TextInput::make('exhibitor_fee')
-                                            ->label(fn (Get $get): string => $get('fee_type') === Event::FEE_PER_STUDENT ? 'Fee per Student' : 'Exhibitor Fee (Flat per School)')
+                                            ->label(fn (Get $get): string => match ($get('fee_type')) {
+                                                Event::FEE_PER_STUDENT => 'Fee per Student',
+                                                Event::FEE_BOTH => 'Bulk School Fee (Flat)',
+                                                default => 'Exhibitor Fee (Flat per School)',
+                                            })
                                             ->numeric()
                                             ->default(0)
                                             ->minValue(0)
                                             ->required(),
+                                        TextInput::make('per_student_fee')
+                                            ->label('Fee per Student')
+                                            ->numeric()
+                                            ->default(0)
+                                            ->minValue(0)
+                                            ->visible(fn (Get $get): bool => $get('fee_type') === Event::FEE_BOTH)
+                                            ->required(fn (Get $get): bool => $get('fee_type') === Event::FEE_BOTH),
                                         TextInput::make('currency')
                                             ->default('NPR')
                                             ->maxLength(10)

@@ -332,4 +332,54 @@ class ExhibitionManagementTest extends TestCase
             ->assertSee('maths-12h-time-wrap', false)
             ->assertSee('fi-fo-date-time-picker', false);
     }
+
+    public function test_both_fee_type_combines_bulk_school_fee_and_per_student_fee(): void
+    {
+        $event = Event::create([
+            'title' => 'Hybrid Fee Maths Expo',
+            'exhibitor_fee' => 2000,
+            'per_student_fee' => 500,
+            'fee_type' => Event::FEE_BOTH,
+            'currency' => 'NPR',
+            'status' => Event::STATUS_OPEN,
+        ]);
+
+        $this->assertTrue($event->isBothFee());
+        $this->assertTrue($event->requiresStudentSelection());
+        $this->assertSame('NPR 2,000 (Bulk) + NPR 500 / student', $event->formattedFeeLabel());
+        $this->assertSame(2000.0, $event->calculateFeeForStudents(0));
+        $this->assertSame(3500.0, $event->calculateFeeForStudents(3));
+
+        $school = School::create([
+            'name' => 'Hybrid Fee Academy',
+            'email' => 'hybrid@school.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+            'status' => School::STATUS_APPROVED,
+        ]);
+
+        $s1 = Participant::create(['school_id' => $school->getKey(), 'name' => 'Student 1', 'grade' => 'Grade 8']);
+        $s2 = Participant::create(['school_id' => $school->getKey(), 'name' => 'Student 2', 'grade' => 'Grade 9']);
+        $s3 = Participant::create(['school_id' => $school->getKey(), 'name' => 'Student 3', 'grade' => 'Grade 10']);
+
+        Filament::setCurrentPanel('school');
+        Livewire::actingAs($school, 'school')
+            ->test(SchoolExhibitions::class)
+            ->assertSee('NPR 2,000 (Bulk) + NPR 500 / student')
+            ->callAction('submitPayment', data: [
+                'selected_student_ids' => [$s1->getKey(), $s2->getKey(), $s3->getKey()],
+                'payment_method' => EventPayment::METHOD_BANK_TRANSFER,
+                'amount' => 3500,
+                'reference_number' => 'HYBRID-3500',
+                'paid_at' => now()->toDateString(),
+                'receipt_path' => UploadedFile::fake()->image('receipt.png'),
+            ], arguments: [
+                'eventId' => $event->getKey(),
+            ])
+            ->assertHasNoActionErrors();
+
+        $payment = EventPayment::where('reference_number', 'HYBRID-3500')->firstOrFail();
+        $this->assertSame(3, $payment->student_count);
+        $this->assertSame(3500.0, (float) $payment->amount);
+    }
 }

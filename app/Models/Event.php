@@ -27,6 +27,8 @@ class Event extends Model
 
     public const string FEE_PER_STUDENT = 'per_student';
 
+    public const string FEE_BOTH = 'both';
+
     /**
      * @var list<string>
      */
@@ -40,6 +42,7 @@ class Event extends Model
         'ends_at',
         'registration_deadline',
         'exhibitor_fee',
+        'per_student_fee',
         'fee_type',
         'currency',
         'max_exhibitors',
@@ -56,6 +59,7 @@ class Event extends Model
             'ends_at' => 'datetime',
             'registration_deadline' => 'datetime',
             'exhibitor_fee' => 'decimal:2',
+            'per_student_fee' => 'decimal:2',
             'max_exhibitors' => 'integer',
         ];
     }
@@ -83,25 +87,53 @@ class Event extends Model
         return $this->fee_type === self::FEE_PER_STUDENT;
     }
 
+    public function isBothFee(): bool
+    {
+        return $this->fee_type === self::FEE_BOTH;
+    }
+
+    public function requiresStudentSelection(): bool
+    {
+        return in_array($this->fee_type, [self::FEE_PER_STUDENT, self::FEE_BOTH], true);
+    }
+
     public function calculateFeeForStudents(int $studentCount): float
     {
-        $unitFee = (float) ($this->exhibitor_fee ?? 0);
+        $count = max(0, $studentCount);
+        $bulkOrUnitFee = (float) ($this->exhibitor_fee ?? 0);
 
-        if ($this->isPerStudentFee()) {
-            return round(max(0, $studentCount) * $unitFee, 2);
+        if ($this->isBothFee()) {
+            $perStudentFee = (float) ($this->per_student_fee ?? 0);
+
+            return round($bulkOrUnitFee + ($count * $perStudentFee), 2);
         }
 
-        return round($unitFee, 2);
+        if ($this->isPerStudentFee()) {
+            return round($count * $bulkOrUnitFee, 2);
+        }
+
+        return round($bulkOrUnitFee, 2);
     }
 
     public function formattedFeeLabel(): string
     {
+        $currency = $this->currency ?? 'NPR';
         $amount = (float) ($this->exhibitor_fee ?? 0);
+
+        if ($this->isBothFee()) {
+            $perStudent = (float) ($this->per_student_fee ?? 0);
+            if ($amount <= 0 && $perStudent <= 0) {
+                return 'Free';
+            }
+
+            return "{$currency} ".number_format($amount, 0)." (Bulk) + {$currency} ".number_format($perStudent, 0).' / student';
+        }
+
         if ($amount <= 0) {
             return 'Free';
         }
 
-        $formatted = ($this->currency ?? 'NPR').' '.number_format($amount, 0);
+        $formatted = $currency.' '.number_format($amount, 0);
 
         return $this->isPerStudentFee() ? "{$formatted} / student" : "{$formatted} (Bulk)";
     }

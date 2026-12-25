@@ -67,7 +67,7 @@ class SchoolExhibitions extends Page
                 /** @var School $school */
                 $school = auth('school')->user();
                 $event = Event::find($arguments['eventId'] ?? null);
-                $isPerStudent = $event?->isPerStudentFee() ?? false;
+                $requiresStudents = $event?->requiresStudentSelection() ?? false;
                 $attachedMethods = $event?->paymentMethods()
                     ->where('is_active', true)
                     ->orderBy('name')
@@ -108,7 +108,7 @@ class SchoolExhibitions extends Page
                             ->required(),
                     ];
 
-                $studentFields = $isPerStudent
+                $studentFields = $requiresStudents
                     ? [
                         CheckboxList::make('selected_student_ids')
                             ->label('Select Students Participating in This Event')
@@ -131,10 +131,10 @@ class SchoolExhibitions extends Page
                     ...$studentFields,
                     ...$methodFields,
                     TextInput::make('amount')
-                        ->label($isPerStudent ? 'Total Calculated Fee' : 'Amount')
+                        ->label($requiresStudents ? 'Total Calculated Fee' : 'Amount')
                         ->numeric()
-                        ->default($isPerStudent ? 0 : (float) ($event?->exhibitor_fee ?? 0))
-                        ->readOnly($isPerStudent)
+                        ->default($event?->calculateFeeForStudents(0) ?? 0)
+                        ->readOnly($requiresStudents)
                         ->minValue(0)
                         ->required(),
                     TextInput::make('reference_number')
@@ -169,7 +169,7 @@ class SchoolExhibitions extends Page
                 $studentCount = null;
                 $amount = (float) ($data['amount'] ?? 0);
 
-                if ($event->isPerStudentFee()) {
+                if ($event->requiresStudentSelection()) {
                     $selectedStudentIds = $school->participants()
                         ->whereIn('id', $data['selected_student_ids'] ?? [])
                         ->pluck('id')

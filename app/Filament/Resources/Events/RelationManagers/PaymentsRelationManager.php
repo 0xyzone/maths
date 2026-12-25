@@ -53,8 +53,8 @@ class PaymentsRelationManager extends RelationManager
                     ->afterStateUpdated(function (Set $set) use ($event): void {
                         $set('selected_student_ids', []);
                         $set('student_count', 0);
-                        if ($event->isPerStudentFee()) {
-                            $set('amount', 0);
+                        if ($event->requiresStudentSelection()) {
+                            $set('amount', $event->calculateFeeForStudents(0));
                         }
                     })
                     ->required(),
@@ -98,7 +98,7 @@ class PaymentsRelationManager extends RelationManager
                     ->columnSpanFull(),
                 CheckboxList::make('selected_student_ids')
                     ->label('Students Covered by This Payment')
-                    ->visible(fn (Get $get): bool => $event->isPerStudentFee() && filled($get('school_id')))
+                    ->visible(fn (Get $get): bool => $event->requiresStudentSelection() && filled($get('school_id')))
                     ->options(fn (Get $get): array => filled($get('school_id'))
                         ? School::find($get('school_id'))?->participants()->orderBy('name')->pluck('name', 'id')->all() ?? []
                         : [])
@@ -108,14 +108,14 @@ class PaymentsRelationManager extends RelationManager
                         $set('student_count', $count);
                         $set('amount', $event->calculateFeeForStudents($count));
                     })
-                    ->helperText(fn (Get $get): string => 'Per-student fee: '.$event->formattedFeeLabel().'. Selected: '.count($get('selected_student_ids') ?? []).' student(s).')
+                    ->helperText(fn (Get $get): string => 'Fee: '.$event->formattedFeeLabel().'. Selected: '.count($get('selected_student_ids') ?? []).' student(s).')
                     ->columns(2)
                     ->columnSpanFull(),
                 Hidden::make('student_count')
                     ->default(0),
                 TextInput::make('amount')
                     ->numeric()
-                    ->default(fn (): float => $event->isPerStudentFee() ? 0 : (float) ($event->exhibitor_fee ?? 0))
+                    ->default(fn (): float => $event->calculateFeeForStudents(0))
                     ->minValue(0)
                     ->required(),
                 TextInput::make('currency')
