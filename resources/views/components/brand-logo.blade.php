@@ -43,6 +43,7 @@
             width: var(--sb-mark-w, 2.25rem);
             height: var(--sb-mark-h, 2rem);
             flex-shrink: 0;
+            perspective: 900px;
             transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
         }
 
@@ -59,7 +60,7 @@
         }
 
         .sutra-brand:hover .sutra-brand__mark {
-            transform: translateY(-1px) scale(1.04);
+            transform: translateY(-1px) scale(1.06);
         }
 
         .sutra-brand__svg {
@@ -67,6 +68,8 @@
             height: 100%;
             overflow: visible;
             display: block;
+            transform-style: preserve-3d;
+            animation: sutra-prism-depth 6.8s ease-in-out infinite;
         }
 
         .sutra-prism-ghost {
@@ -74,7 +77,7 @@
             stroke-width: 72;
             stroke-linecap: round;
             stroke-linejoin: round;
-            opacity: 0.14;
+            opacity: 0.16;
         }
 
         .sutra-prism-arm {
@@ -84,34 +87,75 @@
             stroke-linejoin: round;
             stroke-dasharray: 1;
             stroke-dashoffset: 1;
-            animation: sutra-prism-draw 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+            animation: sutra-prism-loop 6.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
         }
 
-        .sutra-p1 { animation-delay: 0ms; }
-        .sutra-p2 { animation-delay: 140ms; }
-        .sutra-p3 { animation-delay: 280ms; }
+        .sutra-p1 { animation-delay: 0s; }
+        .sutra-p2 { animation-delay: 0.16s; }
+        .sutra-p3 { animation-delay: 0.32s; }
 
         .sutra-prism-glow {
-            animation: sutra-prism-pulse 3.8s ease-in-out infinite;
+            animation: sutra-prism-pulse 3.4s ease-in-out infinite;
         }
 
         .sutra-pg1 { animation-delay: 0.8s; }
-        .sutra-pg2 { animation-delay: 1.25s; }
-        .sutra-pg3 { animation-delay: 1.7s; }
+        .sutra-pg2 { animation-delay: 1.2s; }
+        .sutra-pg3 { animation-delay: 1.6s; }
 
-        @keyframes sutra-prism-draw {
-            from { stroke-dashoffset: 1; }
-            to { stroke-dashoffset: 0; }
+        @keyframes sutra-prism-loop {
+            0% {
+                stroke-dashoffset: 1;
+                opacity: 0;
+            }
+            2% {
+                stroke-dashoffset: 0.96;
+                opacity: 1;
+            }
+            14% {
+                stroke-dashoffset: 0;
+                opacity: 1;
+            }
+            76% {
+                stroke-dashoffset: 0;
+                opacity: 1;
+            }
+            90% {
+                stroke-dashoffset: -1;
+                opacity: 1;
+            }
+            93%, 100% {
+                stroke-dashoffset: -1;
+                opacity: 0;
+            }
+        }
+
+        @keyframes sutra-prism-depth {
+            0% {
+                transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) scale(0.92);
+            }
+            20% {
+                transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.03);
+            }
+            50% {
+                transform: rotateX(-8deg) rotateY(12deg) rotateZ(5deg) scale(1.05);
+            }
+            82% {
+                transform: rotateX(4deg) rotateY(-6deg) rotateZ(0deg) scale(1);
+            }
+            100% {
+                transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) scale(0.92);
+            }
         }
 
         @keyframes sutra-prism-pulse {
             0%, 100% {
-                opacity: 0.92;
-                filter: brightness(1);
+                opacity: 0.9;
+                filter: brightness(1) saturate(1);
             }
-            50% {
+            45% {
                 opacity: 1;
-                filter: brightness(1.16);
+                filter: brightness(1.18) saturate(1.12);
             }
         }
 
