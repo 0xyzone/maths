@@ -43,7 +43,7 @@
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div class="glass-surface-3d rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-11 space-y-7 hero-animate">
             <div class="space-y-3">
                 <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-xs font-medium"

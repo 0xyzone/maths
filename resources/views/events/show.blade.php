@@ -38,7 +38,7 @@
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-20 space-y-16 sm:space-y-24">
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-20 space-y-16 sm:space-y-24">
         <section class="glass-surface-3d rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-12">
             <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
                 <div class="max-w-3xl space-y-5">

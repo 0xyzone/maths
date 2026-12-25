@@ -40,7 +40,7 @@
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
         <div class="space-y-4">
             <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
                   style="color: {{ $accentBright }};">

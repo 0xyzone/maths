@@ -14,11 +14,11 @@
     $uid = uniqid('sutra-');
 
     $metrics = match ($size) {
-        'sm' => ['markW' => '1.8rem', 'markH' => '1.8rem', 'font' => '1rem', 'subFont' => '0.58rem', 'gap' => '0.5rem'],
-        'lg' => ['markW' => '2.85rem', 'markH' => '2.85rem', 'font' => '1.45rem', 'subFont' => '0.68rem', 'gap' => '0.75rem'],
-        'xl' => ['markW' => '6.5rem', 'markH' => '6.5rem', 'font' => '2.25rem', 'subFont' => '0.75rem', 'gap' => '1rem'],
-        'hero' => ['markW' => 'min(78vw, 44rem)', 'markH' => 'min(78vw, 44rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
-        default => ['markW' => '2.25rem', 'markH' => '2.25rem', 'font' => '1.125rem', 'subFont' => '0.62rem', 'gap' => '0.6rem'],
+        'sm' => ['markW' => '1.85rem', 'markH' => '1.65rem', 'font' => '1rem', 'subFont' => '0.58rem', 'gap' => '0.5rem'],
+        'lg' => ['markW' => '2.9rem', 'markH' => '2.6rem', 'font' => '1.45rem', 'subFont' => '0.68rem', 'gap' => '0.75rem'],
+        'xl' => ['markW' => '6.5rem', 'markH' => '5.8rem', 'font' => '2.25rem', 'subFont' => '0.75rem', 'gap' => '1rem'],
+        'hero' => ['markW' => 'min(82vw, 46rem)', 'markH' => 'min(74vw, 41rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
+        default => ['markW' => '2.25rem', 'markH' => '2rem', 'font' => '1.125rem', 'subFont' => '0.62rem', 'gap' => '0.6rem'],
     };
 
     $envClass = ! $isProd
@@ -41,25 +41,25 @@
             align-items: center;
             justify-content: center;
             width: var(--sb-mark-w, 2.25rem);
-            height: var(--sb-mark-h, 2.25rem);
+            height: var(--sb-mark-h, 2rem);
             flex-shrink: 0;
             transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
         }
 
         .sutra-brand--prod .sutra-brand__mark {
-            filter: drop-shadow(0 4px 14px rgba(6, 182, 212, 0.36));
+            filter: drop-shadow(0 4px 14px rgba(6, 182, 212, 0.34));
         }
 
         .sutra-brand--school .sutra-brand__mark {
-            filter: drop-shadow(0 4px 14px rgba(132, 204, 22, 0.36));
+            filter: drop-shadow(0 4px 14px rgba(132, 204, 22, 0.34));
         }
 
         .sutra-brand--local .sutra-brand__mark {
-            filter: drop-shadow(0 4px 12px rgba(100, 116, 139, 0.3));
+            filter: drop-shadow(0 4px 12px rgba(100, 116, 139, 0.28));
         }
 
         .sutra-brand:hover .sutra-brand__mark {
-            transform: translateY(-1px) scale(1.05);
+            transform: translateY(-1px) scale(1.04);
         }
 
         .sutra-brand__svg {
@@ -69,66 +69,50 @@
             display: block;
         }
 
-        .sutra-orbit {
+        .sutra-prism-ghost {
             fill: none;
-            stroke-width: 7;
-            stroke-dasharray: 16 20;
-            opacity: 0.32;
-            transform-origin: 400px 400px;
-            animation: sutra-orbit-spin 28s linear infinite;
-        }
-
-        .sutra-knot-ghost {
-            fill: none;
-            stroke-width: 58;
+            stroke-width: 72;
             stroke-linecap: round;
             stroke-linejoin: round;
             opacity: 0.14;
         }
 
-        .sutra-knot-stroke {
+        .sutra-prism-arm {
             fill: none;
-            stroke-width: 58;
+            stroke-width: 72;
             stroke-linecap: round;
             stroke-linejoin: round;
             stroke-dasharray: 1;
             stroke-dashoffset: 1;
-            animation: sutra-knot-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: sutra-prism-draw 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        .sutra-k1 { animation-delay: 0ms; }
-        .sutra-k2 { animation-delay: 120ms; }
-        .sutra-k3 { animation-delay: 240ms; }
-        .sutra-k4 { animation-delay: 360ms; }
+        .sutra-p1 { animation-delay: 0ms; }
+        .sutra-p2 { animation-delay: 140ms; }
+        .sutra-p3 { animation-delay: 280ms; }
 
-        .sutra-cross-thread {
-            fill: none;
-            stroke-width: 16;
-            stroke-linecap: round;
-            stroke-dasharray: 1;
-            stroke-dashoffset: 1;
-            opacity: 0.65;
-            animation: sutra-knot-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) 420ms forwards;
+        .sutra-prism-glow {
+            animation: sutra-prism-pulse 3.8s ease-in-out infinite;
         }
 
-        .sutra-bindu {
-            transform-origin: 400px 400px;
-            animation: sutra-bindu-breathe 3.6s ease-in-out infinite;
-        }
+        .sutra-pg1 { animation-delay: 0.8s; }
+        .sutra-pg2 { animation-delay: 1.25s; }
+        .sutra-pg3 { animation-delay: 1.7s; }
 
-        @keyframes sutra-knot-draw {
+        @keyframes sutra-prism-draw {
             from { stroke-dashoffset: 1; }
             to { stroke-dashoffset: 0; }
         }
 
-        @keyframes sutra-orbit-spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes sutra-bindu-breathe {
-            0%, 100% { transform: scale(1); opacity: 0.92; }
-            50% { transform: scale(1.22); opacity: 1; }
+        @keyframes sutra-prism-pulse {
+            0%, 100% {
+                opacity: 0.92;
+                filter: brightness(1);
+            }
+            50% {
+                opacity: 1;
+                filter: brightness(1.16);
+            }
         }
 
         .sutra-brand__text {
@@ -254,10 +238,8 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .sutra-knot-stroke,
-            .sutra-cross-thread,
-            .sutra-orbit,
-            .sutra-bindu {
+            .sutra-prism-arm,
+            .sutra-prism-glow {
                 stroke-dashoffset: 0 !important;
                 animation: none !important;
             }
@@ -270,64 +252,67 @@
     style="--sb-mark-w: {{ $metrics['markW'] }}; --sb-mark-h: {{ $metrics['markH'] }}; --sb-gap: {{ $metrics['gap'] }}; --sb-font: {{ $metrics['font'] }}; --sb-sub-font: {{ $metrics['subFont'] }};"
 >
     <span class="sutra-brand__mark" aria-hidden="true">
-        <svg class="sutra-brand__svg" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <svg class="sutra-brand__svg" viewBox="0 0 800 700" xmlns="http://www.w3.org/2000/svg" focusable="false">
             <defs>
                 @if (! $isProd)
-                    <linearGradient id="sutra-grad-a-{{ $uid }}" x1="200" y1="120" x2="600" y2="680" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#e2e8f0" />
-                        <stop offset="50%" stop-color="#94a3b8" />
+                    <linearGradient id="sutra-prism-a-{{ $uid }}" x1="180" y1="140" x2="500" y2="540" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f1f5f9" />
+                        <stop offset="100%" stop-color="#94a3b8" />
+                    </linearGradient>
+                    <linearGradient id="sutra-prism-b-{{ $uid }}" x1="400" y1="180" x2="620" y2="540" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#cbd5e1" />
+                        <stop offset="100%" stop-color="#64748b" />
+                    </linearGradient>
+                    <linearGradient id="sutra-prism-c-{{ $uid }}" x1="180" y1="530" x2="560" y2="300" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#94a3b8" />
                         <stop offset="100%" stop-color="#475569" />
                     </linearGradient>
-                    <linearGradient id="sutra-grad-b-{{ $uid }}" x1="600" y1="120" x2="200" y2="680" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#cbd5e1" />
-                        <stop offset="55%" stop-color="#64748b" />
-                        <stop offset="100%" stop-color="#334155" />
-                    </linearGradient>
                 @elseif ($isSchoolPanel)
-                    <linearGradient id="sutra-grad-a-{{ $uid }}" x1="200" y1="120" x2="600" y2="680" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#d9f99d" />
-                        <stop offset="50%" stop-color="#84cc16" />
+                    <linearGradient id="sutra-prism-a-{{ $uid }}" x1="180" y1="140" x2="500" y2="540" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#ecfccb" />
+                        <stop offset="100%" stop-color="#84cc16" />
+                    </linearGradient>
+                    <linearGradient id="sutra-prism-b-{{ $uid }}" x1="400" y1="180" x2="620" y2="540" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#a3e635" />
                         <stop offset="100%" stop-color="#10b981" />
                     </linearGradient>
-                    <linearGradient id="sutra-grad-b-{{ $uid }}" x1="600" y1="120" x2="200" y2="680" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#a3e635" />
-                        <stop offset="55%" stop-color="#34d399" />
+                    <linearGradient id="sutra-prism-c-{{ $uid }}" x1="180" y1="530" x2="560" y2="300" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#4ade80" />
                         <stop offset="100%" stop-color="#059669" />
                     </linearGradient>
                 @else
-                    <linearGradient id="sutra-grad-a-{{ $uid }}" x1="200" y1="120" x2="600" y2="680" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#a5f3fc" />
-                        <stop offset="50%" stop-color="#06b6d4" />
+                    <linearGradient id="sutra-prism-a-{{ $uid }}" x1="180" y1="140" x2="500" y2="540" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#cffafe" />
+                        <stop offset="100%" stop-color="#06b6d4" />
+                    </linearGradient>
+                    <linearGradient id="sutra-prism-b-{{ $uid }}" x1="400" y1="180" x2="620" y2="540" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#22d3ee" />
                         <stop offset="100%" stop-color="#6366f1" />
                     </linearGradient>
-                    <linearGradient id="sutra-grad-b-{{ $uid }}" x1="600" y1="120" x2="200" y2="680" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#22d3ee" />
-                        <stop offset="55%" stop-color="#14b8a6" />
+                    <linearGradient id="sutra-prism-c-{{ $uid }}" x1="180" y1="530" x2="560" y2="300" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#14b8a6" />
                         <stop offset="100%" stop-color="#0284c7" />
                     </linearGradient>
                 @endif
             </defs>
 
-            {{-- Orbital mathematical ring --}}
-            <circle class="sutra-orbit" cx="400" cy="400" r="325" stroke="url(#sutra-grad-a-{{ $uid }})" />
-
-            {{-- Ghost anchor --}}
+            {{-- Subtle ghost track --}}
             <g aria-hidden="true">
-                <path class="sutra-knot-ghost" d="M 555 215 C 520 120, 340 105, 275 195" stroke="url(#sutra-grad-a-{{ $uid }})" />
-                <path class="sutra-knot-ghost" d="M 275 195 C 210 285, 285 375, 400 400" stroke="url(#sutra-grad-b-{{ $uid }})" />
-                <path class="sutra-knot-ghost" d="M 400 400 C 515 425, 590 515, 525 605" stroke="url(#sutra-grad-a-{{ $uid }})" />
-                <path class="sutra-knot-ghost" d="M 525 605 C 460 695, 280 680, 245 585" stroke="url(#sutra-grad-b-{{ $uid }})" />
+                <path class="sutra-prism-ghost" d="M 205 495 L 400 155 L 495 320" stroke="url(#sutra-prism-a-{{ $uid }})" />
+                <path class="sutra-prism-ghost" d="M 445 235 L 615 530 L 345 530" stroke="url(#sutra-prism-b-{{ $uid }})" />
+                <path class="sutra-prism-ghost" d="M 535 530 L 185 530 L 330 280" stroke="url(#sutra-prism-c-{{ $uid }})" />
             </g>
 
-            {{-- Interlocking Sutra Mobius Knot --}}
-            <path class="sutra-knot-stroke sutra-k1" d="M 555 215 C 520 120, 340 105, 275 195" pathLength="1" stroke="url(#sutra-grad-a-{{ $uid }})" />
-            <path class="sutra-knot-stroke sutra-k2" d="M 275 195 C 210 285, 285 375, 400 400" pathLength="1" stroke="url(#sutra-grad-b-{{ $uid }})" />
-            <path class="sutra-cross-thread" d="M 245 215 C 360 330, 440 470, 555 585" pathLength="1" stroke="url(#sutra-grad-b-{{ $uid }})" />
-            <path class="sutra-knot-stroke sutra-k3" d="M 400 400 C 515 425, 590 515, 525 605" pathLength="1" stroke="url(#sutra-grad-a-{{ $uid }})" />
-            <path class="sutra-knot-stroke sutra-k4" d="M 525 605 C 460 695, 280 680, 245 585" pathLength="1" stroke="url(#sutra-grad-b-{{ $uid }})" />
-
-            {{-- Luminous Central Bindu Origin --}}
-            <circle class="sutra-bindu" cx="400" cy="400" r="24" fill="url(#sutra-grad-a-{{ $uid }})" />
+            {{-- 3-Ribbon Impossible Penrose Prism --}}
+            <g class="sutra-prism-glow sutra-pg1">
+                <path class="sutra-prism-arm sutra-p1" d="M 205 495 L 400 155 L 495 320" pathLength="1" stroke="url(#sutra-prism-a-{{ $uid }})" />
+            </g>
+            <g class="sutra-prism-glow sutra-pg2">
+                <path class="sutra-prism-arm sutra-p2" d="M 445 235 L 615 530 L 345 530" pathLength="1" stroke="url(#sutra-prism-b-{{ $uid }})" />
+            </g>
+            <g class="sutra-prism-glow sutra-pg3">
+                <path class="sutra-prism-arm sutra-p3" d="M 535 530 L 185 530 L 330 280" pathLength="1" stroke="url(#sutra-prism-c-{{ $uid }})" />
+            </g>
         </svg>
     </span>
 

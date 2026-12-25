@@ -64,7 +64,7 @@
         </div>
     </header>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-16 lg:py-24 space-y-16 sm:space-y-28">
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-16 lg:py-24 space-y-16 sm:space-y-28">
         {{-- Mobile-First Gigantic Thin Hero --}}
         <section class="glass-surface-3d rounded-3xl sm:rounded-[2.25rem] p-6 sm:p-12 lg:p-16">
             <div class="max-w-4xl space-y-6 sm:space-y-8">
@@ -257,7 +257,7 @@
         </section>
     </main>
 
-    <footer class="border-t border-white/10 bg-[#050811]/70 backdrop-blur-xl">
+    <footer class="relative z-10 border-t border-white/10 bg-[#050811]/70 backdrop-blur-xl">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 meta-readable">
             <div class="flex items-center gap-3">
                 <span>{{ config('app.name', 'maths') }}</span>

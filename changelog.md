@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.30.4] - 2026-12-25
+
+### Fixed
+- Redesign Sutra logo as 3-ribbon Impossible Penrose Prism and place gigantic 3D floating emblem in main background (z-index 0) across public pages and panels
+
 ## [v0.30.3] - 2026-12-25
 
 ### Fixed

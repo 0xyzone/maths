@@ -49,7 +49,7 @@
     .ambient-stage {
         position: fixed;
         inset: 0;
-        z-index: -1;
+        z-index: 0;
         pointer-events: none;
         overflow: hidden;
         background: radial-gradient(ellipse 90% 60% at 50% -15%, rgba(15, 23, 42, 0.92), var(--ds-bg));

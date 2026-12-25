@@ -1,21 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" fill="none">
   <defs>
-    <linearGradient id="sutraFavLocalA" x1="200" y1="120" x2="600" y2="680" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e2e8f0"/>
-      <stop offset="50%" stop-color="#94a3b8"/>
+    <linearGradient id="sutraFavLocalA" x1="180" y1="140" x2="500" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="sutraFavLocalB" x1="400" y1="180" x2="620" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="sutraFavLocalC" x1="180" y1="530" x2="560" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8"/>
       <stop offset="100%" stop-color="#475569"/>
     </linearGradient>
-    <linearGradient id="sutraFavLocalB" x1="600" y1="120" x2="200" y2="680" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#cbd5e1"/>
-      <stop offset="55%" stop-color="#64748b"/>
-      <stop offset="100%" stop-color="#334155"/>
-    </linearGradient>
   </defs>
-  <circle cx="400" cy="400" r="325" stroke="url(#sutraFavLocalA)" stroke-width="10" stroke-dasharray="16 20" stroke-opacity="0.4"/>
-  <path d="M 555 215 C 520 120, 340 105, 275 195" stroke="url(#sutraFavLocalA)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 275 195 C 210 285, 285 375, 400 400" stroke="url(#sutraFavLocalB)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 245 215 C 360 330, 440 470, 555 585" stroke="url(#sutraFavLocalB)" stroke-width="20" stroke-linecap="round" stroke-opacity="0.7"/>
-  <path d="M 400 400 C 515 425, 590 515, 525 605" stroke="url(#sutraFavLocalA)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M 525 605 C 460 695, 280 680, 245 585" stroke="url(#sutraFavLocalB)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="400" cy="400" r="28" fill="url(#sutraFavLocalA)"/>
+  <path d="M 205 495 L 400 155 L 495 320" stroke="url(#sutraFavLocalA)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 445 235 L 615 530 L 345 530" stroke="url(#sutraFavLocalB)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 535 530 L 185 530 L 330 280" stroke="url(#sutraFavLocalC)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

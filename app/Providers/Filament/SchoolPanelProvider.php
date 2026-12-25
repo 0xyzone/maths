@@ -56,6 +56,10 @@ class SchoolPanelProvider extends PanelProvider
                 fn () => view('components.panel-forms-theme'),
             )
             ->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn () => view('components.panel-ambient-logo'),
+            )
+            ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('components.reverb-status-indicator'),
             )
