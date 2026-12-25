@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\DeployMaintenanceCommand;
+use App\Http\Controllers\UnifiedLoginController;
 use App\Models\School;
 use App\Services\PanelNotificationService;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/login', [UnifiedLoginController::class, 'show'])->name('login');
+Route::post('/login', [UnifiedLoginController::class, 'authenticate'])
+    ->middleware('throttle:10,1')
+    ->name('login.submit');
 
 Route::get('/changelog', function () {
     return view('changelog');

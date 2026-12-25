@@ -78,7 +78,7 @@ class Participant extends Model
 
             PanelNotificationService::adminUpdatedSchoolOrParticipant(
                 $school,
-                "An administrator {$verb} participant {$participant->name}.",
+                "An administrator {$verb} student {$participant->name}.",
             );
         }
     }

@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.20.0] - 2026-12-25
+
+### Added
+- Rename Participants UI and /school/students to Students associated with schools, add unified /login page, and redirect cross-panel users
+
 ## [v0.19.4] - 2026-12-25
 
 ### Fixed

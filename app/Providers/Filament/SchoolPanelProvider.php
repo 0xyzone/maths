@@ -2,8 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\RedirectToUnifiedLogin;
 use App\Filament\School\Pages\RegisterSchool;
 use App\Filament\School\Pages\SchoolDashboard;
+use App\Http\Middleware\RedirectWrongPanelUser;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,7 +31,7 @@ class SchoolPanelProvider extends PanelProvider
             ->id('school')
             ->path('school')
             ->authGuard('school')
-            ->login()
+            ->login(RedirectToUnifiedLogin::class)
             ->registration(RegisterSchool::class)
             ->topNavigation()
             ->maxContentWidth('7xl')
@@ -102,6 +104,7 @@ class SchoolPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
+                RedirectWrongPanelUser::class,
                 Authenticate::class,
             ]);
     }

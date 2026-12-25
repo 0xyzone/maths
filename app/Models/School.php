@@ -116,10 +116,10 @@ class School extends Authenticatable implements FilamentUser
             if ($school->wasChanged('registration_locked')) {
                 PanelNotificationService::schoolStatusOrAccessUpdated(
                     $school,
-                    $school->registration_locked ? 'Participant Edits Locked' : 'Participant Edits Unlocked',
+                    $school->registration_locked ? 'Student Edits Locked' : 'Student Edits Unlocked',
                     $school->registration_locked
-                        ? 'An administrator locked participant additions and edits for your school.'
-                        : 'An administrator unlocked participant additions and edits for your school.',
+                        ? 'An administrator locked student additions and edits for your school.'
+                        : 'An administrator unlocked student additions and edits for your school.',
                     $school->registration_locked ? 'warning' : 'success',
                 );
 

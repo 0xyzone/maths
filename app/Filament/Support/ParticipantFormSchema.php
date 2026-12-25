@@ -41,11 +41,11 @@ class ParticipantFormSchema
                     Group::make()
                         ->columnSpan(['lg' => 2])
                         ->schema([
-                            Section::make('Participant Details')
+                            Section::make('Student Details')
                                 ->columns(['default' => 1, 'sm' => 2])
                                 ->schema([
                                     TextInput::make('name')
-                                        ->label('Participant Name')
+                                        ->label('Student Name')
                                         ->required()
                                         ->maxLength(255),
                                     Select::make('grade')
@@ -56,7 +56,7 @@ class ParticipantFormSchema
                                         ->placeholder('Select grade'),
                                 ]),
 
-                            Section::make('Participant Contacts (Parent / Guardian)')
+                            Section::make('Student Contacts (Parent / Guardian)')
                                 ->description('At least 1 contact and 1 primary contact required.')
                                 ->schema([
                                     ContactRepeaterSchema::make([

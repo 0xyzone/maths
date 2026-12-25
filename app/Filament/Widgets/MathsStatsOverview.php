@@ -32,8 +32,8 @@ class MathsStatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedBuildingLibrary)
                 ->color('primary'),
 
-            Stat::make('Participants', $totalParticipants)
-                ->description('Students enrolled across schools')
+            Stat::make('Students', $totalParticipants)
+                ->description('Students associated with schools')
                 ->descriptionIcon(Heroicon::OutlinedAcademicCap)
                 ->color('success'),
 

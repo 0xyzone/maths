@@ -54,7 +54,9 @@ class BrandingAndChangelogTest extends TestCase
     {
         $latest = ChangelogService::latestVersion();
 
-        $response = $this->get('/portal/login');
+        $this->get('/portal/login')->assertRedirect(route('login'));
+
+        $response = $this->get('/login');
 
         $response->assertStatus(200);
         $response->assertSee('favicon-local.svg', false);

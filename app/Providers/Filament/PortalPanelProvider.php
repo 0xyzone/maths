@@ -3,6 +3,8 @@
 namespace App\Providers\Filament;
 
 use Agroezinger\FilamentShieldEnhanced\FilamentShieldEnhancedPlugin;
+use App\Filament\Auth\RedirectToUnifiedLogin;
+use App\Http\Middleware\RedirectWrongPanelUser;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -30,7 +32,7 @@ class PortalPanelProvider extends PanelProvider
             ->default()
             ->id('portal')
             ->path('portal')
-            ->login()
+            ->login(RedirectToUnifiedLogin::class)
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth('full')
             ->databaseNotifications()
@@ -107,6 +109,7 @@ class PortalPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
+                RedirectWrongPanelUser::class,
                 Authenticate::class,
             ]);
     }

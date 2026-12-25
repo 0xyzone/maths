@@ -138,12 +138,12 @@ class SchoolSelfRegistrationTest extends TestCase
         $school->update(['max_participants' => 1]);
 
         $this->actingAs($school, 'school')
-            ->get('/school/participants')
+            ->get('/school/students')
             ->assertStatus(200)
-            ->assertSee('New participant');
+            ->assertSee('New Student');
 
         $this->actingAs($school, 'school')
-            ->get('/school/participants/create')
+            ->get('/school/students/create')
             ->assertStatus(200);
 
         Filament::setCurrentPanel('school');

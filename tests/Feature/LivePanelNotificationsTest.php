@@ -133,7 +133,7 @@ class LivePanelNotificationsTest extends TestCase
 
         Event::assertDispatched(PanelNotificationBroadcast::class, function (PanelNotificationBroadcast $event): bool {
             return $event->channelName === 'portal.notifications'
-                && $event->title === 'Participant Added';
+                && $event->title === 'Student Added';
         });
 
         $this->assertGreaterThanOrEqual(3, $superAdmin->notifications()->count());
@@ -172,7 +172,7 @@ class LivePanelNotificationsTest extends TestCase
 
         Event::assertDispatched(PanelNotificationBroadcast::class, function (PanelNotificationBroadcast $event) use ($school): bool {
             return $event->channelName === "school.{$school->getKey()}"
-                && $event->title === 'Participant Edits Locked';
+                && $event->title === 'Student Edits Locked';
         });
 
         $this->assertGreaterThanOrEqual(2, $school->notifications()->count());

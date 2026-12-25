@@ -23,9 +23,15 @@ class ParticipantResource extends Resource
 {
     protected static ?string $model = Participant::class;
 
+    protected static ?string $slug = 'students';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
-    protected static ?string $navigationLabel = 'Participants';
+    protected static ?string $navigationLabel = 'Students';
+
+    protected static ?string $modelLabel = 'Student';
+
+    protected static ?string $pluralModelLabel = 'Students';
 
     public static function getEloquentQuery(): Builder
     {

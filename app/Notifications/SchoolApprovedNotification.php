@@ -24,7 +24,7 @@ class SchoolApprovedNotification extends Notification
             ->subject('School Portal Approved — '.config('app.name', 'maths'))
             ->greeting("Hello {$notifiable->name},")
             ->line('Your school registration has been approved and activated.')
-            ->line('You can now sign in to the School Portal to view your registration and manage your participants.')
+            ->line('You can now sign in to the School Portal to view your registration and manage your students.')
             ->action('Sign In to School Portal', url('/school/login'));
     }
 }

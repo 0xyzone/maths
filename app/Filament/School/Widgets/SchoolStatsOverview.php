@@ -26,8 +26,8 @@ class SchoolStatsOverview extends StatsOverviewWidget
         $primaryContactsCount = $school->contacts()->where('is_primary', true)->count();
 
         return [
-            Stat::make('Registered Participants', "{$participantsCount} / {$maxParticipants}")
-                ->description($school->registration_locked ? 'Registration locked by admin' : 'Open for participant management')
+            Stat::make('Registered Students', "{$participantsCount} / {$maxParticipants}")
+                ->description($school->registration_locked ? 'Registration locked by admin' : 'Open for student management')
                 ->descriptionIcon(Heroicon::OutlinedAcademicCap)
                 ->color($school->registration_locked ? 'warning' : 'primary'),
 

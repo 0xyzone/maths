@@ -41,7 +41,7 @@
                     onmouseover="this.style.transform='translateY(-1px)'"
                     onmouseout="this.style.transform='translateY(0)'"
                 >
-                    <span>+ Add Participant</span>
+                    <span>+ Add Student</span>
                 </a>
             @endif
         </section>
@@ -50,7 +50,7 @@
         <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.15rem;">
             <div class="maths-glass-panel" style="padding: 1.5rem 1.65rem;">
                 <div style="font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; margin-bottom: 0.75rem;">
-                    Participants
+                    Students
                 </div>
                 <div style="display: flex; align-items: baseline; gap: 0.45rem;">
                     <span class="maths-thin-metric">{{ $participantsCount }}</span>
@@ -79,7 +79,7 @@
                     {{ $school->registration_locked ? 'Locked' : 'Active' }}
                 </div>
                 <div style="margin-top: 0.75rem; font-size: 0.8rem; opacity: 0.6;">
-                    {{ $school->registration_locked ? 'Edits frozen by admin' : 'Participant edits enabled' }}
+                    {{ $school->registration_locked ? 'Edits frozen by admin' : 'Student edits enabled' }}
                 </div>
             </div>
 

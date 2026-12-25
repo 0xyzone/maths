@@ -133,7 +133,7 @@ class RegisterSchool extends Register
             ->persistent()
             ->send();
 
-        $this->redirect(url('/school/login'));
+        $this->redirect(route('login'));
 
         return null;
     }

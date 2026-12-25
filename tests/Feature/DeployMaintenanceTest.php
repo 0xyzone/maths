@@ -68,13 +68,15 @@ class DeployMaintenanceTest extends TestCase
             ->assertSee('maths-deploy-maintenance-wall', false)
             ->assertDontSee('title="WebSocket Server Status"', false);
 
-        $this->get('/portal/login')
+        $this->get('/login')
             ->assertStatus(200)
             ->assertSee('maths-deploy-maintenance-wall', false);
 
+        $this->get('/portal/login')
+            ->assertRedirect(route('login'));
+
         $this->get('/school/login')
-            ->assertStatus(200)
-            ->assertSee('maths-deploy-maintenance-wall', false);
+            ->assertRedirect(route('login'));
 
         $regularUser = User::factory()->create();
         $this->actingAs($regularUser, 'web')

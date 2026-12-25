@@ -98,7 +98,7 @@ class ActionLogTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Action Logs')
             ->assertSee('Renamed Audit Academy')
-            ->assertSee('Participant Limit')
+            ->assertSee('Student Limit')
             ->assertSee('School Logo')
             ->assertSee('school-logos/new-logo.png', false)
             ->assertDontSee("School #{$school->id}");

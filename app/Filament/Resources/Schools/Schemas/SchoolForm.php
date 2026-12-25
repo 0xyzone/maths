@@ -133,16 +133,16 @@ class SchoolForm
                                             ->helperText('8-20 chars with uppercase, lowercase, number, and special character. Leave blank on edit to keep existing.')
                                             ->maxLength(StrongPassword::MAX_LENGTH),
                                         TextInput::make('max_participants')
-                                            ->label('Max Participants Cap')
+                                            ->label('Max Students Cap')
                                             ->numeric()
                                             ->default(50)
                                             ->minValue(1)
                                             ->maxValue(1000)
                                             ->required(),
                                         Toggle::make('registration_locked')
-                                            ->label('Lock Participant Edits')
+                                            ->label('Lock Student Edits')
                                             ->default(false)
-                                            ->helperText('Freeze participant additions/edits from the /school portal.'),
+                                            ->helperText('Freeze student additions/edits from the /school portal.'),
                                     ]),
                             ]),
                     ]),

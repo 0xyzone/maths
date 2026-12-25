@@ -130,8 +130,8 @@ class PanelNotificationService
         };
 
         self::notifyPortalAdmins(
-            title: 'Participant '.ucfirst($verb),
-            body: "{$school->name} {$verb} participant {$participant->name}.",
+            title: 'Student '.ucfirst($verb),
+            body: "{$school->name} {$verb} student {$participant->name}.",
             status: $action === 'deleted' ? 'warning' : 'info',
             url: url("/portal/schools/{$school->getKey()}/edit"),
             icon: 'heroicon-o-user-group',

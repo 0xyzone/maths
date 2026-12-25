@@ -17,7 +17,7 @@ class SchoolParticipantsWidget extends TableWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected static ?string $heading = 'Registered Participants';
+    protected static ?string $heading = 'Students Associated with School';
 
     #[On('school-data-updated')]
     public function refreshOnBroadcast(): void
@@ -38,7 +38,7 @@ class SchoolParticipantsWidget extends TableWidget
             ->defaultPaginationPageOption(5)
             ->headerActions([
                 Action::make('createParticipant')
-                    ->label('New participant')
+                    ->label('New student')
                     ->icon(Heroicon::OutlinedPlus)
                     ->url(fn (): string => ParticipantResource::getUrl('create'))
                     ->visible(fn (): bool => ParticipantResource::canCreate()),

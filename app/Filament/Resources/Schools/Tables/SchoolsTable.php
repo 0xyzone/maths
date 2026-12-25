@@ -37,7 +37,7 @@ class SchoolsTable
                     ->default('—'),
                 TextColumn::make('participants_count')
                     ->counts('participants')
-                    ->label('Participants')
+                    ->label('Students')
                     ->badge()
                     ->sortable(),
                 TextColumn::make('status')

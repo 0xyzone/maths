@@ -43,7 +43,8 @@ class SchoolAndPortalTest extends TestCase
         Livewire::actingAs($superAdmin)
             ->test(MathsStatsOverview::class)
             ->assertSee('Registered Schools')
-            ->assertSee('Participants')
+            ->assertSee('Students')
+            ->assertSee('Students associated with schools')
             ->assertSee('Contacts')
             ->assertSee('Actions (24h)');
 
@@ -134,10 +135,13 @@ class SchoolAndPortalTest extends TestCase
 
     public function test_school_panel_login_renders_and_scopes_to_authenticated_school(): void
     {
-        $this->get('/school/login')
+        $this->get('/login')
             ->assertStatus(200)
             ->assertSee('favicon-local.svg', false)
             ->assertSee('version-timeline-dialog', false);
+
+        $this->get('/school/login')
+            ->assertRedirect(route('login'));
 
         $schoolA = School::create([
             'name' => 'Alpha School',
@@ -174,17 +178,18 @@ class SchoolAndPortalTest extends TestCase
 
         Livewire::actingAs($schoolA, 'school')
             ->test(SchoolStatsOverview::class)
-            ->assertSee('Registered Participants')
+            ->assertSee('Registered Students')
             ->assertSee('School Contacts')
             ->assertSee('Portal Status');
 
         Livewire::actingAs($schoolA, 'school')
             ->test(SchoolParticipantsWidget::class)
+            ->assertSee('Students Associated with School')
             ->assertSee('Alpha Kid')
             ->assertDontSee('Beta Kid');
 
         $this->actingAs($schoolA, 'school')
-            ->get('/school/participants')
+            ->get('/school/students')
             ->assertStatus(200)
             ->assertSee('Alpha Kid')
             ->assertDontSee('Beta Kid');

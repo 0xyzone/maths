@@ -41,7 +41,7 @@ class LatestSchoolsWidget extends TableWidget
                 TextColumn::make('email')
                     ->default('—'),
                 TextColumn::make('participants_count')
-                    ->label('Participants')
+                    ->label('Students')
                     ->badge(),
                 IconColumn::make('is_active')
                     ->label('Portal Active')

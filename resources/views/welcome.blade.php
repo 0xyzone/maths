@@ -46,8 +46,8 @@
             <nav style="display: flex; align-items: center; gap: 0.85rem; font-size: 0.875rem; font-weight: 500;">
                 <x-reverb-status-indicator />
                 <a href="{{ url('/changelog') }}" style="color: inherit; text-decoration: none; opacity: 0.82;">Changelog</a>
-                <a href="{{ url('/portal') }}" style="padding: 0.45rem 0.95rem; border-radius: 0.5rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-weight: 600;">
-                    Open Portal
+                <a href="{{ url('/login') }}" style="padding: 0.45rem 0.95rem; border-radius: 0.5rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-weight: 600;">
+                    Sign In
                 </a>
             </nav>
         </div>
@@ -72,11 +72,8 @@
                 <a href="{{ url('/school/register') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
                     Register School &rarr;
                 </a>
-                <a href="{{ url('/school/login') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-                    School Login
-                </a>
-                <a href="{{ url('/portal') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-                    Go to Portal
+                <a href="{{ url('/login') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                    Sign In
                 </a>
                 <button
                     type="button"

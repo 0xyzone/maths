@@ -17,6 +17,12 @@ class ParticipantsRelationManager extends RelationManager
 {
     protected static string $relationship = 'participants';
 
+    protected static ?string $title = 'Students Associated with School';
+
+    protected static ?string $modelLabel = 'Student';
+
+    protected static ?string $pluralModelLabel = 'Students';
+
     public function form(Schema $schema): Schema
     {
         return $schema->components(ParticipantFormSchema::components());
