@@ -23,7 +23,7 @@ class UnifiedLoginAndStudentsTest extends TestCase
     {
         $this->get('/login')
             ->assertStatus(200)
-            ->assertSee('Unified Portal Access')
+            ->assertSee('Sign in')
             ->assertSee('/school/register', false);
 
         $this->get('/portal/login')->assertRedirect(route('login'));

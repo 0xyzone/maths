@@ -41,11 +41,6 @@
     <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-10 sm:p-6">
         <div class="glass-surface-3d w-full max-w-md rounded-3xl sm:rounded-[2.25rem] p-7 sm:p-10 hero-animate">
             <div class="mb-7 space-y-3">
-                <span class="glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
-                      style="color: {{ $accentBright }};">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background: {{ $accent }};"></span>
-                    Unified Portal Access
-                </span>
                 <h1 class="section-gigantic text-white">Sign in</h1>
                 <p class="body-readable">
                     Sign in with your administrator or school email to open your workspace.
