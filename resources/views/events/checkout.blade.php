@@ -42,13 +42,13 @@
 
     <main class="max-w-4xl mx-auto px-6 py-14">
         <div class="glass-surface-3d rounded-[2.25rem] p-8 sm:p-11 space-y-7 hero-animate">
-            <div class="space-y-2">
-                <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-xs font-medium"
+            <div class="space-y-3 scroll-hero-stage">
+                <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-[11px] font-medium"
                       style="color: {{ $accentBright }};">
                     Visitor Passes
                 </span>
-                <h1 class="section-gigantic text-white">Book Tickets</h1>
-                <p class="text-sm text-slate-400">
+                <h1 class="scroll-hero-title section-gigantic text-white">Book Tickets</h1>
+                <p class="body-minimal">
                     {{ $event->title }} &middot; {{ $event->venue ?? 'Venue TBA' }} &middot; {{ $event->starts_at?->format('M j, Y · g:i A') ?? 'TBA' }}
                 </p>
             </div>

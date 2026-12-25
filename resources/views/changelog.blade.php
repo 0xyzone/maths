@@ -38,15 +38,15 @@
     </header>
 
     <main class="max-w-5xl mx-auto px-6 py-14 space-y-12">
-        <div class="space-y-4">
-            <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
+        <div class="scroll-hero-stage space-y-4">
+            <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-medium"
                   style="color: {{ $accentBright }};">
                 Release History
             </span>
-            <h1 class="hero-animate hero-gigantic text-white">
-                Version <span class="font-editorial" style="color: {{ $accentBright }};">timeline</span>
+            <h1 class="hero-animate scroll-hero-title hero-gigantic text-white">
+                Version <span style="color: {{ $accentBright }};">timeline</span>
             </h1>
-            <p class="hero-animate text-sm text-slate-400">
+            <p class="hero-animate body-minimal">
                 What is new across every release of {{ config('app.name', 'maths') }}.
             </p>
         </div>

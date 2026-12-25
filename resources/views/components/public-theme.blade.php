@@ -9,7 +9,7 @@
 @endphp
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 
@@ -34,18 +34,13 @@
 
     body.pub-canvas {
         font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        line-height: 1.65;
         background-color: var(--ds-bg);
         color: var(--ds-text);
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-    }
-
-    .font-editorial {
-        font-family: 'Instrument Serif', Georgia, serif;
-        font-style: italic;
-        font-weight: 400;
-        letter-spacing: -0.015em;
     }
 
     .font-mono-code {
@@ -60,29 +55,29 @@
         pointer-events: none;
         overflow: hidden;
         background:
-            radial-gradient(ellipse 90% 60% at 50% -15%, rgba(15, 23, 42, 0.9), var(--ds-bg));
+            radial-gradient(ellipse 90% 60% at 50% -15%, rgba(15, 23, 42, 0.92), var(--ds-bg));
     }
 
     .ambient-orb {
         position: absolute;
         border-radius: 9999px;
-        filter: blur(110px);
+        filter: blur(115px);
         opacity: 0.42;
         will-change: transform;
     }
 
     .ambient-orb--one {
-        width: 44rem;
-        height: 44rem;
-        top: -14rem;
+        width: 46rem;
+        height: 46rem;
+        top: -16rem;
         right: -10rem;
         background: radial-gradient(circle, var(--ds-accent) 0%, transparent 70%);
     }
 
     .ambient-orb--two {
-        width: 38rem;
-        height: 38rem;
-        top: 32vh;
+        width: 40rem;
+        height: 40rem;
+        top: 34vh;
         left: -14rem;
         background: radial-gradient(circle, var(--ds-accent-2) 0%, transparent 72%);
         opacity: 0.30;
@@ -92,7 +87,7 @@
         width: 34rem;
         height: 34rem;
         bottom: -12rem;
-        right: 18%;
+        right: 16%;
         background: radial-gradient(circle, var(--ds-accent-3) 0%, transparent 72%);
         opacity: 0.22;
     }
@@ -110,19 +105,40 @@
         opacity: 0.85;
     }
 
-    /* Editorial typography scale */
+    /* Gigantic ultra-thin titles + minimal small body contrast */
     .hero-gigantic {
-        font-size: clamp(2.85rem, 6.8vw, 5.5rem);
-        font-weight: 300;
-        letter-spacing: -0.04em;
-        line-height: 1.02;
+        font-size: clamp(3.4rem, 9.2vw, 7.5rem);
+        font-weight: 200;
+        letter-spacing: -0.048em;
+        line-height: 0.94;
     }
 
     .section-gigantic {
-        font-size: clamp(1.85rem, 3.6vw, 2.9rem);
-        font-weight: 300;
+        font-size: clamp(2.25rem, 5vw, 4.1rem);
+        font-weight: 200;
+        letter-spacing: -0.038em;
+        line-height: 1.02;
+    }
+
+    .card-title-thin {
+        font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+        font-weight: 200;
         letter-spacing: -0.03em;
-        line-height: 1.08;
+        line-height: 1.1;
+    }
+
+    .body-minimal {
+        font-size: 0.8125rem;
+        font-weight: 300;
+        line-height: 1.7;
+        color: rgba(203, 213, 225, 0.82);
+    }
+
+    .meta-minimal {
+        font-size: 0.72rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: rgba(148, 163, 184, 0.85);
     }
 
     /* Layered frosted glassmorphism with subtle emboss */
@@ -146,7 +162,6 @@
             inset 0 -1px 0 rgba(0, 0, 0, 0.35),
             0 24px 54px -24px rgba(0, 0, 0, 0.72);
         transition:
-            transform 360ms var(--ds-ease),
             border-color 320ms var(--ds-ease),
             box-shadow 360ms var(--ds-ease);
     }
@@ -264,79 +279,120 @@
             if (!reduced && window.gsap && window.ScrollTrigger) {
                 window.gsap.registerPlugin(window.ScrollTrigger);
 
-                // Top scroll progress hairline
-                const progressEl = document.querySelector('.scroll-progress-bar');
-                if (progressEl) {
-                    window.gsap.to(progressEl, {
-                        scaleX: 1,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: document.documentElement,
-                            start: 'top top',
-                            end: 'bottom bottom',
-                            scrub: 0.25,
-                        },
-                    });
-                }
+                const mm = window.gsap.matchMedia();
 
-                // Scroll-scrubbed ambient blurred orbs
-                const orb1 = document.querySelector('.ambient-orb--one');
-                const orb2 = document.querySelector('.ambient-orb--two');
-                const orb3 = document.querySelector('.ambient-orb--three');
-                if (orb1) {
-                    window.gsap.to(orb1, {
-                        y: 120,
-                        x: -60,
-                        ease: 'none',
-                        scrollTrigger: { scrub: 1.4, start: 'top top', end: 'bottom bottom' },
-                    });
-                }
-                if (orb2) {
-                    window.gsap.to(orb2, {
-                        y: -140,
-                        x: 80,
-                        ease: 'none',
-                        scrollTrigger: { scrub: 1.6, start: 'top top', end: 'bottom bottom' },
-                    });
-                }
-                if (orb3) {
-                    window.gsap.to(orb3, {
-                        y: -90,
-                        x: -40,
-                        ease: 'none',
-                        scrollTrigger: { scrub: 1.2, start: 'top top', end: 'bottom bottom' },
-                    });
-                }
+                mm.add('(prefers-reduced-motion: no-preference)', () => {
+                    // Top scroll progress hairline
+                    const progressEl = document.querySelector('.scroll-progress-bar');
+                    if (progressEl) {
+                        window.gsap.to(progressEl, {
+                            scaleX: 1,
+                            ease: 'none',
+                            scrollTrigger: {
+                                trigger: document.documentElement,
+                                start: 'top top',
+                                end: 'bottom bottom',
+                                scrub: 0.2,
+                            },
+                        });
+                    }
 
-                // Hero immediate entrance
-                const heroItems = document.querySelectorAll('.hero-animate');
-                if (heroItems.length) {
-                    window.gsap.fromTo(
-                        heroItems,
-                        { opacity: 0, y: 22 },
-                        { opacity: 1, y: 0, duration: 0.72, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
-                    );
-                }
+                    // Scroll-scrubbed ambient blurred orbs
+                    const orb1 = document.querySelector('.ambient-orb--one');
+                    const orb2 = document.querySelector('.ambient-orb--two');
+                    const orb3 = document.querySelector('.ambient-orb--three');
+                    if (orb1) {
+                        window.gsap.to(orb1, {
+                            y: 160,
+                            x: -70,
+                            scale: 1.08,
+                            ease: 'none',
+                            scrollTrigger: { scrub: 1.1, start: 'top top', end: 'bottom bottom' },
+                        });
+                    }
+                    if (orb2) {
+                        window.gsap.to(orb2, {
+                            y: -170,
+                            x: 90,
+                            scale: 0.94,
+                            ease: 'none',
+                            scrollTrigger: { scrub: 1.3, start: 'top top', end: 'bottom bottom' },
+                        });
+                    }
+                    if (orb3) {
+                        window.gsap.to(orb3, {
+                            y: -110,
+                            x: -50,
+                            ease: 'none',
+                            scrollTrigger: { scrub: 1.0, start: 'top top', end: 'bottom bottom' },
+                        });
+                    }
 
-                // Scroll-sensitive batch reveal
-                const revealItems = document.querySelectorAll('.motion-reveal');
-                if (revealItems.length) {
-                    window.gsap.set(revealItems, { opacity: 0, y: 24 });
-                    window.ScrollTrigger.batch(revealItems, {
-                        start: 'top 90%',
-                        once: true,
-                        onEnter: (batch) => {
-                            window.gsap.to(batch, {
-                                opacity: 1,
+                    // Hero initial entrance + scroll-linked depth exit
+                    const heroItems = document.querySelectorAll('.hero-animate');
+                    if (heroItems.length) {
+                        window.gsap.fromTo(
+                            heroItems,
+                            { opacity: 0, y: 24 },
+                            { opacity: 1, y: 0, duration: 0.78, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
+                        );
+                    }
+
+                    const heroStage = document.querySelector('.scroll-hero-stage');
+                    const heroTitle = document.querySelector('.scroll-hero-title');
+                    if (heroStage && heroTitle) {
+                        window.gsap.to(heroTitle, {
+                            y: -36,
+                            opacity: 0.45,
+                            ease: 'none',
+                            scrollTrigger: {
+                                trigger: heroStage,
+                                start: 'top top',
+                                end: 'bottom top',
+                                scrub: 0.75,
+                            },
+                        });
+                    }
+
+                    // Scroll-position-scrubbed gigantic section titles
+                    document.querySelectorAll('.scroll-title').forEach((title) => {
+                        window.gsap.fromTo(
+                            title,
+                            { y: 38, opacity: 0.18 },
+                            {
                                 y: 0,
-                                duration: 0.65,
-                                stagger: 0.08,
-                                ease: 'power3.out',
-                                clearProps: 'transform',
-                            });
-                        },
+                                opacity: 1,
+                                ease: 'none',
+                                scrollTrigger: {
+                                    trigger: title,
+                                    start: 'top 92%',
+                                    end: 'top 48%',
+                                    scrub: 0.85,
+                                },
+                            }
+                        );
                     });
-                }
+
+                    // Scroll-position-scrubbed glass cards
+                    document.querySelectorAll('.motion-reveal').forEach((card) => {
+                        window.gsap.fromTo(
+                            card,
+                            { y: 42, scale: 0.965, opacity: 0.12 },
+                            {
+                                y: 0,
+                                scale: 1,
+                                opacity: 1,
+                                ease: 'none',
+                                scrollTrigger: {
+                                    trigger: card,
+                                    start: 'top 95%',
+                                    end: 'top 62%',
+                                    scrub: 0.8,
+                                },
+                            }
+                        );
+                    });
+                });
             }
 
             // Subtle pointer specular highlight + gentle 3D tilt on hover devices

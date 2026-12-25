@@ -31,12 +31,12 @@
     </header>
 
     <main class="max-w-4xl mx-auto px-6 py-14 space-y-8">
-        <section class="glass-surface-3d rounded-[2.25rem] p-8 sm:p-10 hero-animate">
+        <section class="scroll-hero-stage glass-surface-3d rounded-[2.25rem] p-8 sm:p-11 hero-animate">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <div class="text-xs text-slate-400">Your Ticket Order</div>
-                    <h1 class="section-gigantic text-white mt-1">{{ $order->order_code }}</h1>
-                    <p class="text-sm text-slate-400 mt-1.5">
+                    <div class="meta-minimal">Your Ticket Order</div>
+                    <h1 class="scroll-hero-title section-gigantic text-white mt-1">{{ $order->order_code }}</h1>
+                    <p class="body-minimal mt-2">
                         {{ $order->event->title }} &middot; {{ $order->quantity }}x {{ $order->ticketType->name }}
                     </p>
                 </div>
