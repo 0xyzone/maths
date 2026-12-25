@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.30.3] - 2026-12-25
+
+### Fixed
+- Redesign Sutra logo into interlocking Mobius Knot with orbital ring and float gigantic 3D version in ambient background
+
 ## [v0.30.2] - 2026-12-25
 
 ### Fixed

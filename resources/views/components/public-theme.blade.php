@@ -89,6 +89,30 @@
         opacity: 0.22;
     }
 
+    @keyframes ambientLogoDrift {
+        0%, 100% {
+            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translateY(0px);
+        }
+        50% {
+            transform: perspective(1200px) rotateX(-6deg) rotateY(10deg) translateY(-18px);
+        }
+    }
+
+    .ambient-logo-float {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -48%);
+        opacity: 0.14;
+        filter: blur(1px);
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    .ambient-logo-float > .sutra-brand {
+        animation: ambientLogoDrift 14s ease-in-out infinite;
+    }
+
     @media (min-width: 768px) {
         .ambient-orb--one { width: 46rem; height: 46rem; top: -16rem; right: -10rem; }
         .ambient-orb--two { width: 40rem; height: 40rem; left: -14rem; }
@@ -490,6 +514,17 @@
                             x: -45,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.0, start: 'top top', end: 'bottom bottom' },
+                        });
+                    }
+
+                    const bgLogo = document.querySelector('.ambient-logo-float');
+                    if (bgLogo) {
+                        window.gsap.to(bgLogo, {
+                            y: -90,
+                            rotation: 22,
+                            scale: 1.1,
+                            ease: 'none',
+                            scrollTrigger: { scrub: 1.4, start: 'top top', end: 'bottom bottom' },
                         });
                     }
 

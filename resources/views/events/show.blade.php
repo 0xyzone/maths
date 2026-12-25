@@ -19,6 +19,9 @@
         <div class="ambient-orb ambient-orb--one"></div>
         <div class="ambient-orb ambient-orb--two"></div>
         <div class="ambient-orb ambient-orb--three"></div>
+        <div class="ambient-logo-float">
+            <x-brand-logo size="hero" :mark-only="true" />
+        </div>
     </div>
 
     <header class="glass-header sticky top-0 z-40">
