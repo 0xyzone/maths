@@ -13,6 +13,7 @@ use App\Filament\Resources\Events\RelationManagers\StaffRelationManager;
 use App\Filament\Resources\Events\RelationManagers\TicketOrdersRelationManager;
 use App\Filament\Resources\Events\RelationManagers\TicketTypesRelationManager;
 use App\Models\Event;
+use App\Models\TicketType;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -144,6 +145,18 @@ class EventResource extends Resource
                                             ->preload()
                                             ->searchable()
                                             ->helperText('Exhibitors will see these banking/wallet details & QR codes when submitting payment.'),
+                                        Select::make('ticketTypes')
+                                            ->label('Ticket Packages')
+                                            ->relationship(
+                                                name: 'ticketTypes',
+                                                titleAttribute: 'name',
+                                                modifyQueryUsing: fn ($query) => $query->where('is_active', true)->orderBy('name'),
+                                            )
+                                            ->getOptionLabelFromRecordUsing(fn (TicketType $record): string => "{$record->name} ({$record->formattedPrice()})")
+                                            ->multiple()
+                                            ->preload()
+                                            ->searchable()
+                                            ->helperText('Attach reusable visitor ticket packages for this event. Override price or cap per event on Edit Event.'),
                                     ]),
                             ]),
                     ]),

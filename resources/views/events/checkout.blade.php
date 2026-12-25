@@ -4,7 +4,7 @@
     $accentSoft = $isProd ? 'rgba(6, 182, 212, 0.14)' : 'rgba(100, 116, 139, 0.16)';
     $tiersJson = $event->ticketTypes->mapWithKeys(fn ($t) => [
         $t->getKey() => [
-            'price' => (float) $t->price,
+            'price' => $t->effectivePrice($event),
             'currency' => $t->currency,
             'name' => $t->name,
         ],
@@ -53,7 +53,7 @@
                                     class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
                                 @foreach ($event->ticketTypes as $tier)
                                     <option value="{{ $tier->getKey() }}" @selected((int) old('ticket_type_id') === $tier->getKey())>
-                                        {{ $tier->name }} — {{ $tier->formattedPrice() }}
+                                        {{ $tier->name }} — {{ $tier->formattedPrice($event) }}
                                     </option>
                                 @endforeach
                             </select>

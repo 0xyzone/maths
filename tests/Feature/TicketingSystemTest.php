@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\TicketScanner;
+use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\RelationManagers\TicketOrdersRelationManager;
+use App\Filament\Resources\TicketPackages\Pages\CreateTicketPackage;
 use App\Models\Event;
 use App\Models\PaymentMethod;
 use App\Models\Ticket;
@@ -179,5 +181,54 @@ class TicketingSystemTest extends TestCase
             ->test(TicketScanner::class)
             ->call('verifyScan', 'MTH-UNKNOWN')
             ->assertSee('INVALID TICKET');
+    }
+
+    public function test_admin_can_create_reusable_ticket_package_and_attach_during_event_creation(): void
+    {
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        Filament::setCurrentPanel('portal');
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(CreateTicketPackage::class)
+            ->fillForm([
+                'name' => 'VIP Mathematician Pass',
+                'price' => 500,
+                'currency' => 'NPR',
+                'quantity_limit' => 50,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $package = TicketType::where('name', 'VIP Mathematician Pass')->firstOrFail();
+        $this->assertNull($package->event_id);
+
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(CreateEvent::class)
+            ->fillForm([
+                'title' => 'National Math Showcase',
+                'status' => Event::STATUS_OPEN,
+                'fee_type' => Event::FEE_BULK,
+                'exhibitor_fee' => 0,
+                'currency' => 'NPR',
+                'ticketTypes' => [$package->getKey()],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $event = Event::where('title', 'National Math Showcase')->firstOrFail();
+        $this->assertTrue($event->ticketTypes()->whereKey($package->getKey())->exists());
+
+        // Per-event pivot price override should apply to this event only
+        $event->ticketTypes()->updateExistingPivot($package->getKey(), ['price' => 750, 'quantity_limit' => 25]);
+        $attached = $event->ticketTypes()->whereKey($package->getKey())->firstOrFail();
+        $this->assertSame(750.0, $attached->effectivePrice($event));
+        $this->assertSame(25, $attached->effectiveQuantityLimit($event));
+        $this->assertSame(500.0, (float) $package->fresh()->price);
+
+        $this->get("/events/{$event->slug}")
+            ->assertOk()
+            ->assertSee('VIP Mathematician Pass')
+            ->assertSee('NPR 750');
     }
 }

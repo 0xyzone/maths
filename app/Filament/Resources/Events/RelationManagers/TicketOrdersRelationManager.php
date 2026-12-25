@@ -97,9 +97,10 @@ class TicketOrdersRelationManager extends RelationManager
                             ->required(),
                     ])
                     ->action(function (array $data) use ($event): void {
-                        $tier = TicketType::findOrFail($data['ticket_type_id']);
+                        /** @var TicketType $tier */
+                        $tier = $event->ticketTypes()->whereKey($data['ticket_type_id'])->firstOrFail();
                         $qty = (int) $data['quantity'];
-                        $unit = $data['payment_method'] === 'free' ? 0.0 : (float) $tier->price;
+                        $unit = $data['payment_method'] === 'free' ? 0.0 : $tier->effectivePrice($event);
 
                         $order = TicketOrder::create([
                             'event_id' => $event->getKey(),

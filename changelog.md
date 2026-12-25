@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.25.0] - 2026-12-25
+
+### Added
+- Add reusable Ticket Packages resource attachable during event creation with optional per-event price and cap overrides
+
 ## [v0.24.1] - 2026-12-25
 
 ### Fixed

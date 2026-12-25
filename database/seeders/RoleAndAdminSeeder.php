@@ -51,6 +51,18 @@ class RoleAndAdminSeeder extends Seeder
             'RestoreAny:PaymentMethod',
             'Replicate:PaymentMethod',
             'Reorder:PaymentMethod',
+            'ViewAny:TicketType',
+            'View:TicketType',
+            'Create:TicketType',
+            'Update:TicketType',
+            'Delete:TicketType',
+            'DeleteAny:TicketType',
+            'ForceDelete:TicketType',
+            'ForceDeleteAny:TicketType',
+            'Restore:TicketType',
+            'RestoreAny:TicketType',
+            'Replicate:TicketType',
+            'Reorder:TicketType',
             'View:TicketScanner',
         ] as $permissionName) {
             Permission::firstOrCreate([

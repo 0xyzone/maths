@@ -74,21 +74,21 @@ class PublicEventsController extends Controller
         /** @var TicketType $ticketType */
         $ticketType = $event->ticketTypes()->whereKey($validated['ticket_type_id'])->firstOrFail();
 
-        if (! $ticketType->isOnSale()) {
+        if (! $ticketType->isOnSale($event->getKey())) {
             throw ValidationException::withMessages([
                 'ticket_type_id' => 'This ticket tier is not currently available for sale.',
             ]);
         }
 
         $quantity = (int) $validated['quantity'];
-        $available = $ticketType->availableQuantity();
+        $available = $ticketType->availableQuantity($event->getKey());
         if ($available !== null && $quantity > $available) {
             throw ValidationException::withMessages([
                 'quantity' => "Only {$available} ticket(s) remaining for {$ticketType->name}.",
             ]);
         }
 
-        $unitPrice = (float) $ticketType->price;
+        $unitPrice = $ticketType->effectivePrice($event);
         $totalAmount = round($unitPrice * $quantity, 2);
         $isFree = $totalAmount <= 0;
 

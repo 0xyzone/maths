@@ -73,15 +73,15 @@
                             <div>
                                 <div class="flex items-center justify-between gap-2">
                                     <h3 class="text-lg font-medium text-white">{{ $tier->name }}</h3>
-                                    <span class="text-sm font-semibold" style="color: {{ $accent }};">{{ $tier->formattedPrice() }}</span>
+                                    <span class="text-sm font-semibold" style="color: {{ $accent }};">{{ $tier->formattedPrice($event) }}</span>
                                 </div>
                                 @if ($tier->description)
                                     <p class="text-xs text-slate-400 mt-1.5">{{ $tier->description }}</p>
                                 @endif
                             </div>
                             <div class="text-xs text-slate-400">
-                                @if ($tier->availableQuantity() !== null)
-                                    {{ $tier->availableQuantity() }} pass(es) remaining
+                                @if ($tier->availableQuantity($event->getKey()) !== null)
+                                    {{ $tier->availableQuantity($event->getKey()) }} pass(es) remaining
                                 @else
                                     Open availability
                                 @endif

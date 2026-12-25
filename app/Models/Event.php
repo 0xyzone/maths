@@ -151,9 +151,11 @@ class Event extends Model
         return $this->hasMany(EventStaff::class);
     }
 
-    public function ticketTypes(): HasMany
+    public function ticketTypes(): BelongsToMany
     {
-        return $this->hasMany(TicketType::class);
+        return $this->belongsToMany(TicketType::class, 'event_ticket_type')
+            ->withPivot(['price', 'quantity_limit'])
+            ->withTimestamps();
     }
 
     public function ticketOrders(): HasMany

@@ -4,8 +4,9 @@ namespace App\Filament\Resources\Events\RelationManagers;
 
 use App\Models\Event;
 use App\Models\TicketType;
+use Filament\Actions\AttachAction;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
+use Filament\Actions\DetachAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Textarea;
@@ -21,9 +22,9 @@ class TicketTypesRelationManager extends RelationManager
 {
     protected static string $relationship = 'ticketTypes';
 
-    protected static ?string $title = 'Ticket Passes & Pricing';
+    protected static ?string $title = 'Ticket Packages & Pricing';
 
-    protected static ?string $modelLabel = 'Ticket Type';
+    protected static ?string $modelLabel = 'Ticket Package';
 
     public function form(Schema $schema): Schema
     {
@@ -33,11 +34,12 @@ class TicketTypesRelationManager extends RelationManager
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->label('Pass Name')
+                    ->label('Package Name')
                     ->placeholder('e.g. General Visitor, Student Pass, VIP')
                     ->required()
                     ->maxLength(255),
                 TextInput::make('price')
+                    ->label('Default Price')
                     ->numeric()
                     ->default(0)
                     ->minValue(0)
@@ -47,7 +49,7 @@ class TicketTypesRelationManager extends RelationManager
                     ->maxLength(10)
                     ->required(),
                 TextInput::make('quantity_limit')
-                    ->label('Quantity Cap')
+                    ->label('Default Quantity Cap')
                     ->numeric()
                     ->minValue(1)
                     ->placeholder('Unlimited'),
@@ -68,21 +70,30 @@ class TicketTypesRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
+        /** @var Event $event */
+        $event = $this->getOwnerRecord();
+
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('Package')
                     ->searchable()
                     ->weight('semibold'),
                 TextColumn::make('price')
-                    ->formatStateUsing(fn (TicketType $record): string => $record->formattedPrice()),
+                    ->label('Event Price')
+                    ->formatStateUsing(fn (TicketType $record): string => $record->formattedPrice($event)),
                 TextColumn::make('quantity_limit')
                     ->label('Available / Cap')
-                    ->getStateUsing(fn (TicketType $record): string => $record->quantity_limit === null
-                        ? 'Unlimited'
-                        : "{$record->availableQuantity()} / {$record->quantity_limit}"),
-                TextColumn::make('tickets_count')
-                    ->counts('tickets')
+                    ->getStateUsing(function (TicketType $record) use ($event): string {
+                        $limit = $record->effectiveQuantityLimit($event);
+
+                        return $limit === null
+                            ? 'Unlimited'
+                            : "{$record->availableQuantity($event->getKey())} / {$limit}";
+                    }),
+                TextColumn::make('sold_for_event')
                     ->label('Issued')
+                    ->getStateUsing(fn (TicketType $record): int => $record->soldCount($event->getKey()))
                     ->badge()
                     ->color('info'),
                 IconColumn::make('is_active')
@@ -90,11 +101,41 @@ class TicketTypesRelationManager extends RelationManager
                     ->boolean(),
             ])
             ->headerActions([
-                CreateAction::make(),
+                AttachAction::make()
+                    ->label('Attach Ticket Package')
+                    ->preloadRecordSelect()
+                    ->recordSelectOptionsQuery(fn ($query) => $query->where('is_active', true)->orderBy('name'))
+                    ->schema(fn (AttachAction $action): array => [
+                        $action->getRecordSelect(),
+                        TextInput::make('price')
+                            ->label('Event Price Override')
+                            ->numeric()
+                            ->minValue(0)
+                            ->placeholder('Leave blank to use package default'),
+                        TextInput::make('quantity_limit')
+                            ->label('Event Quantity Cap Override')
+                            ->numeric()
+                            ->minValue(1)
+                            ->placeholder('Leave blank to use package default'),
+                    ]),
+                CreateAction::make()
+                    ->label('New Ticket Package'),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()
+                    ->schema(fn (EditAction $action): array => [
+                        TextInput::make('pivot.price')
+                            ->label('Event Price Override')
+                            ->numeric()
+                            ->minValue(0)
+                            ->placeholder('Leave blank to use package default'),
+                        TextInput::make('pivot.quantity_limit')
+                            ->label('Event Quantity Cap Override')
+                            ->numeric()
+                            ->minValue(1)
+                            ->placeholder('Leave blank to use package default'),
+                    ]),
+                DetachAction::make(),
             ]);
     }
 }
