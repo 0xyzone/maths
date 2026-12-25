@@ -14,7 +14,7 @@
     <x-vite-hot-reload />
     <x-public-theme />
 </head>
-<body class="pub-canvas min-h-screen flex flex-col antialiased">
+<body class="pub-canvas min-h-[100dvh] flex flex-col antialiased">
     <div class="ambient-stage" aria-hidden="true">
         <div class="ambient-orb ambient-orb--one"></div>
         <div class="ambient-orb ambient-orb--two"></div>
@@ -40,7 +40,7 @@
         </div>
     </header>
 
-    <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-10 sm:p-6">
+    <main class="relative z-10 flex-1 flex items-start sm:items-center justify-center px-4 pt-6 pb-10 sm:p-6">
         <div class="glass-surface-3d w-full max-w-md rounded-3xl sm:rounded-[2.25rem] p-7 sm:p-10 hero-animate">
             <div class="mb-7 space-y-3">
                 <h1 class="section-gigantic text-white">Sign in</h1>
