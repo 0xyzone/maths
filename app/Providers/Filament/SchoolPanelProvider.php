@@ -36,7 +36,7 @@ class SchoolPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPollingInterval(null)
             ->colors([
-                'primary' => $isProduction ? Color::Cyan : Color::Slate,
+                'primary' => $isProduction ? Color::Lime : Color::Slate,
             ])
             ->favicon(asset($isProduction ? 'favicon-prod.svg' : 'favicon-local.svg'))
             ->brandLogo(fn () => view('components.brand-logo', ['inFilament' => true]))

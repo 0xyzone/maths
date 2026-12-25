@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.19.3] - 2026-12-25
+
+### Fixed
+- Restore /portal production color to Cyan and set /school production color to Lime
+
 ## [v0.19.2] - 2026-12-25
 
 ### Fixed
