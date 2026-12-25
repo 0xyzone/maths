@@ -95,11 +95,20 @@
     }
 
     @keyframes ambientLogoDrift {
-        0%, 100% {
-            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translateY(0px) scale(0.96);
+        0% {
+            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translate3d(0px, 0px, 0) scale(0.95);
+        }
+        25% {
+            transform: perspective(1200px) rotateX(2deg) rotateY(8deg) translate3d(-26px, -18px, 0) scale(1.03);
         }
         50% {
-            transform: perspective(1200px) rotateX(-6deg) rotateY(10deg) translateY(-16px) scale(1.06);
+            transform: perspective(1200px) rotateX(-7deg) rotateY(12deg) translate3d(18px, -28px, 0) scale(1.07);
+        }
+        75% {
+            transform: perspective(1200px) rotateX(4deg) rotateY(-6deg) translate3d(28px, 12px, 0) scale(1.01);
+        }
+        100% {
+            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translate3d(0px, 0px, 0) scale(0.95);
         }
     }
 
@@ -107,16 +116,23 @@
         position: fixed;
         inset: 0;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0.13;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 0 2vw 2vh 0;
+        opacity: 0.14;
         filter: blur(1.2px);
         pointer-events: none;
         will-change: transform;
     }
 
+    @media (min-width: 768px) {
+        .ambient-logo-float {
+            padding: 0 5vw 4vh 0;
+        }
+    }
+
     .ambient-logo-float > .sutra-brand {
-        animation: ambientLogoDrift 14s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+        animation: ambientLogoDrift 18s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
 
     @media (min-width: 768px) {
@@ -530,12 +546,29 @@
                     const bgLogo = document.querySelector('.ambient-logo-float');
                     if (bgLogo) {
                         window.gsap.to(bgLogo, {
-                            y: -70,
-                            rotation: 18,
-                            scale: 1.08,
+                            y: -85,
+                            x: -45,
+                            rotation: 20,
+                            scale: 1.09,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.4, start: 'top top', end: 'bottom bottom' },
                         });
+
+                        if (window.matchMedia('(hover: hover)').matches) {
+                            const quickX = window.gsap.quickTo(bgLogo, 'x', { duration: 1.2, ease: 'power3.out' });
+                            const quickY = window.gsap.quickTo(bgLogo, 'y', { duration: 1.2, ease: 'power3.out' });
+                            const quickRX = window.gsap.quickTo(bgLogo, 'rotationX', { duration: 1.3, ease: 'power3.out' });
+                            const quickRY = window.gsap.quickTo(bgLogo, 'rotationY', { duration: 1.3, ease: 'power3.out' });
+
+                            window.addEventListener('pointermove', (e) => {
+                                const nx = (e.clientX / window.innerWidth) - 0.5;
+                                const ny = (e.clientY / window.innerHeight) - 0.5;
+                                quickX(nx * 56);
+                                quickY(ny * 42);
+                                quickRX(-ny * 12);
+                                quickRY(nx * 14);
+                            }, { passive: true });
+                        }
                     }
 
                     // Smooth scrolling for in-page navigation anchor links

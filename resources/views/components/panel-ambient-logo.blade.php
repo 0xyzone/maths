@@ -15,8 +15,9 @@
         pointer-events: none;
         overflow: hidden;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 0 4vw 3vh 0;
     }
 
     .panel-ambient-logo__inner {

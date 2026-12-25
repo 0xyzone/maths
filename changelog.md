@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.0] - 2026-12-25
+
+### Added
+- Add synchronized looping wordmark slide to Sutra logo and off-center figure-8 wandering with cursor & scroll parallax on background emblem
+
 ## [v2.0.0] - 2026-12-25
 
 ### Changed

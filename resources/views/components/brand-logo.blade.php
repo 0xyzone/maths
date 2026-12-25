@@ -174,6 +174,42 @@
             letter-spacing: -0.035em;
             line-height: 1.08;
             white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sutra-word-slice {
+            display: inline-block;
+            animation: sutra-text-loop 6.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+        }
+
+        .sutra-ws-1 { animation-delay: 0.08s; }
+        .sutra-ws-2 { animation-delay: 0.18s; }
+        .sutra-ws-3 { animation-delay: 0.28s; }
+
+        @keyframes sutra-text-loop {
+            0% {
+                transform: translateX(-12px);
+                opacity: 0;
+            }
+            4% {
+                opacity: 0.4;
+            }
+            15% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            76% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            89% {
+                transform: translateX(10px);
+                opacity: 0;
+            }
+            92%, 100% {
+                transform: translateX(-12px);
+                opacity: 0;
+            }
         }
 
         .sutra-brand__su {
@@ -284,8 +320,12 @@
 
         @media (prefers-reduced-motion: reduce) {
             .sutra-prism-arm,
-            .sutra-prism-glow {
+            .sutra-prism-glow,
+            .sutra-brand__svg,
+            .sutra-word-slice {
                 stroke-dashoffset: 0 !important;
+                opacity: 1 !important;
+                transform: none !important;
                 animation: none !important;
             }
         }
@@ -364,8 +404,8 @@
     @if (! $markOnly)
         <span class="sutra-brand__text">
             <span class="sutra-brand__wordmark">
-                <span><span class="sutra-brand__su">su</span><span class="sutra-brand__tra">tra</span></span>
-                <span class="sutra-brand__deva">सूत्र</span>
+                <span><span class="sutra-brand__su sutra-word-slice sutra-ws-1">su</span><span class="sutra-brand__tra sutra-word-slice sutra-ws-2">tra</span></span>
+                <span class="sutra-brand__deva sutra-word-slice sutra-ws-3">सूत्र</span>
             </span>
             @if ($subtitle)
                 <span class="sutra-brand__sub">{{ $subtitle }}</span>
