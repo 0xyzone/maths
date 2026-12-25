@@ -173,8 +173,105 @@
             };
         }
 
+        const PASSWORD_SELECTOR = 'input[data-strong-password="true"]';
+        const CONFIRM_SELECTOR = 'input[data-password-confirmation="true"], input[id*="passwordConfirmation"], input[id*="password_confirmation"]';
+
         function findAnchor(input) {
             return input.closest('.fi-input-wrp') || input.parentElement || input;
+        }
+
+        function findPairedPasswordInput(confirmInput) {
+            const scope = confirmInput.closest('.fi-section') || confirmInput.closest('form') || document;
+            const inScope = scope.querySelector(PASSWORD_SELECTOR);
+            if (inScope) {
+                return inScope;
+            }
+            const form = confirmInput.closest('form') || document;
+            return form.querySelector(PASSWORD_SELECTOR);
+        }
+
+        function getOrMountConfirmMeter(input) {
+            const anchor = findAnchor(input);
+            const next = anchor.nextElementSibling;
+            if (next && next.classList.contains('maths-pw-confirm-meter')) {
+                return next;
+            }
+
+            const meter = document.createElement('div');
+            meter.className = 'maths-pw-meter maths-pw-confirm-meter';
+            meter.setAttribute('data-state', 'idle');
+            meter.innerHTML = `
+                <div class="maths-pw-header">
+                    <span class="maths-pw-title">Password Match</span>
+                    <span class="maths-pw-badge" data-tone="idle">Waiting</span>
+                </div>
+                <div class="maths-pw-track">
+                    <div class="maths-pw-fill"></div>
+                </div>
+                <ul class="maths-pw-rules" style="grid-template-columns: 1fr;">
+                    <li class="maths-pw-rule" data-rule="match" data-met="idle">
+                        <span class="maths-pw-dot"></span>
+                        <span class="maths-pw-match-label">Matches password</span>
+                    </li>
+                </ul>
+            `;
+
+            anchor.insertAdjacentElement('afterend', meter);
+            return meter;
+        }
+
+        function renderConfirmMeter(input) {
+            if (!input || !input.isConnected) return;
+
+            const meter = getOrMountConfirmMeter(input);
+            const value = input.value || '';
+            const primary = findPairedPasswordInput(input);
+            const primaryValue = primary ? (primary.value || '') : '';
+
+            const badge = meter.querySelector('.maths-pw-badge');
+            const fill = meter.querySelector('.maths-pw-fill');
+            const ruleEl = meter.querySelector('.maths-pw-rule');
+            const labelEl = meter.querySelector('.maths-pw-match-label');
+
+            if (value.length === 0) {
+                meter.setAttribute('data-state', 'idle');
+                badge.setAttribute('data-tone', 'idle');
+                badge.textContent = 'Waiting';
+                fill.style.width = '0%';
+                fill.style.background = '#94a3b8';
+                if (ruleEl) ruleEl.setAttribute('data-met', 'idle');
+                if (labelEl) labelEl.textContent = 'Matches password';
+                input.setCustomValidity('');
+                return;
+            }
+
+            if (primaryValue.length > 0 && value === primaryValue) {
+                meter.setAttribute('data-state', 'strong');
+                badge.setAttribute('data-tone', 'strong');
+                badge.textContent = 'Matched';
+                fill.style.width = '100%';
+                fill.style.background = '#10b981';
+                if (ruleEl) ruleEl.setAttribute('data-met', 'true');
+                if (labelEl) labelEl.textContent = 'Matches password';
+                input.setCustomValidity('');
+            } else {
+                meter.setAttribute('data-state', 'weak');
+                badge.setAttribute('data-tone', 'weak');
+                badge.textContent = 'Mismatch';
+                fill.style.width = '100%';
+                fill.style.background = '#ef4444';
+                if (ruleEl) ruleEl.setAttribute('data-met', 'false');
+                if (labelEl) labelEl.textContent = 'Does not match password';
+                input.setCustomValidity('Passwords do not match.');
+            }
+        }
+
+        function syncConfirmMeters(scope = document) {
+            scope.querySelectorAll(CONFIRM_SELECTOR).forEach((confirmInput) => {
+                confirmInput.setAttribute('data-pw-confirm-mounted', '1');
+                confirmInput.dataset.pwConfirmLastValue = confirmInput.value;
+                renderConfirmMeter(confirmInput);
+            });
         }
 
         function getOrMountMeter(input) {
@@ -291,6 +388,15 @@
                     input.setAttribute('data-pw-meter-mounted', '1');
                     renderMeter(input);
                 });
+
+            document
+                .querySelectorAll(CONFIRM_SELECTOR)
+                .forEach((input) => {
+                    if (input.getAttribute('data-pw-confirm-mounted') !== '1') {
+                        input.setAttribute('data-pw-confirm-mounted', '1');
+                        renderConfirmMeter(input);
+                    }
+                });
         }
 
         function syncAll() {
@@ -303,19 +409,48 @@
                         renderMeter(input);
                     }
                 });
+
+            document
+                .querySelectorAll(CONFIRM_SELECTOR)
+                .forEach((input) => {
+                    const primary = findPairedPasswordInput(input);
+                    const primaryVal = primary ? primary.value : '';
+                    if (
+                        input.getAttribute('data-pw-confirm-mounted') !== '1' ||
+                        input.dataset.pwConfirmLastValue !== input.value ||
+                        input.dataset.pwConfirmPrimaryLast !== primaryVal
+                    ) {
+                        input.setAttribute('data-pw-confirm-mounted', '1');
+                        input.dataset.pwConfirmLastValue = input.value;
+                        input.dataset.pwConfirmPrimaryLast = primaryVal;
+                        renderConfirmMeter(input);
+                    }
+                });
         }
 
         document.addEventListener('input', (event) => {
-            if (event.target instanceof HTMLInputElement && event.target.matches('input[data-strong-password="true"]')) {
+            if (!(event.target instanceof HTMLInputElement)) return;
+
+            if (event.target.matches(PASSWORD_SELECTOR)) {
                 event.target.dataset.pwLastValue = event.target.value;
                 renderMeter(event.target);
+                syncConfirmMeters(event.target.closest('form') || document);
+            } else if (event.target.matches(CONFIRM_SELECTOR)) {
+                event.target.dataset.pwConfirmLastValue = event.target.value;
+                renderConfirmMeter(event.target);
             }
         });
 
         document.addEventListener('change', (event) => {
-            if (event.target instanceof HTMLInputElement && event.target.matches('input[data-strong-password="true"]')) {
+            if (!(event.target instanceof HTMLInputElement)) return;
+
+            if (event.target.matches(PASSWORD_SELECTOR)) {
                 event.target.dataset.pwLastValue = event.target.value;
                 renderMeter(event.target);
+                syncConfirmMeters(event.target.closest('form') || document);
+            } else if (event.target.matches(CONFIRM_SELECTOR)) {
+                event.target.dataset.pwConfirmLastValue = event.target.value;
+                renderConfirmMeter(event.target);
             }
         });
 
@@ -343,6 +478,26 @@
                     void meter.offsetWidth;
                     meter.classList.add('maths-pw-shake');
                     input.focus();
+                    return;
+                }
+            }
+
+            const confirmInputs = form.querySelectorAll(CONFIRM_SELECTOR);
+            for (const confirmInput of confirmInputs) {
+                const primary = findPairedPasswordInput(confirmInput);
+                const primaryValue = primary ? (primary.value || '') : '';
+                const confirmValue = confirmInput.value || '';
+
+                if ((primaryValue.length > 0 || confirmValue.length > 0) && confirmValue !== primaryValue) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    renderConfirmMeter(confirmInput);
+
+                    const meter = getOrMountConfirmMeter(confirmInput);
+                    meter.classList.remove('maths-pw-shake');
+                    void meter.offsetWidth;
+                    meter.classList.add('maths-pw-shake');
+                    confirmInput.focus();
                     return;
                 }
             }

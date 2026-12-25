@@ -129,7 +129,9 @@ class StrongPasswordValidationTest extends TestCase
         $this->get('/school/register')
             ->assertStatus(200)
             ->assertSee('data-strong-password="true"', false)
-            ->assertSee('maths-pw-meter', false);
+            ->assertSee('data-password-confirmation="true"', false)
+            ->assertSee('maths-pw-meter', false)
+            ->assertSee('maths-pw-confirm-meter', false);
 
         Livewire::test(RegisterSchool::class)
             ->fillForm([

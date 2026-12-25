@@ -86,7 +86,8 @@ class RegisterSchool extends Register
                                             ->maxLength(StrongPassword::MAX_LENGTH)
                                             ->extraInputAttributes(StrongPassword::inputAttributes())
                                             ->helperText('8-20 chars with upper, lower, number & symbol.'),
-                                        $this->getPasswordConfirmationFormComponent(),
+                                        $this->getPasswordConfirmationFormComponent()
+                                            ->extraInputAttributes(['data-password-confirmation' => 'true']),
                                     ]),
                             ]),
                     ]),
