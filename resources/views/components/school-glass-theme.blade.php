@@ -73,6 +73,19 @@
         box-shadow: 0 24px 54px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.35) !important;
     }
 
+    /* Cleaner nested sections inside the wide signup glass card */
+    .fi-simple-main {
+        padding: 2rem !important;
+        margin-block: 1.5rem !important;
+    }
+
+    html.dark .fi-simple-main .fi-section:not(.fi-section-not-contained) {
+        background: rgba(5, 9, 19, 0.42) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.38) !important;
+        border-radius: 1.25rem !important;
+    }
+
     .fi-section-not-contained,
     html.dark .fi-section-not-contained,
     .fi-ta-header-ctn,

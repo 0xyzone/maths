@@ -12,69 +12,84 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 class RegisterSchool extends Register
 {
+    protected Width|string|null $maxWidth = Width::FiveExtraLarge;
+
     public function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                Section::make('School Information')
+                Grid::make(['default' => 1, 'lg' => 2])
+                    ->columnSpanFull()
                     ->schema([
-                        TextInput::make('name')
-                            ->label('School Name')
-                            ->required()
-                            ->maxLength(255),
-                        TextInput::make('email')
-                            ->label('Official School Email')
-                            ->email()
-                            ->required()
-                            ->unique(School::class, 'email')
-                            ->maxLength(255),
-                        TextInput::make('website')
-                            ->label('School Website (Optional)')
-                            ->url()
-                            ->placeholder('https://example.edu')
-                            ->maxLength(255),
-                        Textarea::make('address')
-                            ->label('School Address')
-                            ->rows(2)
-                            ->maxLength(1000),
-                    ]),
+                        Section::make('School Information')
+                            ->description('Tell us about your school and official contact email.')
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('School Name')
+                                    ->required()
+                                    ->maxLength(255),
+                                TextInput::make('email')
+                                    ->label('Official School Email')
+                                    ->email()
+                                    ->required()
+                                    ->unique(School::class, 'email')
+                                    ->maxLength(255),
+                                TextInput::make('website')
+                                    ->label('School Website (Optional)')
+                                    ->url()
+                                    ->placeholder('https://example.edu')
+                                    ->maxLength(255),
+                                Textarea::make('address')
+                                    ->label('School Address')
+                                    ->rows(3)
+                                    ->maxLength(1000),
+                            ]),
 
-                Section::make('Primary Contact')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('contact_name')
-                            ->label('Contact Name')
-                            ->required()
-                            ->maxLength(255),
-                        TextInput::make('contact_relation')
-                            ->label('Role / Relation')
-                            ->default('Representative')
-                            ->required()
-                            ->maxLength(100),
-                        TextInput::make('contact_phone')
-                            ->label('Phone Number')
-                            ->tel()
-                            ->required()
-                            ->maxLength(50)
-                            ->columnSpanFull(),
-                    ]),
+                        Group::make()
+                            ->schema([
+                                Section::make('Primary Contact')
+                                    ->description('Who should we reach out to regarding booth setup?')
+                                    ->columns(['default' => 1, 'sm' => 2])
+                                    ->schema([
+                                        TextInput::make('contact_name')
+                                            ->label('Contact Name')
+                                            ->required()
+                                            ->maxLength(255),
+                                        TextInput::make('contact_relation')
+                                            ->label('Role / Relation')
+                                            ->default('Representative')
+                                            ->required()
+                                            ->maxLength(100),
+                                        TextInput::make('contact_phone')
+                                            ->label('Phone Number')
+                                            ->tel()
+                                            ->required()
+                                            ->maxLength(50)
+                                            ->columnSpanFull(),
+                                    ]),
 
-                Section::make('Portal Password')
-                    ->schema([
-                        $this->getPasswordFormComponent()
-                            ->rules(StrongPassword::rules())
-                            ->maxLength(StrongPassword::MAX_LENGTH)
-                            ->extraInputAttributes(StrongPassword::inputAttributes())
-                            ->helperText('8-20 chars with uppercase, lowercase, number, and special character.'),
-                        $this->getPasswordConfirmationFormComponent(),
+                                Section::make('Portal Password')
+                                    ->columns(['default' => 1, 'sm' => 2])
+                                    ->schema([
+                                        $this->getPasswordFormComponent()
+                                            ->rules(StrongPassword::rules())
+                                            ->maxLength(StrongPassword::MAX_LENGTH)
+                                            ->extraInputAttributes(StrongPassword::inputAttributes())
+                                            ->helperText('8-20 chars with upper, lower, number & symbol.'),
+                                        $this->getPasswordConfirmationFormComponent(),
+                                    ]),
+                            ]),
                     ]),
 
                 // Anti-bot honeypot & timing check

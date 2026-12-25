@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.3] - 2026-12-25
+
+### Fixed
+- Redesign /school/register into a wide 2-column frosted-glass layout with recessed sections and mobile-first stacking
+
 ## [v2.1.2] - 2026-12-25
 
 ### Fixed
