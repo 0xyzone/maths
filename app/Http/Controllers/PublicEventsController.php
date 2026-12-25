@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Event;
+use App\Models\Ticket;
+use App\Models\TicketOrder;
+use App\Models\TicketType;
+use App\Services\PanelNotificationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class PublicEventsController extends Controller
+{
+    public function index(): View
+    {
+        $events = Event::query()
+            ->whereIn('status', [Event::STATUS_OPEN, Event::STATUS_ONGOING, Event::STATUS_COMPLETED])
+            ->withCount(['exhibitors', 'sessions'])
+            ->with(['ticketTypes' => fn ($q) => $q->where('is_active', true)->orderBy('price')])
+            ->orderBy('starts_at')
+            ->get();
+
+        return view('events.index', ['events' => $events]);
+    }
+
+    public function show(Event $event): View
+    {
+        abort_if(in_array($event->status, [Event::STATUS_DRAFT, Event::STATUS_CANCELLED], true), 404);
+
+        $event->load([
+            'sessions',
+            'exhibitors.school',
+            'exhibitors.students',
+            'ticketTypes' => fn ($q) => $q->where('is_active', true)->orderBy('price'),
+        ]);
+
+        return view('events.show', ['event' => $event]);
+    }
+
+    public function checkout(Event $event): View
+    {
+        abort_if(! in_array($event->status, [Event::STATUS_OPEN, Event::STATUS_ONGOING], true), 404);
+
+        $event->load([
+            'ticketTypes' => fn ($q) => $q->where('is_active', true)->orderBy('price'),
+            'paymentMethods' => fn ($q) => $q->where('is_active', true)->orderBy('name'),
+        ]);
+
+        return view('events.checkout', ['event' => $event]);
+    }
+
+    public function purchase(Request $request, Event $event): RedirectResponse
+    {
+        abort_if(! in_array($event->status, [Event::STATUS_OPEN, Event::STATUS_ONGOING], true), 404);
+
+        $validated = $request->validate([
+            'ticket_type_id' => ['required', 'integer'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:20'],
+            'buyer_name' => ['required', 'string', 'max:255'],
+            'buyer_email' => ['nullable', 'email', 'max:255'],
+            'buyer_phone' => ['required', 'string', 'max:50'],
+            'holder_names' => ['nullable', 'array'],
+            'holder_names.*' => ['nullable', 'string', 'max:255'],
+            'payment_method_id' => ['nullable', 'integer'],
+            'payment_method' => ['nullable', 'string', 'max:30'],
+            'reference_number' => ['nullable', 'string', 'max:255'],
+            'receipt' => ['nullable', 'image', 'max:8192'],
+        ]);
+
+        /** @var TicketType $ticketType */
+        $ticketType = $event->ticketTypes()->whereKey($validated['ticket_type_id'])->firstOrFail();
+
+        if (! $ticketType->isOnSale()) {
+            throw ValidationException::withMessages([
+                'ticket_type_id' => 'This ticket tier is not currently available for sale.',
+            ]);
+        }
+
+        $quantity = (int) $validated['quantity'];
+        $available = $ticketType->availableQuantity();
+        if ($available !== null && $quantity > $available) {
+            throw ValidationException::withMessages([
+                'quantity' => "Only {$available} ticket(s) remaining for {$ticketType->name}.",
+            ]);
+        }
+
+        $unitPrice = (float) $ticketType->price;
+        $totalAmount = round($unitPrice * $quantity, 2);
+        $isFree = $totalAmount <= 0;
+
+        $selectedMethod = null;
+        if (! $isFree && filled($validated['payment_method_id'] ?? null)) {
+            $selectedMethod = $event->paymentMethods()
+                ->where('is_active', true)
+                ->whereKey($validated['payment_method_id'])
+                ->first();
+        }
+
+        if (! $isFree) {
+            $request->validate([
+                'reference_number' => ['required', 'string', 'max:255'],
+                'receipt' => ['required', 'image', 'max:8192'],
+            ]);
+        }
+
+        $receiptPath = $request->hasFile('receipt')
+            ? $request->file('receipt')->store('ticket-receipts', 'public')
+            : null;
+
+        $order = DB::transaction(function () use ($event, $ticketType, $selectedMethod, $validated, $quantity, $unitPrice, $totalAmount, $isFree, $receiptPath): TicketOrder {
+            $order = TicketOrder::create([
+                'event_id' => $event->getKey(),
+                'ticket_type_id' => $ticketType->getKey(),
+                'payment_method_id' => $selectedMethod?->getKey(),
+                'buyer_name' => $validated['buyer_name'],
+                'buyer_email' => $validated['buyer_email'] ?? null,
+                'buyer_phone' => $validated['buyer_phone'],
+                'quantity' => $quantity,
+                'unit_price' => $unitPrice,
+                'total_amount' => $totalAmount,
+                'payment_method' => $isFree ? 'free' : ($selectedMethod?->type ?? ($validated['payment_method'] ?? 'bank_transfer')),
+                'reference_number' => $validated['reference_number'] ?? null,
+                'receipt_path' => $receiptPath,
+                'status' => $isFree ? TicketOrder::STATUS_VERIFIED : TicketOrder::STATUS_PENDING,
+                'verified_at' => $isFree ? now() : null,
+            ]);
+
+            if ($isFree) {
+                $order->issueTickets($validated['holder_names'] ?? []);
+            }
+
+            return $order;
+        });
+
+        if (! $isFree) {
+            PanelNotificationService::notifyPortalAdmins(
+                title: 'New Ticket Order Submitted',
+                body: "{$order->buyer_name} ordered {$order->quantity}x {$ticketType->name} for {$event->title} ({$ticketType->currency} ".number_format($totalAmount, 0).').',
+                status: 'warning',
+                url: url("/portal/events/{$event->getKey()}/edit"),
+                icon: 'heroicon-o-ticket',
+            );
+        }
+
+        return redirect()->route('ticket-orders.show', ['orderCode' => $order->order_code]);
+    }
+
+    public function showOrder(string $orderCode): View
+    {
+        $order = TicketOrder::query()
+            ->where('order_code', $orderCode)
+            ->with(['event', 'ticketType', 'tickets', 'paymentMethod'])
+            ->firstOrFail();
+
+        return view('tickets.order', ['order' => $order]);
+    }
+
+    public function printTicket(Request $request, string $ticketCode): View
+    {
+        $ticket = Ticket::query()
+            ->where('ticket_code', $ticketCode)
+            ->with(['event', 'ticketType', 'order'])
+            ->firstOrFail();
+
+        $width = $request->query('width') === '58' ? '58' : '80';
+
+        return view('tickets.thermal-print', [
+            'tickets' => collect([$ticket]),
+            'width' => $width,
+        ]);
+    }
+
+    public function printOrder(Request $request, string $orderCode): View
+    {
+        $order = TicketOrder::query()
+            ->where('order_code', $orderCode)
+            ->with(['tickets.event', 'tickets.ticketType', 'tickets.order'])
+            ->firstOrFail();
+
+        abort_if($order->tickets->isEmpty(), 404);
+
+        $width = $request->query('width') === '58' ? '58' : '80';
+
+        return view('tickets.thermal-print', [
+            'tickets' => $order->tickets,
+            'width' => $width,
+        ]);
+    }
+}

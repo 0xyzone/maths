@@ -1,0 +1,183 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\TicketScanner;
+use App\Filament\Resources\Events\Pages\EditEvent;
+use App\Filament\Resources\Events\RelationManagers\TicketOrdersRelationManager;
+use App\Models\Event;
+use App\Models\PaymentMethod;
+use App\Models\Ticket;
+use App\Models\TicketOrder;
+use App\Models\TicketType;
+use App\Models\User;
+use Database\Seeders\RoleAndAdminSeeder;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class TicketingSystemTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+        $this->seed(RoleAndAdminSeeder::class);
+    }
+
+    public function test_public_event_pages_free_ticket_instant_issue_and_thermal_print(): void
+    {
+        $event = Event::create([
+            'title' => 'Public Maths Expo',
+            'theme' => 'Calculus & Art',
+            'venue' => 'Main Hall',
+            'starts_at' => now()->addDays(5),
+            'status' => Event::STATUS_OPEN,
+        ]);
+
+        $freeTier = TicketType::create([
+            'event_id' => $event->getKey(),
+            'name' => 'Student Visitor Pass',
+            'price' => 0,
+            'currency' => 'NPR',
+            'quantity_limit' => 100,
+            'is_active' => true,
+        ]);
+
+        $this->get('/events')
+            ->assertStatus(200)
+            ->assertSee('Public Maths Expo');
+
+        $this->get("/events/{$event->slug}")
+            ->assertStatus(200)
+            ->assertSee('Student Visitor Pass');
+
+        $this->get("/events/{$event->slug}/tickets")
+            ->assertStatus(200)
+            ->assertSee('Book Tickets');
+
+        $response = $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $freeTier->getKey(),
+            'quantity' => 2,
+            'buyer_name' => 'Visitor One',
+            'buyer_phone' => '9800000001',
+            'buyer_email' => 'visitor@example.com',
+        ]);
+
+        $order = TicketOrder::where('buyer_name', 'Visitor One')->firstOrFail();
+        $this->assertSame(TicketOrder::STATUS_VERIFIED, $order->status);
+        $this->assertCount(2, $order->tickets);
+
+        $response->assertRedirect(route('ticket-orders.show', ['orderCode' => $order->order_code]));
+
+        $this->get("/ticket-orders/{$order->order_code}")
+            ->assertStatus(200)
+            ->assertSee($order->order_code)
+            ->assertSee($order->tickets->first()->ticket_code);
+
+        $ticket = $order->tickets->first();
+        $this->get("/tickets/{$ticket->ticket_code}/print?width=58")
+            ->assertStatus(200)
+            ->assertSee($ticket->ticket_code)
+            ->assertSee('<svg', false);
+    }
+
+    public function test_paid_ticket_order_admin_verification_and_security_qr_scanner(): void
+    {
+        $event = Event::create([
+            'title' => 'VIP Maths Gala',
+            'venue' => 'Grand Auditorium',
+            'status' => Event::STATUS_OPEN,
+        ]);
+
+        $paidTier = TicketType::create([
+            'event_id' => $event->getKey(),
+            'name' => 'VIP Pass',
+            'price' => 500,
+            'currency' => 'NPR',
+            'is_active' => true,
+        ]);
+
+        $method = PaymentMethod::create([
+            'name' => 'Khalti Business',
+            'type' => PaymentMethod::TYPE_QR_WALLET,
+            'wallet_provider' => 'Khalti',
+            'wallet_id' => '9800000000',
+            'account_name' => 'Maths Expo',
+            'is_active' => true,
+        ]);
+        $event->paymentMethods()->attach($method->getKey());
+
+        $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $paidTier->getKey(),
+            'quantity' => 1,
+            'buyer_name' => 'Paid Visitor',
+            'buyer_phone' => '9811111111',
+            'payment_method_id' => $method->getKey(),
+            'reference_number' => 'KHL-5544',
+            'receipt' => UploadedFile::fake()->image('receipt.png'),
+        ])->assertRedirect();
+
+        $order = TicketOrder::where('reference_number', 'KHL-5544')->firstOrFail();
+        $this->assertSame(TicketOrder::STATUS_PENDING, $order->status);
+        $this->assertCount(0, $order->tickets);
+
+        $admin = User::where('email', 'admin@maths.local')->firstOrFail();
+        Filament::setCurrentPanel('portal');
+
+        Livewire::actingAs($admin, 'web')
+            ->test(TicketOrdersRelationManager::class, [
+                'ownerRecord' => $event,
+                'pageClass' => EditEvent::class,
+            ])
+            ->callTableAction('verifyAndIssue', $order)
+            ->assertHasNoTableActionErrors();
+
+        $order->refresh();
+        $this->assertSame(TicketOrder::STATUS_VERIFIED, $order->status);
+        $this->assertCount(1, $order->tickets);
+
+        $ticket = $order->tickets->first();
+
+        // Security role user can access TicketScanner and scan QR token
+        $securityUser = User::factory()->create();
+        $securityUser->assignRole('security');
+
+        $this->actingAs($securityUser, 'web')
+            ->get('/portal/ticket-scanner')
+            ->assertStatus(200)
+            ->assertSee('Camera QR Scanner');
+
+        // Security user cannot access Events management
+        $this->actingAs($securityUser, 'web')
+            ->get('/portal/events')
+            ->assertStatus(403);
+
+        // First scan -> valid & checked in
+        Livewire::actingAs($securityUser, 'web')
+            ->test(TicketScanner::class)
+            ->call('verifyScan', $ticket->qr_token)
+            ->assertSee('VALID ENTRY')
+            ->assertSee('Paid Visitor');
+
+        $this->assertSame(Ticket::STATUS_USED, $ticket->fresh()->status);
+
+        // Second scan -> already checked in
+        Livewire::actingAs($securityUser, 'web')
+            ->test(TicketScanner::class)
+            ->call('verifyScan', $ticket->ticket_code)
+            ->assertSee('ALREADY CHECKED IN');
+
+        // Unknown code -> invalid
+        Livewire::actingAs($securityUser, 'web')
+            ->test(TicketScanner::class)
+            ->call('verifyScan', 'MTH-UNKNOWN')
+            ->assertSee('INVALID TICKET');
+    }
+}

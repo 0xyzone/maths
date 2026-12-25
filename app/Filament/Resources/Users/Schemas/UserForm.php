@@ -57,7 +57,7 @@ class UserForm
                                             ->preload()
                                             ->searchable()
                                             ->required()
-                                            ->helperText('Assign super_admin or admin permissions for /portal.'),
+                                            ->helperText('Assign super_admin, admin, or security (Ticket Scanner only) for /portal.'),
                                     ]),
                             ]),
                     ]),

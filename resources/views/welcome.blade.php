@@ -69,8 +69,11 @@
             </p>
 
             <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-                <a href="{{ url('/school/register') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
-                    Register School &rarr;
+                <a href="{{ url('/events') }}" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; background: {{ $accent }}; color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                    Explore Exhibitions &amp; Tickets &rarr;
+                </a>
+                <a href="{{ url('/school/register') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                    Register School
                 </a>
                 <a href="{{ url('/login') }}" class="surface" style="display: inline-flex; align-items: center; padding: 0.65rem 1.2rem; border-radius: 0.6rem; color: inherit; text-decoration: none; font-size: 0.9rem; font-weight: 600;">
                     Sign In

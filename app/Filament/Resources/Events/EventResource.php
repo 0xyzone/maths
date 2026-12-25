@@ -10,6 +10,8 @@ use App\Filament\Resources\Events\RelationManagers\ExhibitorsRelationManager;
 use App\Filament\Resources\Events\RelationManagers\PaymentsRelationManager;
 use App\Filament\Resources\Events\RelationManagers\SessionsRelationManager;
 use App\Filament\Resources\Events\RelationManagers\StaffRelationManager;
+use App\Filament\Resources\Events\RelationManagers\TicketOrdersRelationManager;
+use App\Filament\Resources\Events\RelationManagers\TicketTypesRelationManager;
 use App\Models\Event;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -221,6 +223,8 @@ class EventResource extends Resource
         return [
             PaymentsRelationManager::class,
             ExhibitorsRelationManager::class,
+            TicketTypesRelationManager::class,
+            TicketOrdersRelationManager::class,
             SessionsRelationManager::class,
             StaffRelationManager::class,
         ];

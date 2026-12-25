@@ -1,0 +1,192 @@
+@php
+    $isProd = app()->environment('production');
+    $accent = $isProd ? '#06b6d4' : '#64748b';
+    $accentSoft = $isProd ? 'rgba(6, 182, 212, 0.14)' : 'rgba(100, 116, 139, 0.16)';
+    $tiersJson = $event->ticketTypes->mapWithKeys(fn ($t) => [
+        $t->getKey() => [
+            'price' => (float) $t->price,
+            'currency' => $t->currency,
+            'name' => $t->name,
+        ],
+    ]);
+    $methodsHtml = $event->paymentMethods->mapWithKeys(fn ($m) => [
+        $m->getKey() => view('components.payment-method-details-card', ['method' => $m])->render(),
+    ]);
+@endphp
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Get Tickets — {{ $event->title }}</title>
+    <link rel="icon" href="{{ asset($isProd ? 'favicon-prod.svg' : 'favicon-local.svg') }}" type="image/svg+xml">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-vite-hot-reload />
+</head>
+<body class="min-h-screen bg-[#03060d] text-slate-100 antialiased"
+      style="background-image: radial-gradient(ellipse 75% 45% at 80% 0%, {{ $accentSoft }}, transparent 60%);">
+
+    <header class="border-b border-white/10 bg-[#070b16]/75 backdrop-blur-xl">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="{{ url('/events') }}"><x-brand-logo /></a>
+            <a href="{{ route('events.show', $event) }}" class="text-xs font-semibold text-slate-300 hover:text-white">&larr; Back to Event</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-6 py-10">
+        <div class="rounded-3xl border border-white/10 bg-[#090e1c]/80 backdrop-blur-2xl p-8">
+            <h1 class="text-3xl font-light tracking-tight text-white">Book Tickets</h1>
+            <p class="text-sm text-slate-400 mt-1">{{ $event->title }} &middot; {{ $event->venue ?? 'Main Venue' }}</p>
+
+            @if ($event->ticketTypes->isEmpty())
+                <div class="mt-6 p-6 rounded-2xl border border-white/10 bg-white/5 text-sm text-slate-300">
+                    Ticket tiers have not been published for this event yet.
+                </div>
+            @else
+                <form method="POST" action="{{ route('events.purchase', $event) }}" enctype="multipart/form-data" class="mt-7 space-y-6">
+                    @csrf
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="ticket_type_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Ticket Tier</label>
+                            <select id="ticket_type_id" name="ticket_type_id" required
+                                    class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                                @foreach ($event->ticketTypes as $tier)
+                                    <option value="{{ $tier->getKey() }}" @selected((int) old('ticket_type_id') === $tier->getKey())>
+                                        {{ $tier->name }} — {{ $tier->formattedPrice() }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('ticket_type_id') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label for="quantity" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Quantity</label>
+                            <input id="quantity" name="quantity" type="number" min="1" max="20" value="{{ old('quantity', 1) }}" required
+                                   class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                            @error('quantity') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-wider text-slate-400">Total Payable</span>
+                        <strong id="ticket-total-display" class="text-xl font-semibold text-white">NPR 0</strong>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="buyer_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Full Name</label>
+                            <input id="buyer_name" name="buyer_name" type="text" value="{{ old('buyer_name') }}" required
+                                   class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                            @error('buyer_name') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="buyer_phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Phone Number</label>
+                            <input id="buyer_phone" name="buyer_phone" type="tel" value="{{ old('buyer_phone') }}" required
+                                   class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                            @error('buyer_phone') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="buyer_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Email (Optional)</label>
+                            <input id="buyer_email" name="buyer_email" type="email" value="{{ old('buyer_email') }}"
+                                   class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                            @error('buyer_email') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div id="payment-section" class="space-y-4 pt-4 border-t border-white/10">
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Payment Details &amp; Proof</h2>
+
+                        @if ($event->paymentMethods->isNotEmpty())
+                            <div>
+                                <label for="payment_method_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Select Payment Method</label>
+                                <select id="payment_method_id" name="payment_method_id"
+                                        class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                                    @foreach ($event->paymentMethods as $method)
+                                        <option value="{{ $method->getKey() }}" @selected((int) old('payment_method_id') === $method->getKey())>
+                                            {{ $method->name }} ({{ $method->typeLabel() }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div id="payment-method-card-slot"></div>
+                        @else
+                            <div>
+                                <label for="payment_method" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Payment Method</label>
+                                <select id="payment_method" name="payment_method"
+                                        class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="qr_wallet">QR / Digital Wallet</option>
+                                    <option value="cash">Cash</option>
+                                </select>
+                            </div>
+                        @endif
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="reference_number" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Transaction / Reference ID</label>
+                                <input id="reference_number" name="reference_number" type="text" value="{{ old('reference_number') }}"
+                                       class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3.5 py-2.5 text-sm text-white">
+                                @error('reference_number') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="receipt" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Payment Receipt / Screenshot</label>
+                                <input id="receipt" name="receipt" type="file" accept="image/*"
+                                       class="w-full rounded-xl border border-white/15 bg-slate-900/75 px-3 py-2 text-xs text-slate-200">
+                                @error('receipt') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full py-3 rounded-xl text-sm font-semibold text-white transition hover:brightness-110 cursor-pointer"
+                            style="background: {{ $accent }};">
+                        Confirm Ticket Order
+                    </button>
+                </form>
+            @endif
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const tiers = @json($tiersJson);
+            const methodsHtml = @json($methodsHtml);
+
+            const tierSelect = document.getElementById('ticket_type_id');
+            const qtyInput = document.getElementById('quantity');
+            const totalEl = document.getElementById('ticket-total-display');
+            const paymentSection = document.getElementById('payment-section');
+            const methodSelect = document.getElementById('payment_method_id');
+            const methodSlot = document.getElementById('payment-method-card-slot');
+
+            function updateTotal() {
+                if (!tierSelect || !qtyInput || !totalEl) return;
+                const tier = tiers[tierSelect.value];
+                const qty = Math.max(1, parseInt(qtyInput.value || '1', 10));
+                const price = tier ? Number(tier.price) : 0;
+                const total = price * qty;
+                totalEl.textContent = total <= 0 ? 'Free' : `${tier.currency} ${total.toLocaleString()}`;
+                if (paymentSection) {
+                    paymentSection.style.display = total <= 0 ? 'none' : 'block';
+                }
+            }
+
+            function updateMethodCard() {
+                if (!methodSelect || !methodSlot) return;
+                methodSlot.innerHTML = methodsHtml[methodSelect.value] || '';
+            }
+
+            tierSelect?.addEventListener('change', updateTotal);
+            qtyInput?.addEventListener('input', updateTotal);
+            methodSelect?.addEventListener('change', updateMethodCard);
+
+            updateTotal();
+            updateMethodCard();
+        })();
+    </script>
+
+    <x-version-timeline-modal />
+    <x-deploy-maintenance-wall />
+</body>
+</html>

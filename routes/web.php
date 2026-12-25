@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\DeployMaintenanceCommand;
+use App\Http\Controllers\PublicEventsController;
 use App\Http\Controllers\UnifiedLoginController;
 use App\Models\School;
 use App\Services\PanelNotificationService;
@@ -18,6 +19,16 @@ Route::post('/login', [UnifiedLoginController::class, 'authenticate'])
 Route::get('/changelog', function () {
     return view('changelog');
 })->name('changelog');
+
+Route::get('/events', [PublicEventsController::class, 'index'])->name('events.index');
+Route::get('/events/{event:slug}', [PublicEventsController::class, 'show'])->name('events.show');
+Route::get('/events/{event:slug}/tickets', [PublicEventsController::class, 'checkout'])->name('events.checkout');
+Route::post('/events/{event:slug}/tickets', [PublicEventsController::class, 'purchase'])
+    ->middleware('throttle:15,1')
+    ->name('events.purchase');
+Route::get('/ticket-orders/{orderCode}', [PublicEventsController::class, 'showOrder'])->name('ticket-orders.show');
+Route::get('/ticket-orders/{orderCode}/print', [PublicEventsController::class, 'printOrder'])->name('ticket-orders.print');
+Route::get('/tickets/{ticketCode}/print', [PublicEventsController::class, 'printTicket'])->name('tickets.print');
 
 Route::get('/school/verify-email/{id}/{hash}', function (int $id, string $hash) {
     $school = School::findOrFail($id);

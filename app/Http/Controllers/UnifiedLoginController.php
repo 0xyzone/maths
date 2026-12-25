@@ -16,8 +16,8 @@ class UnifiedLoginController extends Controller
     public function show(): View|RedirectResponse
     {
         $webUser = Auth::guard('web')->user();
-        if ($webUser instanceof User && $webUser->hasAnyRole(['super_admin', 'admin'])) {
-            return redirect('/portal');
+        if ($webUser instanceof User && $webUser->hasAnyRole(['super_admin', 'admin', 'security'])) {
+            return redirect($webUser->hasAnyRole(['super_admin', 'admin']) ? '/portal' : '/portal/ticket-scanner');
         }
 
         if (Auth::guard('school')->check()) {
@@ -39,7 +39,7 @@ class UnifiedLoginController extends Controller
         // 1. Check Admin / Portal users (web guard) first
         $user = User::query()->where('email', $credentials['email'])->first();
         if ($user instanceof User && Hash::check($credentials['password'], (string) $user->password)) {
-            if (! $user->hasAnyRole(['super_admin', 'admin'])) {
+            if (! $user->hasAnyRole(['super_admin', 'admin', 'security'])) {
                 throw ValidationException::withMessages([
                     'email' => 'Your account does not have portal access.',
                 ]);
@@ -49,7 +49,9 @@ class UnifiedLoginController extends Controller
             Auth::guard('web')->login($user, $remember);
             $request->session()->regenerate();
 
-            return redirect()->intended('/portal');
+            $target = $user->hasAnyRole(['super_admin', 'admin']) ? '/portal' : '/portal/ticket-scanner';
+
+            return redirect()->intended($target);
         }
 
         // 2. Check School accounts (school guard)

@@ -21,6 +21,11 @@ class RoleAndAdminSeeder extends Seeder
             'guard_name' => 'web',
         ]);
 
+        $securityRole = Role::firstOrCreate([
+            'name' => 'security',
+            'guard_name' => 'web',
+        ]);
+
         foreach ([
             'ViewAny:Event',
             'View:Event',
@@ -46,6 +51,7 @@ class RoleAndAdminSeeder extends Seeder
             'RestoreAny:PaymentMethod',
             'Replicate:PaymentMethod',
             'Reorder:PaymentMethod',
+            'View:TicketScanner',
         ] as $permissionName) {
             Permission::firstOrCreate([
                 'name' => $permissionName,
@@ -63,6 +69,8 @@ class RoleAndAdminSeeder extends Seeder
                 $allPermissions->reject(fn (string $name): bool => str_contains($name, ':Role'))
             );
         }
+
+        $securityRole->syncPermissions(['View:TicketScanner']);
 
         if (app()->environment(['local', 'testing'])) {
             $superAdmin = User::firstOrCreate(

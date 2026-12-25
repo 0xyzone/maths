@@ -21,7 +21,7 @@ class RedirectWrongPanelUser
         if ($panelId === 'school' && ! auth('school')->check() && auth('web')->check()) {
             $webUser = auth('web')->user();
 
-            if ($webUser instanceof User && $webUser->hasAnyRole(['super_admin', 'admin'])) {
+            if ($webUser instanceof User && $webUser->hasAnyRole(['super_admin', 'admin', 'security'])) {
                 return redirect('/portal');
             }
         }
