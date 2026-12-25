@@ -40,7 +40,7 @@ Read this file at the start of every task so you have immediate context without 
   - `database/seeders/RoleAndAdminSeeder.php` — Seeds `super_admin`, `admin`, Shield permissions, and local `admin@maths.local` (`password`).
 - **Branding & Changelog**:
   - `app/Services/ChangelogService.php` — Parses `changelog.md` to extract the latest version (`vX.Y.Z`) and structured release timeline entries.
-  - `resources/views/components/brand-logo.blade.php` — Reusable **M** brand logo + interactive version pill component (opens Version Timeline modal and links to `/changelog`).
+  - `resources/views/components/brand-logo.blade.php` — Reusable animated **`sutra` (सूत्र)** continuous-thread brand logo + interactive version pill component (opens Version Timeline modal and links to `/changelog`).
   - `resources/views/components/version-timeline-modal.blade.php` — Reusable modal displaying the parsed `changelog.md` timeline.
   - `resources/views/changelog.blade.php` & `resources/views/welcome.blade.php` — Public `/changelog` timeline page and main landing page.
   - `public/favicon-prod.svg` & `public/favicon-local.svg` — Environment-specific **M** favicons (Cyan Blue for production, Grayed-out Slate for local).

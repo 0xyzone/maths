@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="mathsProdGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+    <linearGradient id="sutraProdGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#22d3ee"/>
       <stop offset="55%" stop-color="#06b6d4"/>
       <stop offset="100%" stop-color="#0891b2"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#mathsProdGrad)"/>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#sutraProdGrad)"/>
   <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="#67e8f9" stroke-opacity="0.45" stroke-width="1.5"/>
-  <path d="M18 45V19L32 34.5L46 19V45" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="44" r="2.6" fill="#cffafe"/>
+  <path d="M45 19C45 13.6 37.6 11.2 31.6 13.8C24.4 16.8 24.2 25.6 32 30C39.8 34.4 40.2 43.6 32.4 46.8C26.2 49.4 19 46.8 19 41.2" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+  <circle cx="45" cy="19" r="4.2" fill="#cffafe"/>
+  <circle cx="19" cy="41.2" r="4.2" fill="#cffafe"/>
 </svg>

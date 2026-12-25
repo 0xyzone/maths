@@ -15,28 +15,88 @@
         : 'linear-gradient(135deg, #94a3b8 0%, #64748b 55%, #475569 100%)';
 
     $markShadow = $isProd
-        ? ($isSchoolPanel ? '0 2px 8px rgba(132, 204, 22, 0.35)' : '0 2px 8px rgba(6, 182, 212, 0.35)')
-        : '0 2px 6px rgba(71, 85, 105, 0.25)';
+        ? ($isSchoolPanel ? '0 4px 14px -2px rgba(132, 204, 22, 0.42)' : '0 4px 14px -2px rgba(6, 182, 212, 0.42)')
+        : '0 4px 12px -2px rgba(71, 85, 105, 0.32)';
 
-    $dotFill = $isProd ? ($isSchoolPanel ? '#ecfccb' : '#cffafe') : '#e2e8f0';
+    $nodeFill = $isProd ? ($isSchoolPanel ? '#ecfccb' : '#cffafe') : '#e2e8f0';
     $pillBorder = $isProd ? ($isSchoolPanel ? 'rgba(132, 204, 22, 0.42)' : 'rgba(6, 182, 212, 0.38)') : 'rgba(100, 116, 139, 0.38)';
     $pillBg = $isProd ? ($isSchoolPanel ? 'rgba(132, 204, 22, 0.14)' : 'rgba(6, 182, 212, 0.12)') : 'rgba(100, 116, 139, 0.12)';
-    $pillText = $isProd ? ($isSchoolPanel ? '#65a30d' : '#0891b2') : '#475569';
+    $pillText = $isProd ? ($isSchoolPanel ? '#84cc16' : '#22d3ee') : '#94a3b8';
     $pillDot = $isProd ? ($isSchoolPanel ? '#84cc16' : '#06b6d4') : '#64748b';
 @endphp
 
-<div style="display: inline-flex; align-items: center; gap: 0.625rem; user-select: none;">
-    {{-- Geometric M Brand Mark (Cyan/Lime in Production, Grayed-out Slate in Local) --}}
-    <span style="display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 0.55rem; flex-shrink: 0; background: {{ $markGradient }}; box-shadow: {{ $markShadow }};">
-        <svg viewBox="0 0 32 32" fill="none" style="width: 1.25rem; height: 1.25rem;" aria-hidden="true">
-            <path d="M7.5 23.5V8.5L16 17.75L24.5 8.5V23.5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="16" cy="23.25" r="1.5" fill="{{ $dotFill }}"/>
+<style>
+    @keyframes sutraThreadDraw {
+        0% {
+            stroke-dashoffset: 64;
+            opacity: 0.4;
+        }
+        100% {
+            stroke-dashoffset: 0;
+            opacity: 1;
+        }
+    }
+
+    @keyframes sutraNodePop {
+        0% {
+            transform: scale(0.4);
+            opacity: 0;
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .sutra-logo-wrap:hover .sutra-mark {
+        transform: translateY(-1px) scale(1.04);
+    }
+
+    .sutra-logo-wrap:hover .sutra-node {
+        transform: scale(1.28);
+    }
+
+    .sutra-mark {
+        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sutra-thread-path {
+        stroke-dasharray: 64;
+        stroke-dashoffset: 0;
+        animation: sutraThreadDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .sutra-node {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+        animation: sutraNodePop 500ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sutra-thread-path,
+        .sutra-node {
+            animation: none !important;
+        }
+    }
+</style>
+
+<div class="sutra-logo-wrap" style="display: inline-flex; align-items: center; gap: 0.625rem; user-select: none;">
+    {{-- Animated Sutra Continuous-Thread & Himalayan Vertex Mark --}}
+    <span class="sutra-mark" style="display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: 0.65rem; flex-shrink: 0; background: {{ $markGradient }}; box-shadow: {{ $markShadow }}, inset 0 1px 0 rgba(255,255,255,0.35);">
+        <svg viewBox="0 0 32 32" fill="none" style="width: 1.35rem; height: 1.35rem;" aria-hidden="true">
+            <path class="sutra-thread-path" d="M22.5 9.5C22.5 6.8 18.8 5.6 15.8 6.9C12.2 8.4 12.1 12.8 16 15C19.9 17.2 20.1 21.8 16.2 23.4C13.1 24.7 9.5 23.4 9.5 20.6" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <circle class="sutra-node" cx="22.5" cy="9.5" r="2.2" fill="{{ $nodeFill }}"/>
+            <circle class="sutra-node" cx="9.5" cy="20.6" r="2.2" fill="{{ $nodeFill }}"/>
         </svg>
     </span>
 
-    {{-- Wordmark --}}
-    <span style="font-weight: 700; font-size: 1.05rem; letter-spacing: -0.025em; line-height: 1;">
-        maths
+    {{-- Creative Minimal Wordmark --}}
+    <span style="display: inline-flex; align-items: baseline; gap: 0.35rem; line-height: 1;">
+        <span style="font-size: 1.15rem; letter-spacing: -0.04em;">
+            <span style="font-weight: 200;">su</span><span style="font-weight: 600;">tra</span>
+        </span>
+        <span style="font-size: 0.68rem; font-weight: 400; opacity: 0.62; letter-spacing: 0.02em;">सूत्र</span>
     </span>
 
     {{-- Interactive Version Pill --}}

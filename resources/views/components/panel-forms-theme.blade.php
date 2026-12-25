@@ -52,21 +52,31 @@
     .fi-fo-select .choices__list--dropdown,
     .fi-fo-date-time-picker-panel {
         z-index: 60 !important;
-        background: rgba(255, 255, 255, 0.99) !important;
-        backdrop-filter: blur(26px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        padding: 0.35rem !important;
+        background: rgba(255, 255, 255, 0.96) !important;
+        backdrop-filter: blur(28px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
         border: 1px solid rgba(15, 23, 42, 0.14) !important;
         border-radius: 1.05rem !important;
-        box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+        box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
         overflow: hidden;
     }
 
     html.dark .fi-select-panel,
     html.dark .fi-fo-select .choices__list--dropdown,
     html.dark .fi-fo-date-time-picker-panel {
-        background: rgba(11, 17, 30, 0.99) !important;
+        background: rgba(11, 17, 30, 0.95) !important;
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        box-shadow: 0 26px 55px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 26px 55px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+
+    .fi-select-option,
+    .fi-fo-select .choices__item--selectable {
+        padding: 0.55rem 0.8rem !important;
+        margin-block: 0.12rem !important;
+        border-radius: 0.65rem !important;
+        font-size: 0.875rem !important;
+        transition: background-color 140ms ease, color 140ms ease, transform 140ms ease !important;
     }
 
     .fi-select-option:hover,
@@ -74,7 +84,11 @@
     .fi-fo-select .choices__item--selectable.is-highlighted {
         background: {{ $accentSoft }} !important;
         color: {{ $accent }} !important;
-        border-radius: 0.55rem;
+        font-weight: 500 !important;
+    }
+
+    .fi-fo-select .choices__list--single {
+        padding-right: 1.5rem !important;
     }
 
     /* Calendar DatePicker Day Cells */
