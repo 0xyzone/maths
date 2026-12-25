@@ -1,6 +1,6 @@
 @php
     $isProd = app()->environment('production');
-    $accentBright = $isProd ? '#67e8f9' : '#cbd5e1';
+    $accentBright = $isProd ? '#a5f3fc' : '#e2e8f0';
     $tiersJson = $event->ticketTypes->mapWithKeys(fn ($t) => [
         $t->getKey() => [
             'price' => $t->effectivePrice($event),
@@ -17,32 +17,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Get Tickets — {{ $event->title }}</title>
+    <title>Book Passes — {{ $event->title }}</title>
     <link rel="icon" href="{{ asset($isProd ? 'favicon-prod.svg' : 'favicon-local.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-vite-hot-reload />
     <x-public-theme />
 </head>
 <body class="pub-canvas min-h-screen antialiased">
+    <div class="scroll-progress-bar" aria-hidden="true"></div>
+    <div class="ambient-stage" aria-hidden="true">
+        <div class="ambient-orb ambient-orb--one"></div>
+        <div class="ambient-orb ambient-orb--two"></div>
+        <div class="ambient-orb ambient-orb--three"></div>
+    </div>
+
     <header class="glass-header sticky top-0 z-40">
         <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/events') }}"><x-brand-logo /></a>
-            <a href="{{ route('events.show', $event) }}" class="text-xs font-semibold text-slate-300 hover:text-white transition">
+            <a href="{{ url('/') }}"><x-brand-logo /></a>
+            <a href="{{ route('events.show', $event) }}" class="text-xs font-medium text-slate-300 hover:text-white transition">
                 &larr; Back to Event
             </a>
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-6 py-12">
-        <div class="glass-surface-3d rounded-[2rem] p-8 sm:p-10 space-y-6 motion-reveal" style="--stagger: 0;">
-            <div>
-                <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-3"
+    <main class="max-w-4xl mx-auto px-6 py-14">
+        <div class="glass-surface-3d rounded-[2.25rem] p-8 sm:p-11 space-y-7 hero-animate">
+            <div class="space-y-2">
+                <span class="glass-recessed inline-flex px-3.5 py-1 rounded-full text-xs font-medium"
                       style="color: {{ $accentBright }};">
-                    Ticket Checkout
+                    Visitor Passes
                 </span>
                 <h1 class="section-gigantic text-white">Book Tickets</h1>
-                <p class="text-sm text-slate-400 mt-1.5">
-                    {{ $event->title }} &middot; {{ $event->venue ?? 'Venue TBA' }} &middot; {{ $event->starts_at?->format('M j, Y g:i A') ?? 'TBA' }}
+                <p class="text-sm text-slate-400">
+                    {{ $event->title }} &middot; {{ $event->venue ?? 'Venue TBA' }} &middot; {{ $event->starts_at?->format('M j, Y · g:i A') ?? 'TBA' }}
                 </p>
             </div>
 
@@ -56,9 +63,9 @@
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="ticket_type_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Ticket Package</label>
+                            <label for="ticket_type_id" class="block text-xs font-medium text-slate-300 mb-1.5">Choose your pass</label>
                             <select id="ticket_type_id" name="ticket_type_id" required
-                                    class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                    class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                                 @foreach ($event->ticketTypes as $tier)
                                     <option value="{{ $tier->getKey() }}" @selected((int) old('ticket_type_id') === $tier->getKey())>
                                         {{ $tier->name }} — {{ $tier->formattedPrice($event) }}
@@ -69,47 +76,47 @@
                         </div>
 
                         <div>
-                            <label for="quantity" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Quantity</label>
+                            <label for="quantity" class="block text-xs font-medium text-slate-300 mb-1.5">How many passes?</label>
                             <input id="quantity" name="quantity" type="number" min="1" max="20" value="{{ old('quantity', 1) }}" required
-                                   class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                   class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                             @error('quantity') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
-                    <div class="glass-recessed p-4 rounded-2xl flex items-center justify-between">
-                        <span class="text-xs uppercase tracking-wider text-slate-400">Total Payable</span>
+                    <div class="glass-recessed p-5 rounded-2xl flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Total payable</span>
                         <strong id="ticket-total-display" class="text-2xl font-light text-white">NPR 0</strong>
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="buyer_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Full Name</label>
+                            <label for="buyer_name" class="block text-xs font-medium text-slate-300 mb-1.5">Your full name</label>
                             <input id="buyer_name" name="buyer_name" type="text" value="{{ old('buyer_name') }}" required
-                                   class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                   class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                             @error('buyer_name') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label for="buyer_phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Phone Number</label>
+                            <label for="buyer_phone" class="block text-xs font-medium text-slate-300 mb-1.5">Phone number</label>
                             <input id="buyer_phone" name="buyer_phone" type="text" value="{{ old('buyer_phone') }}" required
-                                   class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                   class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                             @error('buyer_phone') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
                         <div class="sm:col-span-2">
-                            <label for="buyer_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Email (Optional)</label>
+                            <label for="buyer_email" class="block text-xs font-medium text-slate-300 mb-1.5">Email (Optional, for pass confirmation)</label>
                             <input id="buyer_email" name="buyer_email" type="email" value="{{ old('buyer_email') }}"
-                                   class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                   class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                             @error('buyer_email') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
-                    <div id="payment-section" class="space-y-4 pt-4 border-t border-white/10">
-                        <h2 class="text-lg font-light text-white">Payment &amp; Proof</h2>
+                    <div id="payment-section" class="space-y-4 pt-5 border-t border-white/10">
+                        <h2 class="text-lg font-light text-white">Payment &amp; proof</h2>
 
                         @if ($event->paymentMethods->isNotEmpty())
                             <div>
-                                <label for="payment_method_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Select Payment Method</label>
+                                <label for="payment_method_id" class="block text-xs font-medium text-slate-300 mb-1.5">Choose payment method</label>
                                 <select id="payment_method_id" name="payment_method_id"
-                                        class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                        class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                                     @foreach ($event->paymentMethods as $method)
                                         <option value="{{ $method->getKey() }}" @selected((int) old('payment_method_id') === $method->getKey())>
                                             {{ $method->name }} ({{ $method->typeLabel() }})
@@ -124,15 +131,15 @@
 
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label for="reference_number" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Transaction / Reference ID</label>
+                                <label for="reference_number" class="block text-xs font-medium text-slate-300 mb-1.5">Transaction / Reference ID</label>
                                 <input id="reference_number" name="reference_number" type="text" value="{{ old('reference_number') }}"
-                                       class="glass-recessed w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                       class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                                 @error('reference_number') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <label for="receipt" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Payment Screenshot / Receipt</label>
+                                <label for="receipt" class="block text-xs font-medium text-slate-300 mb-1.5">Payment receipt screenshot</label>
                                 <input id="receipt" name="receipt" type="file" accept="image/*"
-                                       class="glass-recessed w-full rounded-xl px-3 py-2 text-xs text-slate-300">
+                                       class="ds-input w-full rounded-xl px-3.5 py-2 text-xs text-slate-300">
                                 @error('receipt') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                             </div>
                         </div>

@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.28.0] - 2026-12-25
+
+### Added
+- Introduce editorial glassmorphism design system with GSAP ScrollTrigger scroll-scrubbed motion, subtle blurred gradients, and human-friendly public pages
+
 ## [v0.27.2] - 2026-12-25
 
 ### Fixed

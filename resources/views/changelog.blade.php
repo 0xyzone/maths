@@ -1,7 +1,7 @@
 @php
     $isProd = app()->environment('production');
     $accent = $isProd ? '#06b6d4' : '#64748b';
-    $accentBright = $isProd ? '#67e8f9' : '#cbd5e1';
+    $accentBright = $isProd ? '#a5f3fc' : '#e2e8f0';
     $releases = \App\Services\ChangelogService::releases();
 @endphp
 <!DOCTYPE html>
@@ -9,40 +9,49 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Changelog — {{ config('app.name', 'maths') }}</title>
+    <title>Release Notes — {{ config('app.name', 'maths') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset($isProd ? 'favicon-prod.svg' : 'favicon-local.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-vite-hot-reload />
     <x-public-theme />
 </head>
 <body class="pub-canvas min-h-screen antialiased">
+    <div class="scroll-progress-bar" aria-hidden="true"></div>
+    <div class="ambient-stage" aria-hidden="true">
+        <div class="ambient-orb ambient-orb--one"></div>
+        <div class="ambient-orb ambient-orb--two"></div>
+        <div class="ambient-orb ambient-orb--three"></div>
+    </div>
+
     <header class="glass-header sticky top-0 z-40">
         <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
             <a href="{{ url('/') }}">
                 <x-brand-logo />
             </a>
-            <nav class="flex items-center gap-3 text-xs font-semibold">
+            <nav class="flex items-center gap-4 text-xs font-medium">
                 <x-reverb-status-indicator />
                 <a href="{{ url('/') }}" class="text-slate-300 hover:text-white transition">Home</a>
                 <a href="{{ route('events.index') }}" class="text-slate-300 hover:text-white transition">Exhibitions</a>
-                <a href="{{ url('/login') }}" class="glass-emboss-btn px-4 py-2 rounded-full text-white">Sign In</a>
+                <a href="{{ url('/login') }}" class="glass-emboss-btn px-4 py-2 rounded-full text-white font-semibold">Sign In</a>
             </nav>
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-6 py-12 space-y-10">
-        <div class="motion-reveal" style="--stagger: 0;">
-            <span class="glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-4"
+    <main class="max-w-5xl mx-auto px-6 py-14 space-y-12">
+        <div class="space-y-4">
+            <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
                   style="color: {{ $accentBright }};">
                 Release History
             </span>
-            <h1 class="hero-gigantic text-white">Version<br>Timeline</h1>
-            <p class="mt-4 text-sm text-slate-400">
-                Live release history parsed directly from <code class="text-slate-200">changelog.md</code>.
+            <h1 class="hero-animate hero-gigantic text-white">
+                Version <span class="font-editorial" style="color: {{ $accentBright }};">timeline</span>
+            </h1>
+            <p class="hero-animate text-sm text-slate-400">
+                What is new across every release of {{ config('app.name', 'maths') }}.
             </p>
         </div>
 
-        <div class="glass-surface-3d rounded-3xl p-6 sm:p-9 space-y-7 motion-reveal" style="--stagger: 1;">
+        <div class="glass-surface-3d rounded-[2rem] p-6 sm:p-10 space-y-7 motion-reveal">
             @foreach ($releases as $release)
                 <article class="relative pl-6 border-l border-white/15 space-y-2">
                     <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full" style="background: {{ $accent }};"></span>
@@ -59,7 +68,7 @@
                     </div>
 
                     @if (! empty($release['items']))
-                        <ul class="space-y-1.5 text-sm text-slate-300 list-disc list-inside">
+                        <ul class="space-y-1.5 text-sm text-slate-300 font-light list-disc list-inside">
                             @foreach ($release['items'] as $item)
                                 <li>{{ $item }}</li>
                             @endforeach
