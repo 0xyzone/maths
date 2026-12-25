@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.21.0] - 2026-12-25
+
+### Added
+- Add Maths Exhibition Event management, Payment verification gate, Exhibitor booths, per-event Student rosters, Schedule sessions, Staff, and /school/exhibitions
+
 ## [v0.20.0] - 2026-12-25
 
 ### Added

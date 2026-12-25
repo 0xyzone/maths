@@ -1,0 +1,195 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Events\PanelNotificationBroadcast;
+use App\Filament\Resources\Events\Pages\CreateEvent;
+use App\Filament\Resources\Events\Pages\EditEvent;
+use App\Filament\Resources\Events\RelationManagers\ExhibitorsRelationManager;
+use App\Filament\Resources\Events\RelationManagers\PaymentsRelationManager;
+use App\Models\Event;
+use App\Models\EventExhibitor;
+use App\Models\EventPayment;
+use App\Models\EventSession;
+use App\Models\EventStaff;
+use App\Models\Participant;
+use App\Models\School;
+use App\Models\User;
+use Database\Seeders\RoleAndAdminSeeder;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event as EventFacade;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class ExhibitionManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+        $this->seed(RoleAndAdminSeeder::class);
+    }
+
+    public function test_admin_can_create_event_and_exhibitor_requires_verified_payment_or_waiver(): void
+    {
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        Filament::setCurrentPanel('portal');
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(CreateEvent::class)
+            ->fillForm([
+                'title' => 'National Maths Exhibition 2026',
+                'theme' => 'Topology & Fractals',
+                'venue' => 'Kathmandu Convention Hall',
+                'exhibitor_fee' => 5000,
+                'currency' => 'NPR',
+                'status' => Event::STATUS_OPEN,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $event = Event::where('title', 'National Maths Exhibition 2026')->firstOrFail();
+
+        $school = School::create([
+            'name' => 'Euler Academy',
+            'email' => 'euler@school.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+            'status' => School::STATUS_APPROVED,
+        ]);
+
+        // Unpaid school cannot be attached unless complimentary
+        $this->expectException(ValidationException::class);
+        EventExhibitor::create([
+            'event_id' => $event->getKey(),
+            'school_id' => $school->getKey(),
+            'is_complimentary' => false,
+            'booth_number' => 'A-01',
+        ]);
+    }
+
+    public function test_full_payment_verification_to_exhibitor_attachment_and_student_assignment(): void
+    {
+        EventFacade::fake([PanelNotificationBroadcast::class]);
+        Storage::disk('public')->put('event-receipts/proof.png', 'png-bytes');
+
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        $event = Event::create([
+            'title' => 'Pro Maths Showcase 2026',
+            'theme' => 'Prime Numbers',
+            'venue' => 'City Science Center',
+            'exhibitor_fee' => 3000,
+            'currency' => 'NPR',
+            'status' => Event::STATUS_OPEN,
+        ]);
+
+        EventSession::create([
+            'event_id' => $event->getKey(),
+            'title' => 'Dr. Ramanujan Keynote',
+            'session_type' => EventSession::TYPE_KEYNOTE,
+            'speaker_name' => 'Prof. A. Mathematician',
+            'zone_or_hall' => 'Auditorium',
+            'starts_at' => now()->addDays(10),
+        ]);
+
+        EventStaff::create([
+            'event_id' => $event->getKey(),
+            'name' => 'Lead Coordinator',
+            'role' => EventStaff::ROLE_COORDINATOR,
+            'assigned_zone' => 'Auditorium',
+        ]);
+
+        $school = School::create([
+            'name' => 'Gauss High School',
+            'email' => 'gauss@school.edu',
+            'password' => 'StrongPass1!',
+            'is_active' => true,
+            'status' => School::STATUS_APPROVED,
+        ]);
+
+        $studentOne = Participant::create([
+            'school_id' => $school->getKey(),
+            'name' => 'Ada Student',
+            'grade' => 'Grade 10',
+        ]);
+
+        $studentTwo = Participant::create([
+            'school_id' => $school->getKey(),
+            'name' => 'Alan Student',
+            'grade' => 'Grade 9',
+        ]);
+
+        // School views /school/exhibitions and submits payment
+        $this->actingAs($school, 'school')
+            ->get('/school/exhibitions')
+            ->assertStatus(200)
+            ->assertSee('Pro Maths Showcase 2026')
+            ->assertSee('Submit Payment');
+
+        $payment = EventPayment::create([
+            'event_id' => $event->getKey(),
+            'school_id' => $school->getKey(),
+            'amount' => 3000,
+            'currency' => 'NPR',
+            'payment_method' => EventPayment::METHOD_QR_WALLET,
+            'reference_number' => 'KHALTI-9988',
+            'receipt_path' => 'event-receipts/proof.png',
+            'paid_at' => now(),
+            'status' => EventPayment::STATUS_PENDING,
+        ]);
+
+        // Admin verifies payment in /portal
+        Filament::setCurrentPanel('portal');
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(PaymentsRelationManager::class, [
+                'ownerRecord' => $event,
+                'pageClass' => EditEvent::class,
+            ])
+            ->callTableAction('verify', $payment)
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame(EventPayment::STATUS_VERIFIED, $payment->fresh()->status);
+
+        // Admin attaches school as Exhibitor & assigns Ada Student (leaving Alan unassigned)
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(ExhibitorsRelationManager::class, [
+                'ownerRecord' => $event,
+                'pageClass' => EditEvent::class,
+            ])
+            ->callTableAction('create', data: [
+                'is_complimentary' => false,
+                'school_id' => $school->getKey(),
+                'booth_number' => 'B-14',
+                'zone' => 'Hall B',
+                'exhibit_title' => 'Visualizing Prime Spirals',
+                'category' => 'Number Theory',
+                'check_in_status' => EventExhibitor::CHECK_IN_REGISTERED,
+                'students' => [$studentOne->getKey()],
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $exhibitor = EventExhibitor::where('event_id', $event->getKey())
+            ->where('school_id', $school->getKey())
+            ->firstOrFail();
+
+        $this->assertSame('B-14', $exhibitor->booth_number);
+        $this->assertSame([$studentOne->getKey()], $exhibitor->students()->pluck('participants.id')->all());
+
+        // School sees Confirmed Exhibitor, Booth B-14, Schedule, and Assigned Student
+        $this->actingAs($school, 'school')
+            ->get('/school/exhibitions')
+            ->assertStatus(200)
+            ->assertSee('Confirmed Exhibitor')
+            ->assertSee('B-14')
+            ->assertSee('Visualizing Prime Spirals')
+            ->assertSee('Ada Student')
+            ->assertSee('Dr. Ramanujan Keynote');
+    }
+}

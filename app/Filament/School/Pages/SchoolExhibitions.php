@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Filament\School\Pages;
+
+use App\Models\Event;
+use App\Models\EventExhibitor;
+use App\Models\EventPayment;
+use App\Models\School;
+use App\Services\PanelNotificationService;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Livewire\Attributes\On;
+
+class SchoolExhibitions extends Page
+{
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
+
+    protected static ?string $navigationLabel = 'Exhibitions';
+
+    protected static ?string $slug = 'exhibitions';
+
+    protected static ?int $navigationSort = 2;
+
+    protected string $view = 'filament.school.pages.school-exhibitions';
+
+    #[On('school-data-updated')]
+    public function refreshOnBroadcast(): void
+    {
+        // Triggers Livewire re-render on WebSocket sync
+    }
+
+    public function getHeading(): string|Htmlable|null
+    {
+        return '';
+    }
+
+    public static function canAccess(): bool
+    {
+        return auth('school')->check();
+    }
+
+    public function submitPaymentAction(): Action
+    {
+        return Action::make('submitPayment')
+            ->label('Submit Payment')
+            ->icon(Heroicon::OutlinedBanknotes)
+            ->color('primary')
+            ->modalHeading('Submit Exhibition Payment')
+            ->modalDescription('Submit your payment details and receipt. An administrator will verify it before confirming your exhibitor booth.')
+            ->schema(function (array $arguments): array {
+                $event = Event::find($arguments['eventId'] ?? null);
+
+                return [
+                    Select::make('payment_method')
+                        ->label('Payment Method')
+                        ->options([
+                            EventPayment::METHOD_BANK_TRANSFER => 'Bank Transfer / Deposit',
+                            EventPayment::METHOD_QR_WALLET => 'QR / Digital Wallet (eSewa, Khalti, Fonepay)',
+                            EventPayment::METHOD_CASH => 'Cash',
+                        ])
+                        ->native(false)
+                        ->required(),
+                    TextInput::make('amount')
+                        ->numeric()
+                        ->default((float) ($event?->exhibitor_fee ?? 0))
+                        ->minValue(0)
+                        ->required(),
+                    TextInput::make('reference_number')
+                        ->label('Transaction / Reference ID')
+                        ->required()
+                        ->maxLength(255),
+                    DatePicker::make('paid_at')
+                        ->label('Payment Date')
+                        ->default(now())
+                        ->native(false)
+                        ->required(),
+                    FileUpload::make('receipt_path')
+                        ->label('Receipt / Proof Screenshot')
+                        ->image()
+                        ->disk('public')
+                        ->directory('event-receipts')
+                        ->required(),
+                    Textarea::make('notes')
+                        ->rows(2),
+                ];
+            })
+            ->action(function (array $data, array $arguments): void {
+                /** @var School $school */
+                $school = auth('school')->user();
+                $event = Event::findOrFail($arguments['eventId']);
+
+                EventPayment::create([
+                    'event_id' => $event->getKey(),
+                    'school_id' => $school->getKey(),
+                    'amount' => $data['amount'],
+                    'currency' => $event->currency ?? 'NPR',
+                    'payment_method' => $data['payment_method'],
+                    'reference_number' => $data['reference_number'],
+                    'receipt_path' => $data['receipt_path'],
+                    'paid_at' => $data['paid_at'],
+                    'notes' => $data['notes'] ?? null,
+                    'status' => EventPayment::STATUS_PENDING,
+                ]);
+
+                PanelNotificationService::notifyPortalAdmins(
+                    title: 'Exhibition Payment Submitted',
+                    body: "{$school->name} submitted payment proof for {$event->title} ({$event->currency} {$data['amount']}).",
+                    status: 'warning',
+                    url: url("/portal/events/{$event->getKey()}/edit"),
+                    icon: 'heroicon-o-banknotes',
+                );
+
+                Notification::make()
+                    ->success()
+                    ->title('Payment submitted')
+                    ->body('Your payment has been submitted for administrator verification.')
+                    ->send();
+            });
+    }
+
+    public function manageExhibitAction(): Action
+    {
+        return Action::make('manageExhibit')
+            ->label('Manage Exhibit & Students')
+            ->icon(Heroicon::OutlinedAcademicCap)
+            ->color('gray')
+            ->modalHeading('Exhibit Details & Assigned Students')
+            ->fillForm(function (array $arguments): array {
+                /** @var School $school */
+                $school = auth('school')->user();
+                $exhibitor = EventExhibitor::query()
+                    ->where('event_id', $arguments['eventId'] ?? 0)
+                    ->where('school_id', $school->getKey())
+                    ->with('students')
+                    ->first();
+
+                return [
+                    'exhibit_title' => $exhibitor?->exhibit_title,
+                    'category' => $exhibitor?->category,
+                    'abstract' => $exhibitor?->abstract,
+                    'equipment_notes' => $exhibitor?->equipment_notes,
+                    'student_ids' => $exhibitor?->students->pluck('id')->all() ?? [],
+                ];
+            })
+            ->schema(function (): array {
+                /** @var School $school */
+                $school = auth('school')->user();
+
+                return [
+                    TextInput::make('exhibit_title')
+                        ->label('Exhibit / Showcase Title')
+                        ->maxLength(255),
+                    TextInput::make('category')
+                        ->label('Maths Category')
+                        ->maxLength(100),
+                    Textarea::make('abstract')
+                        ->label('Showcase Abstract')
+                        ->rows(2),
+                    Textarea::make('equipment_notes')
+                        ->label('Equipment / Setup Notes')
+                        ->rows(2),
+                    CheckboxList::make('student_ids')
+                        ->label('Students Exhibiting in This Event')
+                        ->options($school->participants()->orderBy('name')->pluck('name', 'id')->all())
+                        ->columns(2),
+                ];
+            })
+            ->action(function (array $data, array $arguments): void {
+                /** @var School $school */
+                $school = auth('school')->user();
+                if ($school->registration_locked) {
+                    Notification::make()->danger()->title('Student edits are currently locked by admin.')->send();
+
+                    return;
+                }
+
+                $exhibitor = EventExhibitor::query()
+                    ->where('event_id', $arguments['eventId'])
+                    ->where('school_id', $school->getKey())
+                    ->firstOrFail();
+
+                $exhibitor->update([
+                    'exhibit_title' => $data['exhibit_title'] ?? null,
+                    'category' => $data['category'] ?? null,
+                    'abstract' => $data['abstract'] ?? null,
+                    'equipment_notes' => $data['equipment_notes'] ?? null,
+                ]);
+
+                $validStudentIds = $school->participants()
+                    ->whereIn('id', $data['student_ids'] ?? [])
+                    ->pluck('id')
+                    ->all();
+
+                $exhibitor->students()->sync($validStudentIds);
+
+                Notification::make()
+                    ->success()
+                    ->title('Exhibit & students updated')
+                    ->send();
+            });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        /** @var School $school */
+        $school = auth('school')->user();
+
+        $events = Event::query()
+            ->whereIn('status', [Event::STATUS_OPEN, Event::STATUS_ONGOING, Event::STATUS_COMPLETED])
+            ->with([
+                'sessions',
+                'exhibitors' => fn ($q) => $q->where('school_id', $school->getKey())->with('students'),
+                'payments' => fn ($q) => $q->where('school_id', $school->getKey())->latest('id'),
+            ])
+            ->orderBy('starts_at')
+            ->get();
+
+        return [
+            'school' => $school,
+            'events' => $events,
+            'isProd' => app()->environment('production'),
+        ];
+    }
+}

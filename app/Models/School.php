@@ -216,4 +216,14 @@ class School extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(Participant::class);
     }
+
+    public function eventPayments(): HasMany
+    {
+        return $this->hasMany(EventPayment::class);
+    }
+
+    public function eventExhibitors(): HasMany
+    {
+        return $this->hasMany(EventExhibitor::class);
+    }
 }

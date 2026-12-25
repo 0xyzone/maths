@@ -8,6 +8,7 @@ use App\Services\PanelNotificationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Participant extends Model
@@ -91,6 +92,12 @@ class Participant extends Model
     public function contacts(): MorphMany
     {
         return $this->morphMany(Contact::class, 'contactable')->orderByDesc('is_primary');
+    }
+
+    public function exhibitorAssignments(): BelongsToMany
+    {
+        return $this->belongsToMany(EventExhibitor::class, 'event_exhibitor_participant', 'participant_id', 'event_exhibitor_id')
+            ->withTimestamps();
     }
 
     public function getResolvedAgeAttribute(): ?int

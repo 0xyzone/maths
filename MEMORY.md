@@ -20,9 +20,11 @@ Read this file at the start of every task so you have immediate context without 
 - **Models & Migrations**:
   - `app/Models/User.php` — Admin/super_admin accounts (`HasRoles`, `FilamentUser`).
   - `app/Models/School.php` — `Authenticatable` school model (`name`, `address`, `website`, `logo`, `email`, `password`, `is_active`), `contacts()` (morphMany), `participants()` (hasMany).
-  - `app/Models/Participant.php` — Student participant (`school_id`, `name`, `grade`, `date_of_birth`, `age`, `resolved_age` accessor), `contacts()` (morphMany).
+  - `app/Models/Participant.php` — Student participant (`school_id`, `name`, `grade`, `date_of_birth`, `age`, `resolved_age` accessor), `contacts()` (morphMany), `exhibitorAssignments()` (belongsToMany `EventExhibitor`).
   - `app/Models/Contact.php` — Polymorphic contact (`contactable`, `relation`, `name`, `phone`, `alt_phone`, `email`, `is_primary`).
+  - `app/Models/Event.php`, `EventPayment.php`, `EventExhibitor.php`, `EventSession.php`, `EventStaff.php` — Maths Exhibition events, exhibitor payment verification gate (`bank_transfer`, `qr_wallet`, `cash`, `waived`), confirmed exhibitor booths + per-event student assignments, schedule sessions, and staff/pro mathematicians.
 - **Filament Resources & Pages**:
+  - `app/Filament/Resources/Events/` (`EventResource` + `PaymentsRelationManager`, `ExhibitorsRelationManager`, `SessionsRelationManager`, `StaffRelationManager`) — Manage exhibition events, verify school payments, attach verified/complimentary exhibitors, assign reusable students, schedule sessions, and staff.
   - `app/Filament/Resources/Users/` (`UserResource`) — Manage `super_admin` & `admin` users.
   - `app/Filament/Resources/Schools/` (`SchoolResource` + `ParticipantsRelationManager`) — Manage schools, portal login credentials, contacts, and participants (no separate `ParticipantResource` in `/portal`).
   - `app/Filament/Resources/ActionLogs/` (`ActionLogResource`) — Read-only audit trail (`/portal/action-logs`) powered by `spatie/laravel-activitylog` v5 (`LogsModelActivity` trait on `User`, `School`, `Participant`, `Contact`).

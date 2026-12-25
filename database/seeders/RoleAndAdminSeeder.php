@@ -21,6 +21,26 @@ class RoleAndAdminSeeder extends Seeder
             'guard_name' => 'web',
         ]);
 
+        foreach ([
+            'ViewAny:Event',
+            'View:Event',
+            'Create:Event',
+            'Update:Event',
+            'Delete:Event',
+            'DeleteAny:Event',
+            'ForceDelete:Event',
+            'ForceDeleteAny:Event',
+            'Restore:Event',
+            'RestoreAny:Event',
+            'Replicate:Event',
+            'Reorder:Event',
+        ] as $permissionName) {
+            Permission::firstOrCreate([
+                'name' => $permissionName,
+                'guard_name' => 'web',
+            ]);
+        }
+
         $allPermissions = Permission::query()
             ->where('guard_name', 'web')
             ->pluck('name');

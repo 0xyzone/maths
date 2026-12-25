@@ -1,0 +1,215 @@
+<?php
+
+namespace App\Filament\Resources\Events;
+
+use Agroezinger\FilamentShieldEnhanced\Traits\HasResourceShield;
+use App\Filament\Resources\Events\Pages\CreateEvent;
+use App\Filament\Resources\Events\Pages\EditEvent;
+use App\Filament\Resources\Events\Pages\ListEvents;
+use App\Filament\Resources\Events\RelationManagers\ExhibitorsRelationManager;
+use App\Filament\Resources\Events\RelationManagers\PaymentsRelationManager;
+use App\Filament\Resources\Events\RelationManagers\SessionsRelationManager;
+use App\Filament\Resources\Events\RelationManagers\StaffRelationManager;
+use App\Models\Event;
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+
+class EventResource extends Resource
+{
+    use HasResourceShield;
+
+    protected static ?string $model = Event::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Competitions';
+
+    protected static ?string $navigationLabel = 'Events';
+
+    protected static ?int $navigationSort = 0;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Grid::make(['default' => 1, 'lg' => 3])
+                    ->columnSpanFull()
+                    ->schema([
+                        Group::make()
+                            ->columnSpan(['lg' => 2])
+                            ->schema([
+                                Section::make('Exhibition Details')
+                                    ->columns(['default' => 1, 'sm' => 2])
+                                    ->schema([
+                                        TextInput::make('title')
+                                            ->label('Event Title')
+                                            ->required()
+                                            ->maxLength(255),
+                                        TextInput::make('theme')
+                                            ->label('Theme / Edition')
+                                            ->placeholder('e.g. Geometry in Motion 2026')
+                                            ->maxLength(255),
+                                        TextInput::make('venue')
+                                            ->label('Venue / Location')
+                                            ->maxLength(255)
+                                            ->columnSpanFull(),
+                                        Textarea::make('description')
+                                            ->label('Description')
+                                            ->rows(3)
+                                            ->columnSpanFull(),
+                                    ]),
+
+                                Section::make('Schedule & Deadlines')
+                                    ->columns(['default' => 1, 'sm' => 3])
+                                    ->schema([
+                                        DateTimePicker::make('starts_at')
+                                            ->label('Starts At')
+                                            ->native(false),
+                                        DateTimePicker::make('ends_at')
+                                            ->label('Ends At')
+                                            ->native(false),
+                                        DateTimePicker::make('registration_deadline')
+                                            ->label('Registration Deadline')
+                                            ->native(false),
+                                    ]),
+                            ]),
+
+                        Group::make()
+                            ->columnSpan(['lg' => 1])
+                            ->schema([
+                                Section::make('Status & Exhibitor Fee')
+                                    ->schema([
+                                        Select::make('status')
+                                            ->options([
+                                                Event::STATUS_DRAFT => 'Draft',
+                                                Event::STATUS_OPEN => 'Open for Exhibitors',
+                                                Event::STATUS_ONGOING => 'Ongoing',
+                                                Event::STATUS_COMPLETED => 'Completed',
+                                                Event::STATUS_CANCELLED => 'Cancelled',
+                                            ])
+                                            ->default(Event::STATUS_OPEN)
+                                            ->native(false)
+                                            ->required(),
+                                        TextInput::make('exhibitor_fee')
+                                            ->label('Exhibitor Fee')
+                                            ->numeric()
+                                            ->default(0)
+                                            ->minValue(0)
+                                            ->required(),
+                                        TextInput::make('currency')
+                                            ->default('NPR')
+                                            ->maxLength(10)
+                                            ->required(),
+                                        TextInput::make('max_exhibitors')
+                                            ->label('Max Exhibitors')
+                                            ->numeric()
+                                            ->minValue(1)
+                                            ->placeholder('Unlimited'),
+                                    ]),
+                            ]),
+                    ]),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('starts_at', 'desc')
+            ->columns([
+                TextColumn::make('title')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('semibold'),
+                TextColumn::make('venue')
+                    ->searchable()
+                    ->default('—'),
+                TextColumn::make('starts_at')
+                    ->label('Starts')
+                    ->dateTime('M j, Y')
+                    ->sortable()
+                    ->default('—'),
+                TextColumn::make('exhibitor_fee')
+                    ->label('Fee')
+                    ->formatStateUsing(fn ($state, Event $record): string => (float) $state > 0 ? "{$record->currency} ".number_format((float) $state, 0) : 'Free')
+                    ->sortable(),
+                TextColumn::make('exhibitors_count')
+                    ->counts('exhibitors')
+                    ->label('Exhibitors')
+                    ->badge()
+                    ->color('success'),
+                TextColumn::make('payments_count')
+                    ->counts('payments')
+                    ->label('Payments')
+                    ->badge()
+                    ->color('info'),
+                TextColumn::make('status')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        Event::STATUS_OPEN => 'Open',
+                        Event::STATUS_ONGOING => 'Ongoing',
+                        Event::STATUS_COMPLETED => 'Completed',
+                        Event::STATUS_CANCELLED => 'Cancelled',
+                        default => 'Draft',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        Event::STATUS_OPEN => 'success',
+                        Event::STATUS_ONGOING => 'info',
+                        Event::STATUS_COMPLETED => 'gray',
+                        Event::STATUS_CANCELLED => 'danger',
+                        default => 'warning',
+                    }),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->options([
+                        Event::STATUS_DRAFT => 'Draft',
+                        Event::STATUS_OPEN => 'Open',
+                        Event::STATUS_ONGOING => 'Ongoing',
+                        Event::STATUS_COMPLETED => 'Completed',
+                        Event::STATUS_CANCELLED => 'Cancelled',
+                    ]),
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            PaymentsRelationManager::class,
+            ExhibitorsRelationManager::class,
+            SessionsRelationManager::class,
+            StaffRelationManager::class,
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListEvents::route('/'),
+            'create' => CreateEvent::route('/create'),
+            'edit' => EditEvent::route('/{record}/edit'),
+        ];
+    }
+}
