@@ -14,11 +14,11 @@
     $uid = uniqid('sutra-');
 
     $metrics = match ($size) {
-        'sm' => ['markW' => '1.7rem', 'markH' => '1.5rem', 'font' => '0.98rem', 'subFont' => '0.58rem', 'gap' => '0.48rem'],
-        'lg' => ['markW' => '2.65rem', 'markH' => '2.35rem', 'font' => '1.4rem', 'subFont' => '0.68rem', 'gap' => '0.7rem'],
-        'xl' => ['markW' => '6rem', 'markH' => '5.35rem', 'font' => '2.2rem', 'subFont' => '0.75rem', 'gap' => '0.95rem'],
-        'hero' => ['markW' => 'min(108vw, 68rem)', 'markH' => 'min(95vw, 60rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
-        default => ['markW' => '2rem', 'markH' => '1.78rem', 'font' => '1.08rem', 'subFont' => '0.6rem', 'gap' => '0.55rem'],
+        'sm' => ['markW' => '1.85rem', 'markH' => '1.65rem', 'font' => '1.05rem', 'subFont' => '0.58rem', 'gap' => '0.4rem'],
+        'lg' => ['markW' => '3rem', 'markH' => '2.68rem', 'font' => '1.5rem', 'subFont' => '0.68rem', 'gap' => '0.6rem'],
+        'xl' => ['markW' => '6.5rem', 'markH' => '5.8rem', 'font' => '2.25rem', 'subFont' => '0.75rem', 'gap' => '0.85rem'],
+        'hero' => ['markW' => 'min(108vw, 68rem)', 'markH' => 'min(96vw, 60rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
+        default => ['markW' => '2.25rem', 'markH' => '2rem', 'font' => '1.2rem', 'subFont' => '0.62rem', 'gap' => '0.45rem'],
     };
 
     $envClass = ! $isProd
@@ -213,8 +213,13 @@
         }
 
         .sutra-brand__su {
-            font-weight: 200;
-            color: inherit;
+            font-weight: 300;
+            color: #0f172a;
+        }
+
+        .dark .sutra-brand__su,
+        .pub-canvas .sutra-brand__su {
+            color: #f8fafc;
         }
 
         .sutra-brand--prod .sutra-brand__tra {
@@ -337,7 +342,7 @@
     style="--sb-mark-w: {{ $metrics['markW'] }}; --sb-mark-h: {{ $metrics['markH'] }}; --sb-gap: {{ $metrics['gap'] }}; --sb-font: {{ $metrics['font'] }}; --sb-sub-font: {{ $metrics['subFont'] }};"
 >
     <span class="sutra-brand__mark" aria-hidden="true">
-        <svg class="sutra-brand__svg" viewBox="0 0 800 700" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <svg class="sutra-brand__svg" viewBox="140 110 520 465" xmlns="http://www.w3.org/2000/svg" focusable="false">
             <defs>
                 @if (! $isProd)
                     <linearGradient id="sutra-prism-a-{{ $uid }}" x1="180" y1="140" x2="500" y2="540" gradientUnits="userSpaceOnUse">
