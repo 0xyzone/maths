@@ -1,10 +1,10 @@
 <style>
     @keyframes panelAmbientLogoDrift {
         0%, 100% {
-            transform: perspective(1200px) rotateX(6deg) rotateY(-8deg) translateY(0px);
+            transform: translate3d(0px, 0px, 0) scale(0.97);
         }
         50% {
-            transform: perspective(1200px) rotateX(-5deg) rotateY(8deg) translateY(-16px);
+            transform: translate3d(-14px, -16px, 0) scale(1.04);
         }
     }
 
@@ -23,8 +23,16 @@
 
     .panel-ambient-logo__inner {
         opacity: 0.055;
-        filter: blur(2px);
-        animation: panelAmbientLogoDrift 16s ease-in-out infinite;
+        animation: panelAmbientLogoDrift 18s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+        will-change: transform;
+    }
+
+    .panel-ambient-logo__inner .sutra-brand__mark {
+        filter: none !important;
+    }
+
+    .panel-ambient-logo__inner .sutra-brand__svg {
+        animation: none !important;
     }
 
     html.dark .panel-ambient-logo__inner {

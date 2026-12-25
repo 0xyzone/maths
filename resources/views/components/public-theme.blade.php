@@ -96,19 +96,19 @@
 
     @keyframes ambientLogoDrift {
         0% {
-            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translate3d(0px, 0px, 0) scale(0.95);
+            transform: translate3d(0px, 0px, 0) scale(0.97);
         }
         25% {
-            transform: perspective(1200px) rotateX(2deg) rotateY(8deg) translate3d(-26px, -18px, 0) scale(1.03);
+            transform: translate3d(-18px, -12px, 0) scale(1.02);
         }
         50% {
-            transform: perspective(1200px) rotateX(-7deg) rotateY(12deg) translate3d(18px, -28px, 0) scale(1.07);
+            transform: translate3d(14px, -22px, 0) scale(1.05);
         }
         75% {
-            transform: perspective(1200px) rotateX(4deg) rotateY(-6deg) translate3d(28px, 12px, 0) scale(1.01);
+            transform: translate3d(20px, 10px, 0) scale(1.01);
         }
         100% {
-            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translate3d(0px, 0px, 0) scale(0.95);
+            transform: translate3d(0px, 0px, 0) scale(0.97);
         }
     }
 
@@ -119,23 +119,28 @@
         align-items: flex-end;
         justify-content: flex-end;
         padding: 0;
-        margin-right: -10vw;
-        margin-bottom: -12vh;
-        opacity: 0.14;
-        filter: blur(1.2px);
+        margin-right: -6vw;
+        margin-bottom: -10vh;
+        opacity: 0.11;
         pointer-events: none;
         will-change: transform;
     }
 
-    @media (min-width: 768px) {
-        .ambient-logo-float {
-            margin-right: -6vw;
-            margin-bottom: -10vh;
-        }
+    .ambient-logo-float .sutra-brand__mark {
+        filter: none !important;
     }
 
-    .ambient-logo-float > .sutra-brand {
-        animation: ambientLogoDrift 18s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    .ambient-logo-float .sutra-brand__svg {
+        animation: none !important;
+    }
+
+    .ambient-logo-cursor {
+        will-change: transform;
+    }
+
+    .ambient-logo-cursor > .sutra-brand {
+        animation: ambientLogoDrift 20s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+        will-change: transform;
     }
 
     @media (min-width: 768px) {
@@ -549,27 +554,41 @@
                     const bgLogo = document.querySelector('.ambient-logo-float');
                     if (bgLogo) {
                         window.gsap.to(bgLogo, {
-                            y: -85,
-                            x: -45,
-                            rotation: 20,
-                            scale: 1.09,
+                            y: -75,
+                            rotation: 14,
+                            scale: 1.07,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.4, start: 'top top', end: 'bottom bottom' },
                         });
 
-                        if (window.matchMedia('(hover: hover)').matches) {
-                            const quickX = window.gsap.quickTo(bgLogo, 'x', { duration: 1.2, ease: 'power3.out' });
-                            const quickY = window.gsap.quickTo(bgLogo, 'y', { duration: 1.2, ease: 'power3.out' });
-                            const quickRX = window.gsap.quickTo(bgLogo, 'rotationX', { duration: 1.3, ease: 'power3.out' });
-                            const quickRY = window.gsap.quickTo(bgLogo, 'rotationY', { duration: 1.3, ease: 'power3.out' });
+                        const cursorTarget = bgLogo.querySelector('.ambient-logo-cursor') || bgLogo.firstElementChild;
+                        if (cursorTarget && window.matchMedia('(hover: hover)').matches) {
+                            let targetX = 0;
+                            let targetY = 0;
+                            let currentX = 0;
+                            let currentY = 0;
+                            let rafId = null;
+
+                            function tickCursor() {
+                                currentX += (targetX - currentX) * 0.065;
+                                currentY += (targetY - currentY) * 0.065;
+                                cursorTarget.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+
+                                if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+                                    rafId = requestAnimationFrame(tickCursor);
+                                } else {
+                                    rafId = null;
+                                }
+                            }
 
                             window.addEventListener('pointermove', (e) => {
                                 const nx = (e.clientX / window.innerWidth) - 0.5;
                                 const ny = (e.clientY / window.innerHeight) - 0.5;
-                                quickX(nx * 56);
-                                quickY(ny * 42);
-                                quickRX(-ny * 12);
-                                quickRY(nx * 14);
+                                targetX = nx * 44;
+                                targetY = ny * 32;
+                                if (!rafId) {
+                                    rafId = requestAnimationFrame(tickCursor);
+                                }
                             }, { passive: true });
                         }
                     }

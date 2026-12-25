@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.6] - 2026-12-25
+
+### Fixed
+- Isolate scroll, cursor lerp, and figure-8 drift onto separate GPU layers to eliminate background logo jumpiness and lag
+
 ## [v2.1.5] - 2026-12-25
 
 ### Fixed

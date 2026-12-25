@@ -22,7 +22,9 @@
         <div class="ambient-orb ambient-orb--two"></div>
         <div class="ambient-orb ambient-orb--three"></div>
         <div class="ambient-logo-float">
-            <x-brand-logo size="hero" :mark-only="true" />
+            <div class="ambient-logo-cursor">
+                <x-brand-logo size="hero" :mark-only="true" />
+            </div>
         </div>
     </div>
 
