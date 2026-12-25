@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.24.1] - 2026-12-25
+
+### Fixed
+- Add custom frosted-glass DatePicker and 12-hour AM/PM DateTimePicker across panels
+
 ## [v0.24.0] - 2026-12-25
 
 ### Added

@@ -321,4 +321,15 @@ class ExhibitionManagementTest extends TestCase
         $this->assertSame(1500.0, (float) $payment->amount);
         $this->assertSame([$s1->getKey(), $s2->getKey()], $payment->selected_student_ids);
     }
+
+    public function test_portal_event_create_renders_custom_12h_datetime_picker(): void
+    {
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        $this->actingAs($superAdmin, 'web')
+            ->get('/portal/events/create')
+            ->assertOk()
+            ->assertSee('maths-12h-time-wrap', false)
+            ->assertSee('fi-fo-date-time-picker', false);
+    }
 }

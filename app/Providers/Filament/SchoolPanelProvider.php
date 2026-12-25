@@ -77,6 +77,10 @@ class SchoolPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
+                fn () => view('components.custom-datetime-picker'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
                 fn () => view('components.school-realtime-sync'),
             )
             ->renderHook(
