@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.0.0] - 2026-12-25
+
+### Changed
+- Major v2.0.0 release: Sutra (सूत्र) rebrand with 3-ribbon Penrose Prism animated logo & favicons, centered 3D floating background emblem, custom frosted-glass Select dropdowns & receipt upload preview, embedded live streams & WebSocket-synced gallery, and smooth anchor navigation
+
 ## [v0.30.6] - 2026-12-25
 
 ### Fixed

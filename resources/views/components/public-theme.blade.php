@@ -30,6 +30,11 @@
         --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5.5rem;
+    }
+
     body.pub-canvas {
         font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
         font-size: 16px;
@@ -91,26 +96,27 @@
 
     @keyframes ambientLogoDrift {
         0%, 100% {
-            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translateY(0px);
+            transform: perspective(1200px) rotateX(8deg) rotateY(-10deg) translateY(0px) scale(0.96);
         }
         50% {
-            transform: perspective(1200px) rotateX(-6deg) rotateY(10deg) translateY(-18px);
+            transform: perspective(1200px) rotateX(-6deg) rotateY(10deg) translateY(-16px) scale(1.06);
         }
     }
 
     .ambient-logo-float {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -48%);
-        opacity: 0.14;
-        filter: blur(1px);
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.13;
+        filter: blur(1.2px);
         pointer-events: none;
         will-change: transform;
     }
 
     .ambient-logo-float > .sutra-brand {
-        animation: ambientLogoDrift 14s ease-in-out infinite;
+        animation: ambientLogoDrift 14s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
 
     @media (min-width: 768px) {
@@ -447,8 +453,12 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto !important;
+        }
         .hero-animate,
         .ambient-orb,
+        .ambient-logo-float > .sutra-brand,
         .scroll-progress-bar,
         .glass-surface-3d,
         .glass-emboss-btn,
@@ -520,13 +530,27 @@
                     const bgLogo = document.querySelector('.ambient-logo-float');
                     if (bgLogo) {
                         window.gsap.to(bgLogo, {
-                            y: -90,
-                            rotation: 22,
-                            scale: 1.1,
+                            y: -70,
+                            rotation: 18,
+                            scale: 1.08,
                             ease: 'none',
                             scrollTrigger: { scrub: 1.4, start: 'top top', end: 'bottom bottom' },
                         });
                     }
+
+                    // Smooth scrolling for in-page navigation anchor links
+                    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+                        anchor.addEventListener('click', (e) => {
+                            const targetId = anchor.getAttribute('href');
+                            if (!targetId || targetId === '#') return;
+                            const target = document.querySelector(targetId);
+                            if (!target) return;
+                            e.preventDefault();
+                            const headerOffset = 88;
+                            const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+                            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                        });
+                    });
 
                     // Smart viewport-aware blur-to-sharp + scale reveal ONLY for below-the-fold elements
                     const foldY = window.innerHeight * 0.92;

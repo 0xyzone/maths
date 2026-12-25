@@ -14,11 +14,11 @@
     $uid = uniqid('sutra-');
 
     $metrics = match ($size) {
-        'sm' => ['markW' => '1.85rem', 'markH' => '1.65rem', 'font' => '1rem', 'subFont' => '0.58rem', 'gap' => '0.5rem'],
-        'lg' => ['markW' => '2.9rem', 'markH' => '2.6rem', 'font' => '1.45rem', 'subFont' => '0.68rem', 'gap' => '0.75rem'],
-        'xl' => ['markW' => '6.5rem', 'markH' => '5.8rem', 'font' => '2.25rem', 'subFont' => '0.75rem', 'gap' => '1rem'],
-        'hero' => ['markW' => 'min(82vw, 46rem)', 'markH' => 'min(74vw, 41rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
-        default => ['markW' => '2.25rem', 'markH' => '2rem', 'font' => '1.125rem', 'subFont' => '0.62rem', 'gap' => '0.6rem'],
+        'sm' => ['markW' => '1.7rem', 'markH' => '1.5rem', 'font' => '0.98rem', 'subFont' => '0.58rem', 'gap' => '0.48rem'],
+        'lg' => ['markW' => '2.65rem', 'markH' => '2.35rem', 'font' => '1.4rem', 'subFont' => '0.68rem', 'gap' => '0.7rem'],
+        'xl' => ['markW' => '6rem', 'markH' => '5.35rem', 'font' => '2.2rem', 'subFont' => '0.75rem', 'gap' => '0.95rem'],
+        'hero' => ['markW' => 'min(68vw, 38rem)', 'markH' => 'min(60vw, 34rem)', 'font' => '3rem', 'subFont' => '0.85rem', 'gap' => '1.25rem'],
+        default => ['markW' => '2rem', 'markH' => '1.78rem', 'font' => '1.08rem', 'subFont' => '0.6rem', 'gap' => '0.55rem'],
     };
 
     $envClass = ! $isProd
@@ -69,7 +69,8 @@
             overflow: visible;
             display: block;
             transform-style: preserve-3d;
-            animation: sutra-prism-depth 6.8s ease-in-out infinite;
+            transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+            animation: sutra-prism-depth 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
         }
 
         .sutra-prism-ghost {
@@ -132,19 +133,19 @@
 
         @keyframes sutra-prism-depth {
             0% {
-                transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) scale(0.92);
+                transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) scale(0.90);
             }
             20% {
-                transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.03);
+                transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.04);
             }
             50% {
-                transform: rotateX(-8deg) rotateY(12deg) rotateZ(5deg) scale(1.05);
+                transform: rotateX(-8deg) rotateY(12deg) rotateZ(5deg) scale(1.08);
             }
             82% {
-                transform: rotateX(4deg) rotateY(-6deg) rotateZ(0deg) scale(1);
+                transform: rotateX(4deg) rotateY(-6deg) rotateZ(0deg) scale(1.01);
             }
             100% {
-                transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) scale(0.92);
+                transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) scale(0.90);
             }
         }
 
@@ -226,7 +227,7 @@
             display: inline-flex;
             align-items: center;
             gap: 0.34rem;
-            margin-left: 0.38rem;
+            margin-left: 0.2rem;
             padding: 0.2rem 0.55rem;
             border-radius: 9999px;
             font-family: 'JetBrains Mono', ui-monospace, monospace;
