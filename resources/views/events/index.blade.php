@@ -1,7 +1,6 @@
 @php
     $isProd = app()->environment('production');
-    $accent = $isProd ? '#06b6d4' : '#64748b';
-    $accentSoft = $isProd ? 'rgba(6, 182, 212, 0.14)' : 'rgba(100, 116, 139, 0.16)';
+    $accentBright = $isProd ? '#67e8f9' : '#cbd5e1';
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="dark">
@@ -12,15 +11,19 @@
     <link rel="icon" href="{{ asset($isProd ? 'favicon-prod.svg' : 'favicon-local.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-vite-hot-reload />
+    <x-public-theme />
 </head>
-<body class="min-h-screen bg-[#03060d] text-slate-100 antialiased"
-      style="background-image: radial-gradient(ellipse 75% 45% at 80% 0%, {{ $accentSoft }}, transparent 60%);">
-
-    <header class="border-b border-white/10 bg-[#070b16]/75 backdrop-blur-xl">
-        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+<body class="pub-canvas min-h-screen antialiased">
+    <header class="glass-header sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
             <a href="{{ url('/') }}"><x-brand-logo /></a>
-            <nav class="flex items-center gap-4 text-xs font-semibold">
-                <a href="{{ url('/login') }}" class="px-4 py-2 rounded-full text-white" style="background: {{ $accent }};">
+            <nav class="flex items-center gap-3 sm:gap-4 text-xs font-semibold">
+                <x-reverb-status-indicator />
+                <a href="{{ url('/') }}" class="text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
+                <a href="{{ url('/school/register') }}" class="glass-emboss-pill px-4 py-2 rounded-full text-slate-100 hidden sm:inline-flex">
+                    Register School
+                </a>
+                <a href="{{ url('/login') }}" class="glass-emboss-btn px-4 py-2 rounded-full text-white">
                     Sign In
                 </a>
             </nav>
@@ -28,29 +31,29 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-6 py-12 space-y-10">
-        <div>
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-3"
-                  style="background: {{ $accentSoft }}; color: {{ $isProd ? '#67e8f9' : '#cbd5e1' }};">
+        <div class="motion-reveal" style="--stagger: 0;">
+            <span class="glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-4"
+                  style="color: {{ $accentBright }};">
                 Maths Exhibitions
             </span>
-            <h1 class="text-4xl sm:text-5xl font-extralight tracking-tight text-white">Upcoming &amp; Active Exhibitions</h1>
-            <p class="mt-2 text-sm text-slate-400 max-w-2xl">
-                Explore live mathematics demonstrations, pro-mathematician keynotes, and school exhibitor booths—and book your entry tickets online.
+            <h1 class="hero-gigantic text-white">Upcoming &amp; Active<br>Exhibitions</h1>
+            <p class="mt-4 text-sm sm:text-base font-light text-slate-300/90 max-w-2xl">
+                Explore live mathematics demonstrations, pro-mathematician keynotes, and school exhibitor booths — and book your entry tickets online.
             </p>
         </div>
 
         @if ($events->isEmpty())
-            <div class="rounded-3xl border border-white/10 bg-[#090e1c]/75 p-12 text-center text-slate-400">
+            <div class="glass-surface-3d rounded-3xl p-12 text-center text-slate-400 motion-reveal" style="--stagger: 1;">
                 No exhibitions are currently published. Check back soon!
             </div>
         @else
             <div class="grid gap-6 md:grid-cols-2">
-                @foreach ($events as $event)
-                    <article class="rounded-3xl border border-white/10 bg-[#090e1c]/80 backdrop-blur-2xl p-7 flex flex-col justify-between gap-6">
-                        <div>
-                            <div class="flex items-center justify-between gap-3 mb-3">
-                                <span class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider"
-                                      style="background: {{ $accentSoft }}; color: {{ $isProd ? '#67e8f9' : '#cbd5e1' }};">
+                @foreach ($events as $idx => $event)
+                    <article class="glass-surface-3d glass-tilt rounded-3xl p-7 flex flex-col justify-between gap-6 motion-reveal" style="--stagger: {{ $idx + 1 }};">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="glass-recessed px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider"
+                                      style="color: {{ $accentBright }};">
                                     {{ ucfirst($event->status) }}
                                 </span>
                                 <span class="text-xs text-slate-400">
@@ -58,27 +61,45 @@
                                 </span>
                             </div>
 
-                            <h2 class="text-2xl font-light text-white tracking-tight">{{ $event->title }}</h2>
-                            @if ($event->theme)
-                                <p class="text-sm text-slate-400 mt-1">{{ $event->theme }}</p>
-                            @endif
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-extralight text-white tracking-tight">{{ $event->title }}</h2>
+                                @if ($event->theme)
+                                    <p class="text-sm text-slate-300 mt-1">{{ $event->theme }}</p>
+                                @endif
+                                @if ($event->description)
+                                    <p class="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">{{ $event->description }}</p>
+                                @endif
+                            </div>
 
-                            <div class="mt-4 space-y-1 text-xs text-slate-400">
-                                <div>Venue: <span class="text-slate-200">{{ $event->venue ?? 'TBA' }}</span></div>
-                                <div>Starts: <span class="text-slate-200">{{ $event->starts_at?->format('M j, Y g:i A') ?? 'TBA' }}</span></div>
+                            <div class="glass-recessed rounded-2xl p-4 grid gap-2.5 sm:grid-cols-2 text-xs text-slate-400">
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-500">Venue</span>
+                                    <span class="text-slate-200 font-medium">{{ $event->venue ?? 'TBA' }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-500">Starts</span>
+                                    <span class="text-slate-200 font-medium">{{ $event->starts_at?->format('M j, Y g:i A') ?? 'TBA' }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-500">Exhibitor Fee</span>
+                                    <span class="text-slate-200 font-medium">{{ $event->formattedFeeLabel() }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-500">Registration Deadline</span>
+                                    <span class="text-slate-200 font-medium">{{ $event->registration_deadline?->format('M j, Y g:i A') ?? 'Open' }}</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-3 pt-4 border-t border-white/10">
+                        <div class="flex flex-wrap gap-3 pt-2">
                             <a href="{{ route('events.show', $event) }}"
-                               class="px-4 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition">
+                               class="glass-emboss-pill px-4 py-2 rounded-full text-xs font-semibold text-white">
                                 View Details &amp; Schedule
                             </a>
                             @if ($event->ticketTypes->isNotEmpty() && in_array($event->status, [\App\Models\Event::STATUS_OPEN, \App\Models\Event::STATUS_ONGOING], true))
                                 <a href="{{ route('events.checkout', $event) }}"
-                                   class="px-4 py-2 rounded-full text-xs font-semibold text-white transition hover:brightness-110"
-                                   style="background: {{ $accent }};">
-                                    Get Tickets
+                                   class="glass-emboss-btn px-4 py-2 rounded-full text-xs font-semibold text-white">
+                                    Get Tickets &rarr;
                                 </a>
                             @endif
                         </div>

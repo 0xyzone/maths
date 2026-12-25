@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.27.0] - 2026-12-25
+
+### Added
+- Redesign all public pages with gigantic ultra-thin typography, 3D frosted-glass embosses, smooth motion choreography, and live event showcases
+
 ## [v0.26.0] - 2026-12-25
 
 ### Added
