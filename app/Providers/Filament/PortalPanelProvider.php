@@ -36,7 +36,7 @@ class PortalPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPollingInterval(null)
             ->colors([
-                'primary' => $isProduction ? Color::Cyan : Color::Slate,
+                'primary' => $isProduction ? Color::Lime : Color::Slate,
             ])
             ->navigationGroups([
                 'Competitions',
