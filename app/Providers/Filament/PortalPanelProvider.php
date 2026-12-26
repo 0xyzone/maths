@@ -90,6 +90,10 @@ class PortalPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
+                fn () => view('components.image-lightbox'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
                 fn () => auth('web')->check()
                     ? view('components.live-panel-notifications', ['channel' => 'portal.notifications'])
                     : '',

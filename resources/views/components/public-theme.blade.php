@@ -839,3 +839,5 @@
         }
     })();
 </script>
+
+<x-image-lightbox />

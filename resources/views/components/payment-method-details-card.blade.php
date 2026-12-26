@@ -9,9 +9,17 @@
 
 <div style="padding: 1rem; border-radius: 0.95rem; background: rgba(148, 163, 184, 0.08); border: 1px solid rgba(148, 163, 184, 0.22); display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start;">
     @if ($qrUrl)
-        <a href="{{ $qrUrl }}" target="_blank" rel="noopener" title="Click to view full-size QR code" style="flex-shrink: 0; display: block; padding: 0.35rem; border-radius: 0.75rem; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.12);">
+        <button
+            type="button"
+            data-lightbox-src="{{ $qrUrl }}"
+            data-lightbox-title="{{ $method->name }}"
+            data-lightbox-subtitle="{{ $method->typeLabel() }} · Scan QR to pay"
+            data-lightbox-white="true"
+            title="Click to view full-size QR code"
+            style="flex-shrink: 0; display: block; padding: 0.35rem; border-radius: 0.75rem; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.12); cursor: zoom-in;"
+        >
             <img src="{{ $qrUrl }}" alt="{{ $method->name }} QR Code" style="width: 7.5rem; height: 7.5rem; object-fit: contain; display: block; border-radius: 0.45rem;">
-        </a>
+        </button>
     @endif
 
     <div style="flex: 1; min-width: 12rem; display: grid; gap: 0.38rem; font-size: 0.82rem;">

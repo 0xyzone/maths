@@ -85,6 +85,10 @@ class SchoolPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
+                fn () => view('components.image-lightbox'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
                 fn () => view('components.school-realtime-sync'),
             )
             ->renderHook(

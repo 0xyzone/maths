@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.10] - 2026-12-26
+
+### Added
+- Add frosted-glass image lightbox gallery for booking payment QR codes and all Filament ImageColumns
+
 ## [v2.1.9] - 2026-12-26
 
 ### Fixed
