@@ -159,6 +159,40 @@
         }
     }
 
+    /* Prevent glass cards/tables from trapping position:fixed Filament modals */
+    .fi-ta-ctn:has(.fi-modal-open),
+    .fi-section:has(.fi-modal-open),
+    .maths-glass-panel:has(.fi-modal-open),
+    .fi-wi-stats-overview-stat:has(.fi-modal-open) {
+        overflow: visible !important;
+        transform: none !important;
+        animation: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        z-index: 55 !important;
+    }
+
+    /* Ensure standard Filament modals sit above topbar/sidebar and scroll smoothly */
+    .fi-modal:not(.fi-no-database):not(.fi-modal-slide-over) {
+        position: relative;
+        z-index: 60 !important;
+    }
+
+    .fi-modal:not(.fi-no-database):not(.fi-modal-slide-over) > .fi-modal-close-overlay {
+        z-index: 60 !important;
+    }
+
+    .fi-modal:not(.fi-no-database):not(.fi-modal-slide-over) > .fi-modal-window-ctn {
+        z-index: 61 !important;
+        overflow-y: auto !important;
+        padding: 1.25rem 0.75rem !important;
+    }
+
+    .fi-modal:not(.fi-no-database):not(.fi-modal-slide-over) > .fi-modal-window-ctn > .fi-modal-window {
+        max-height: calc(100dvh - 2.5rem) !important;
+        overflow-y: auto !important;
+    }
+
     /* Frosted Glass Modals, Floating Slide-Over & Notification Cards */
     .fi-modal-close-overlay {
         background: rgba(2, 6, 23, 0.54) !important;
