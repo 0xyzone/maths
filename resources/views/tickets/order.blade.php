@@ -29,9 +29,14 @@
     <header class="glass-header sticky top-0 z-40">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ url('/') }}" class="shrink-0"><x-brand-logo /></a>
-            <a href="{{ route('events.show', $order->event) }}" class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
-                &larr; Back to Event
-            </a>
+            <div class="flex items-center gap-4 text-xs sm:text-sm font-medium">
+                <a href="{{ route('tickets.track') }}" class="text-slate-300 hover:text-white transition">
+                    Track Tickets
+                </a>
+                <a href="{{ route('events.show', $order->event) }}" class="text-slate-300 hover:text-white transition">
+                    &larr; Back to Event
+                </a>
+            </div>
         </div>
     </header>
 
@@ -115,6 +120,54 @@
             </section>
         @endif
     </main>
+
+    <script>
+        (function () {
+            const orderCode = @json($order->order_code);
+            const currentStatus = @json($order->status);
+            const eventTitle = @json($order->event?->title ?? 'Exhibition');
+            const orderUrl = @json(route('ticket-orders.show', $order->order_code));
+
+            try {
+                const key = 'sutra_recent_ticket_orders';
+                const existing = JSON.parse(localStorage.getItem(key) || '[]');
+                const filtered = Array.isArray(existing)
+                    ? existing.filter((item) => item && item.order_code !== orderCode)
+                    : [];
+                filtered.unshift({
+                    order_code: orderCode,
+                    event_title: eventTitle,
+                    status: currentStatus,
+                    url: orderUrl,
+                    updated_at: Date.now(),
+                });
+                localStorage.setItem(key, JSON.stringify(filtered.slice(0, 10)));
+            } catch (_) {
+                // Ignore storage quota/privacy errors
+            }
+
+            function subscribeOrderStatus() {
+                if (!window.Echo) return false;
+                window.Echo.channel(`ticket-order.${orderCode}`)
+                    .listen('.TicketOrderUpdated', (payload) => {
+                        if (payload && payload.status && payload.status !== currentStatus) {
+                            window.location.reload();
+                        }
+                    });
+                return true;
+            }
+
+            if (currentStatus === 'pending' && !subscribeOrderStatus()) {
+                let tries = 0;
+                const timer = setInterval(() => {
+                    tries++;
+                    if (subscribeOrderStatus() || tries >= 25) {
+                        clearInterval(timer);
+                    }
+                }, 400);
+            }
+        })();
+    </script>
 
     <x-version-timeline-modal />
     <x-deploy-maintenance-wall />

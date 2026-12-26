@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Events\RelationManagers;
 
+use App\Events\TicketOrderUpdated;
 use App\Models\Event;
 use App\Models\TicketOrder;
 use App\Models\TicketType;
+use App\Notifications\TicketOrderStatusNotification;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -142,6 +144,10 @@ class TicketOrdersRelationManager extends RelationManager
 
                         $record->issueTickets([], auth('web')->id());
 
+                        $fresh = $record->fresh();
+                        TicketOrderUpdated::dispatchSafely($fresh->order_code, TicketOrder::STATUS_VERIFIED);
+                        TicketOrderStatusNotification::sendSafely($fresh);
+
                         Notification::make()
                             ->success()
                             ->title('Order verified & QR tickets issued')
@@ -165,6 +171,10 @@ class TicketOrdersRelationManager extends RelationManager
                             'verified_by' => auth('web')->id(),
                             'verified_at' => now(),
                         ]);
+
+                        $fresh = $record->fresh();
+                        TicketOrderUpdated::dispatchSafely($fresh->order_code, TicketOrder::STATUS_REJECTED);
+                        TicketOrderStatusNotification::sendSafely($fresh);
 
                         Notification::make()
                             ->warning()

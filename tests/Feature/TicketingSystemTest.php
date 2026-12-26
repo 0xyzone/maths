@@ -14,10 +14,12 @@ use App\Models\Ticket;
 use App\Models\TicketOrder;
 use App\Models\TicketType;
 use App\Models\User;
+use App\Notifications\TicketOrderStatusNotification;
 use Database\Seeders\RoleAndAdminSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -377,5 +379,70 @@ class TicketingSystemTest extends TestCase
         // Global package defaults remain untouched
         $this->assertSame(300.0, (float) $package->fresh()->price);
         $this->assertSame(100, $package->fresh()->quantity_limit);
+    }
+
+    public function test_public_can_track_tickets_by_order_code_or_email_with_phone_and_receives_email_notifications(): void
+    {
+        Notification::fake();
+
+        $event = Event::create([
+            'title' => 'Tracked Expo',
+            'slug' => 'tracked-expo',
+            'status' => Event::STATUS_OPEN,
+            'fee_type' => Event::FEE_BULK,
+            'exhibitor_fee' => 0,
+            'currency' => 'NPR',
+        ]);
+
+        $freeTier = TicketType::create([
+            'event_id' => $event->getKey(),
+            'name' => 'Free Pass',
+            'price' => 0,
+            'currency' => 'NPR',
+            'is_active' => true,
+        ]);
+
+        $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $freeTier->getKey(),
+            'quantity' => 1,
+            'buyer_name' => 'Grace Hopper',
+            'buyer_email' => 'grace@example.com',
+            'buyer_phone' => '+977 980-111-2233',
+            'form_loaded_at' => now()->subSeconds(5)->timestamp,
+        ])->assertRedirect();
+
+        $order = TicketOrder::where('buyer_email', 'grace@example.com')->firstOrFail();
+
+        Notification::assertSentOnDemand(
+            TicketOrderStatusNotification::class,
+            fn ($notification, $channels, $notifiable) => ($notifiable->routes['mail'] ?? null) === 'grace@example.com'
+        );
+
+        $this->get(route('tickets.track'))
+            ->assertOk()
+            ->assertSee('Track Tickets');
+
+        // Order Code + normalized phone -> direct redirect
+        $this->post(route('tickets.track.lookup'), [
+            'order_code' => $order->order_code,
+            'phone' => '9779801112233',
+        ])->assertRedirect(route('ticket-orders.show', ['orderCode' => $order->order_code]));
+
+        // Email + phone -> lists order
+        $this->post(route('tickets.track.lookup'), [
+            'email' => 'grace@example.com',
+            'phone' => '9779801112233',
+        ])
+            ->assertOk()
+            ->assertSee($order->order_code)
+            ->assertSee('Tracked Expo');
+
+        // Wrong phone -> no matches
+        $this->post(route('tickets.track.lookup'), [
+            'order_code' => $order->order_code,
+            'phone' => '9999999999',
+        ])
+            ->assertOk()
+            ->assertSee('Matching Orders (0)');
     }
 }

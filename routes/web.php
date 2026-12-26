@@ -49,6 +49,10 @@ Route::get('/events/{event:slug}/tickets', [PublicEventsController::class, 'chec
 Route::post('/events/{event:slug}/tickets', [PublicEventsController::class, 'purchase'])
     ->middleware('throttle:15,1')
     ->name('events.purchase');
+Route::get('/tickets/track', [PublicEventsController::class, 'trackForm'])->name('tickets.track');
+Route::post('/tickets/track', [PublicEventsController::class, 'trackLookup'])
+    ->middleware('throttle:15,1')
+    ->name('tickets.track.lookup');
 Route::get('/ticket-orders/{orderCode}', [PublicEventsController::class, 'showOrder'])->name('ticket-orders.show');
 Route::get('/ticket-orders/{orderCode}/print', [PublicEventsController::class, 'printOrder'])->name('ticket-orders.print');
 Route::get('/ticket-orders/{orderCode}/pdf', [PublicEventsController::class, 'downloadOrderPdf'])->name('ticket-orders.pdf');

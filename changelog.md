@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.4.0] - 2026-12-26
+
+### Added
+- Add public Track My Tickets lookup, email pass delivery with PDF attachment, localStorage recent orders, and live Reverb order updates
+
 ## [v2.3.2] - 2026-12-26
 
 ### Fixed

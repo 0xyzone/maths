@@ -30,6 +30,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ url('/') }}" class="shrink-0"><x-brand-logo /></a>
             <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
+                <a href="{{ route('tickets.track') }}" class="text-slate-300 hover:text-white transition hidden sm:inline">Track Tickets</a>
                 <a href="{{ route('events.index') }}" class="text-slate-300 hover:text-white transition">&larr; All Exhibitions</a>
                 @if ($event->ticketTypes->isNotEmpty() && in_array($event->status, [\App\Models\Event::STATUS_OPEN, \App\Models\Event::STATUS_ONGOING], true))
                     <a href="{{ route('events.checkout', $event) }}" class="glass-emboss-btn px-4 py-2 rounded-full text-white font-semibold">

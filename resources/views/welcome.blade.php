@@ -55,6 +55,7 @@
             <nav class="flex items-center gap-2.5 sm:gap-5 text-xs sm:text-sm font-medium">
                 <x-reverb-status-indicator />
                 <a href="{{ route('events.index') }}" class="text-slate-300 hover:text-white transition hidden sm:inline">Exhibitions</a>
+                <a href="{{ route('tickets.track') }}" class="text-slate-300 hover:text-white transition hidden sm:inline">Track Tickets</a>
                 <a href="#how-it-works" class="text-slate-300 hover:text-white transition hidden md:inline">How It Works</a>
                 <a href="{{ url('/school/register') }}" class="glass-emboss-pill px-3.5 py-2 rounded-full text-slate-100 hidden sm:inline-flex items-center">
                     Register School

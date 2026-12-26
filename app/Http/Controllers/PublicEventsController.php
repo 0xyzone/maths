@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Ticket;
 use App\Models\TicketOrder;
 use App\Models\TicketType;
+use App\Notifications\TicketOrderStatusNotification;
 use App\Services\PanelNotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -228,6 +229,8 @@ class PublicEventsController extends Controller
             );
         }
 
+        TicketOrderStatusNotification::sendSafely($order);
+
         return redirect()->route('ticket-orders.show', ['orderCode' => $order->order_code]);
     }
 
@@ -303,5 +306,58 @@ class PublicEventsController extends Controller
         ])
             ->setPaper('a5', 'portrait')
             ->download("tickets-{$order->order_code}.pdf");
+    }
+
+    public function trackForm(): View
+    {
+        return view('tickets.track');
+    }
+
+    public function trackLookup(Request $request): View|RedirectResponse
+    {
+        $validated = $request->validate([
+            'order_code' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:50'],
+        ]);
+
+        $orderCode = strtoupper(trim((string) ($validated['order_code'] ?? '')));
+        $email = strtolower(trim((string) ($validated['email'] ?? '')));
+        $phoneRaw = trim((string) $validated['phone']);
+        $phoneDigits = preg_replace('/\D+/', '', $phoneRaw) ?? '';
+
+        if ($orderCode === '' && $email === '') {
+            return back()
+                ->withInput()
+                ->withErrors(['lookup' => 'Enter either your Order Code or Email Address along with your Phone Number.']);
+        }
+
+        $candidates = TicketOrder::query()
+            ->with(['event', 'ticketType', 'tickets'])
+            ->when($orderCode !== '', fn ($q) => $q->where('order_code', $orderCode))
+            ->when($orderCode === '' && $email !== '', fn ($q) => $q->whereRaw('LOWER(buyer_email) = ?', [$email]))
+            ->latest()
+            ->limit(25)
+            ->get();
+
+        $matches = $candidates->filter(function (TicketOrder $order) use ($phoneRaw, $phoneDigits): bool {
+            $orderPhone = trim((string) $order->buyer_phone);
+            if ($orderPhone === $phoneRaw) {
+                return true;
+            }
+
+            $orderDigits = preg_replace('/\D+/', '', $orderPhone) ?? '';
+
+            return $phoneDigits !== '' && $orderDigits !== '' && $orderDigits === $phoneDigits;
+        })->values();
+
+        if ($orderCode !== '' && $matches->count() === 1) {
+            return redirect()->route('ticket-orders.show', ['orderCode' => $matches->first()->order_code]);
+        }
+
+        return view('tickets.track', [
+            'orders' => $matches,
+            'input' => $validated,
+        ]);
     }
 }
