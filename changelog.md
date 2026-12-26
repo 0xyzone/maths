@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.4.1] - 2026-12-26
+
+### Fixed
+- Redesign PDF ticket into perforated movie-style stub pass with Sutra SVG logo and remove static status
+
 ## [v2.4.0] - 2026-12-26
 
 ### Added
