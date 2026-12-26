@@ -84,8 +84,13 @@ class TicketType extends Model
     public function availableQuantity(?int $eventId = null): ?int
     {
         $resolvedEventId = $eventId ?? ($this->pivot?->event_id ? (int) $this->pivot->event_id : null);
-        $limit = $resolvedEventId !== null && $this->pivot?->quantity_limit !== null
-            ? (int) $this->pivot->quantity_limit
+        $pivot = $this->resolvePivot($resolvedEventId !== null ? new Event(['id' => $resolvedEventId]) : null);
+        if ($pivot === null && $resolvedEventId !== null) {
+            $pivot = $this->events()->where('events.id', $resolvedEventId)->first()?->pivot;
+        }
+
+        $limit = $pivot && $pivot->quantity_limit !== null
+            ? (int) $pivot->quantity_limit
             : ($this->quantity_limit !== null ? (int) $this->quantity_limit : null);
 
         if ($limit === null) {

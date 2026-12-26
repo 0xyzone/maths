@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Events\RelationManagers;
 
+use App\Events\TicketAvailabilityUpdated;
 use App\Models\Event;
 use App\Models\TicketType;
 use Filament\Actions\AttachAction;
@@ -123,19 +124,34 @@ class TicketTypesRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
-                    ->schema(fn (EditAction $action): array => [
-                        TextInput::make('pivot.price')
+                    ->fillForm(fn (TicketType $record): array => [
+                        'pivot_price' => $record->pivot?->price,
+                        'pivot_quantity_limit' => $record->pivot?->quantity_limit,
+                    ])
+                    ->schema([
+                        TextInput::make('pivot_price')
                             ->label('Event Price Override')
                             ->numeric()
                             ->minValue(0)
                             ->placeholder('Leave blank to use package default'),
-                        TextInput::make('pivot.quantity_limit')
+                        TextInput::make('pivot_quantity_limit')
                             ->label('Event Quantity Cap Override')
                             ->numeric()
                             ->minValue(1)
                             ->placeholder('Leave blank to use package default'),
-                    ]),
-                DetachAction::make(),
+                    ])
+                    ->using(function (TicketType $record, array $data) use ($event): TicketType {
+                        $event->ticketTypes()->updateExistingPivot($record->getKey(), [
+                            'price' => filled($data['pivot_price'] ?? null) ? $data['pivot_price'] : null,
+                            'quantity_limit' => filled($data['pivot_quantity_limit'] ?? null) ? (int) $data['pivot_quantity_limit'] : null,
+                        ]);
+
+                        TicketAvailabilityUpdated::dispatchSafely($event->getKey());
+
+                        return $record->fresh();
+                    }),
+                DetachAction::make()
+                    ->after(fn () => TicketAvailabilityUpdated::dispatchSafely($event->getKey())),
             ]);
     }
 }

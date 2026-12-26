@@ -6,6 +6,7 @@ use App\Filament\Pages\TicketScanner;
 use App\Filament\Resources\Events\Pages\CreateEvent;
 use App\Filament\Resources\Events\Pages\EditEvent;
 use App\Filament\Resources\Events\RelationManagers\TicketOrdersRelationManager;
+use App\Filament\Resources\Events\RelationManagers\TicketTypesRelationManager;
 use App\Filament\Resources\TicketPackages\Pages\CreateTicketPackage;
 use App\Models\Event;
 use App\Models\PaymentMethod;
@@ -330,5 +331,51 @@ class TicketingSystemTest extends TestCase
         ])->assertSessionHasErrors(['quantity']);
 
         $this->assertSame(0, TicketOrder::where('event_id', $event->getKey())->count());
+    }
+
+    public function test_admin_can_override_ticket_package_price_and_cap_in_event_relation_manager(): void
+    {
+        $superAdmin = User::where('email', 'admin@maths.local')->firstOrFail();
+
+        $event = Event::create([
+            'title' => 'Override Expo',
+            'slug' => 'override-expo',
+            'status' => Event::STATUS_OPEN,
+            'fee_type' => Event::FEE_BULK,
+            'exhibitor_fee' => 0,
+            'currency' => 'NPR',
+        ]);
+
+        $package = TicketType::create([
+            'name' => 'Standard Pass',
+            'price' => 300,
+            'currency' => 'NPR',
+            'quantity_limit' => 100,
+            'is_active' => true,
+        ]);
+
+        $event->ticketTypes()->attach($package->getKey());
+
+        Filament::setCurrentPanel('portal');
+
+        Livewire::actingAs($superAdmin, 'web')
+            ->test(TicketTypesRelationManager::class, [
+                'ownerRecord' => $event,
+                'pageClass' => EditEvent::class,
+            ])
+            ->callTableAction('edit', $package, data: [
+                'pivot_price' => 650,
+                'pivot_quantity_limit' => 15,
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $attached = $event->ticketTypes()->whereKey($package->getKey())->firstOrFail();
+        $this->assertSame(650.0, $attached->effectivePrice($event));
+        $this->assertSame(15, $attached->effectiveQuantityLimit($event));
+        $this->assertSame(15, $attached->availableQuantity($event->getKey()));
+
+        // Global package defaults remain untouched
+        $this->assertSame(300.0, (float) $package->fresh()->price);
+        $this->assertSame(100, $package->fresh()->quantity_limit);
     }
 }
