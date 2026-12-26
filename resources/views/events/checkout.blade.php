@@ -191,10 +191,13 @@
                         </div>
                     </div>
 
-                    <button id="checkout-submit-btn" type="submit"
-                            class="glass-emboss-btn w-full py-3.5 rounded-full text-sm font-semibold text-white cursor-pointer transition">
-                        Confirm Ticket Order
-                    </button>
+                    <div class="space-y-2">
+                        <button id="checkout-submit-btn" type="submit"
+                                class="glass-emboss-btn w-full py-3.5 rounded-full text-sm font-semibold text-white cursor-pointer transition">
+                            Confirm Ticket Order
+                        </button>
+                        <p id="checkout-submit-hint" class="text-center text-xs text-amber-300/90 hidden"></p>
+                    </div>
                 </form>
             @endif
         </div>
@@ -212,10 +215,59 @@
             const qtyHint = document.getElementById('quantity-availability-hint');
             const qtyError = document.getElementById('quantity-live-error');
             const submitBtn = document.getElementById('checkout-submit-btn');
+            const submitHint = document.getElementById('checkout-submit-hint');
+            const buyerNameInput = document.getElementById('buyer_name');
+            const buyerPhoneInput = document.getElementById('buyer_phone');
+            const buyerEmailInput = document.getElementById('buyer_email');
+            const refInput = document.getElementById('reference_number');
+            const receiptInputEl = document.getElementById('receipt');
             const totalEl = document.getElementById('ticket-total-display');
             const paymentSection = document.getElementById('payment-section');
             const methodSelect = document.getElementById('payment_method_id');
             const methodSlot = document.getElementById('payment-method-card-slot');
+
+            function updateSubmitState(qtyValid, onSale, available, total) {
+                if (!submitBtn) return;
+
+                if (!onSale || available === 0) {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    submitBtn.textContent = 'Sold Out';
+                    if (submitHint) {
+                        submitHint.textContent = 'This pass tier is currently sold out.';
+                        submitHint.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                const missing = [];
+                if (!qtyValid) missing.push('valid pass quantity');
+                if (!buyerNameInput || buyerNameInput.value.trim() === '') missing.push('full name');
+                if (!buyerPhoneInput || buyerPhoneInput.value.trim() === '') missing.push('phone number');
+                if (buyerEmailInput && buyerEmailInput.value.trim() !== '' && !buyerEmailInput.checkValidity()) {
+                    missing.push('valid email');
+                }
+                if (total > 0) {
+                    if (!refInput || refInput.value.trim() === '') missing.push('transaction / reference ID');
+                    if (!receiptInputEl || !receiptInputEl.files || receiptInputEl.files.length === 0) missing.push('payment receipt screenshot');
+                }
+
+                const ready = missing.length === 0;
+                submitBtn.disabled = !ready;
+                submitBtn.classList.toggle('opacity-50', !ready);
+                submitBtn.classList.toggle('cursor-not-allowed', !ready);
+                submitBtn.textContent = 'Confirm Ticket Order';
+
+                if (submitHint) {
+                    if (ready) {
+                        submitHint.textContent = '';
+                        submitHint.classList.add('hidden');
+                    } else {
+                        submitHint.textContent = `Please provide: ${missing.join(', ')}.`;
+                        submitHint.classList.remove('hidden');
+                    }
+                }
+            }
 
             function updateTotalAndAvailability() {
                 if (!tierSelect || !qtyInput || !totalEl) return;
@@ -266,13 +318,6 @@
                 qtyInput.setCustomValidity(errorMsg);
                 qtyInput.classList.toggle('border-rose-400/70', !isValid);
 
-                if (submitBtn) {
-                    submitBtn.disabled = !isValid;
-                    submitBtn.classList.toggle('opacity-50', !isValid);
-                    submitBtn.classList.toggle('cursor-not-allowed', !isValid);
-                    submitBtn.textContent = (!onSale || available === 0) ? 'Sold Out' : 'Confirm Ticket Order';
-                }
-
                 const effectiveQty = isValid ? parsedQty : Math.max(1, Math.min(maxAllowed || 1, Number.isFinite(parsedQty) ? parsedQty : 1));
                 const price = tier ? Number(tier.price) : 0;
                 const total = (!onSale || available === 0) ? 0 : price * effectiveQty;
@@ -283,6 +328,8 @@
                 if (paymentSection) {
                     paymentSection.style.display = total <= 0 ? 'none' : 'block';
                 }
+
+                updateSubmitState(isValid, onSale, available, total);
             }
 
             function refreshSelectOptionLabels() {
@@ -306,6 +353,10 @@
             tierSelect?.addEventListener('change', updateTotalAndAvailability);
             qtyInput?.addEventListener('input', updateTotalAndAvailability);
             qtyInput?.addEventListener('change', updateTotalAndAvailability);
+            buyerNameInput?.addEventListener('input', updateTotalAndAvailability);
+            buyerPhoneInput?.addEventListener('input', updateTotalAndAvailability);
+            buyerEmailInput?.addEventListener('input', updateTotalAndAvailability);
+            refInput?.addEventListener('input', updateTotalAndAvailability);
             methodSelect?.addEventListener('change', updateMethodCard);
 
             form?.addEventListener('submit', (e) => {
@@ -367,6 +418,7 @@
                     previewState?.classList.add('hidden');
                     previewState?.classList.remove('flex');
                     if (previewImg) previewImg.src = '';
+                    updateTotalAndAvailability();
                     return;
                 }
 
@@ -380,6 +432,7 @@
                 emptyState?.classList.add('hidden');
                 previewState?.classList.remove('hidden');
                 previewState?.classList.add('flex');
+                updateTotalAndAvailability();
             }
 
             dropzone?.addEventListener('click', (e) => {
