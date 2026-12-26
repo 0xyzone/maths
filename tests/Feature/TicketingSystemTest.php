@@ -70,6 +70,7 @@ class TicketingSystemTest extends TestCase
             'buyer_name' => 'Visitor One',
             'buyer_phone' => '9800000001',
             'buyer_email' => 'visitor@example.com',
+            'form_loaded_at' => now()->subSeconds(5)->timestamp,
         ]);
 
         $order = TicketOrder::where('buyer_name', 'Visitor One')->firstOrFail();
@@ -124,6 +125,7 @@ class TicketingSystemTest extends TestCase
             'payment_method_id' => $method->getKey(),
             'reference_number' => 'KHL-5544',
             'receipt' => UploadedFile::fake()->image('receipt.png'),
+            'form_loaded_at' => now()->subSeconds(5)->timestamp,
         ])->assertRedirect();
 
         $order = TicketOrder::where('reference_number', 'KHL-5544')->firstOrFail();
@@ -257,6 +259,7 @@ class TicketingSystemTest extends TestCase
             'buyer_name' => 'Ada Lovelace',
             'buyer_email' => 'ada@example.com',
             'buyer_phone' => '9800000001',
+            'form_loaded_at' => now()->subSeconds(5)->timestamp,
         ])->assertRedirect();
 
         $order = TicketOrder::where('buyer_email', 'ada@example.com')->with('tickets')->firstOrFail();
@@ -276,5 +279,56 @@ class TicketingSystemTest extends TestCase
         $singlePdf->assertOk();
         $this->assertStringContainsString('application/pdf', (string) $singlePdf->headers->get('content-type'));
         $this->assertStringStartsWith('%PDF-', $singlePdf->getContent());
+    }
+
+    public function test_ticket_purchase_blocks_bots_and_enforces_remaining_cap(): void
+    {
+        $event = Event::create([
+            'title' => 'Limited Cap Expo',
+            'slug' => 'limited-cap-expo',
+            'status' => Event::STATUS_OPEN,
+            'fee_type' => Event::FEE_BULK,
+            'exhibitor_fee' => 0,
+            'currency' => 'NPR',
+        ]);
+
+        $tier = TicketType::create([
+            'event_id' => $event->getKey(),
+            'name' => 'Front Row',
+            'price' => 0,
+            'currency' => 'NPR',
+            'quantity_limit' => 3,
+            'is_active' => true,
+        ]);
+
+        // Honeypot filled -> blocked
+        $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $tier->getKey(),
+            'quantity' => 1,
+            'buyer_name' => 'Bot Buyer',
+            'buyer_phone' => '9800000099',
+            'website_url' => 'https://spam.example.com',
+            'form_loaded_at' => now()->subSeconds(10)->timestamp,
+        ])->assertSessionHasErrors(['buyer_name']);
+
+        // Too fast (< 3s) -> blocked
+        $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $tier->getKey(),
+            'quantity' => 1,
+            'buyer_name' => 'Fast Bot',
+            'buyer_phone' => '9800000098',
+            'form_loaded_at' => now()->timestamp,
+        ])->assertSessionHasErrors(['buyer_name']);
+
+        // Exceeding remaining quantity -> blocked
+        $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $tier->getKey(),
+            'quantity' => 5,
+            'buyer_name' => 'Over Buyer',
+            'buyer_phone' => '9800000097',
+            'form_loaded_at' => now()->subSeconds(5)->timestamp,
+        ])->assertSessionHasErrors(['quantity']);
+
+        $this->assertSame(0, TicketOrder::where('event_id', $event->getKey())->count());
     }
 }

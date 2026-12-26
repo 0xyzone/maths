@@ -6,6 +6,8 @@
             'price' => $t->effectivePrice($event),
             'currency' => $t->currency,
             'name' => $t->name,
+            'available' => $t->availableQuantity($event->getKey()),
+            'on_sale' => $t->isOnSale($event->getKey()),
         ],
     ]);
     $methodsHtml = $event->paymentMethods->mapWithKeys(fn ($m) => [
@@ -63,8 +65,13 @@
                     Ticket packages for this exhibition have not been published yet.
                 </div>
             @else
-                <form method="POST" action="{{ route('events.purchase', $event) }}" enctype="multipart/form-data" class="space-y-6">
+                <form id="ticket-checkout-form" method="POST" action="{{ route('events.purchase', $event) }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf
+                    <input type="hidden" name="form_loaded_at" value="{{ now()->timestamp }}">
+                    <div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+                        <label for="website_url">Website</label>
+                        <input id="website_url" name="website_url" type="text" tabindex="-1" autocomplete="off">
+                    </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
@@ -72,8 +79,11 @@
                             <select id="ticket_type_id" name="ticket_type_id" required
                                     class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
                                 @foreach ($event->ticketTypes as $tier)
+                                    @php
+                                        $tierAvailable = $tier->availableQuantity($event->getKey());
+                                    @endphp
                                     <option value="{{ $tier->getKey() }}" @selected((int) old('ticket_type_id') === $tier->getKey())>
-                                        {{ $tier->name }} — {{ $tier->formattedPrice($event) }}
+                                        {{ $tier->name }} — {{ $tier->formattedPrice($event) }}@if($tierAvailable !== null) ({{ $tierAvailable > 0 ? "{$tierAvailable} left" : 'Sold out' }})@endif
                                     </option>
                                 @endforeach
                             </select>
@@ -81,9 +91,13 @@
                         </div>
 
                         <div>
-                            <label for="quantity" class="block text-xs font-medium text-slate-300 mb-1.5">How many passes?</label>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label for="quantity" class="block text-xs font-medium text-slate-300">How many passes?</label>
+                                <span id="quantity-availability-hint" class="text-[11px] font-medium text-cyan-300"></span>
+                            </div>
                             <input id="quantity" name="quantity" type="number" min="1" max="20" value="{{ old('quantity', 1) }}" required
                                    class="ds-input w-full rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            <p id="quantity-live-error" class="mt-1 text-xs text-rose-400 hidden"></p>
                             @error('quantity') <p class="mt-1 text-xs text-rose-400">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -177,8 +191,8 @@
                         </div>
                     </div>
 
-                    <button type="submit"
-                            class="glass-emboss-btn w-full py-3.5 rounded-full text-sm font-semibold text-white cursor-pointer">
+                    <button id="checkout-submit-btn" type="submit"
+                            class="glass-emboss-btn w-full py-3.5 rounded-full text-sm font-semibold text-white cursor-pointer transition">
                         Confirm Ticket Order
                     </button>
                 </form>
@@ -188,26 +202,100 @@
 
     <script>
         (function () {
+            const eventId = {{ (int) $event->getKey() }};
             const tiers = @json($tiersJson);
             const methodsHtml = @json($methodsHtml);
 
+            const form = document.getElementById('ticket-checkout-form');
             const tierSelect = document.getElementById('ticket_type_id');
             const qtyInput = document.getElementById('quantity');
+            const qtyHint = document.getElementById('quantity-availability-hint');
+            const qtyError = document.getElementById('quantity-live-error');
+            const submitBtn = document.getElementById('checkout-submit-btn');
             const totalEl = document.getElementById('ticket-total-display');
             const paymentSection = document.getElementById('payment-section');
             const methodSelect = document.getElementById('payment_method_id');
             const methodSlot = document.getElementById('payment-method-card-slot');
 
-            function updateTotal() {
+            function updateTotalAndAvailability() {
                 if (!tierSelect || !qtyInput || !totalEl) return;
                 const tier = tiers[tierSelect.value];
-                const qty = Math.max(1, parseInt(qtyInput.value || '1', 10));
+                const available = tier && tier.available !== null && tier.available !== undefined
+                    ? Number(tier.available)
+                    : null;
+                const onSale = tier ? Boolean(tier.on_sale) : false;
+                const maxAllowed = available === null ? 20 : Math.max(0, Math.min(20, available));
+
+                qtyInput.max = String(maxAllowed);
+
+                if (qtyHint) {
+                    if (!onSale || available === 0) {
+                        qtyHint.textContent = 'Sold out';
+                        qtyHint.className = 'text-[11px] font-semibold text-rose-400';
+                    } else if (available !== null) {
+                        qtyHint.textContent = available <= 5 ? `Only ${available} left` : `${available} remaining`;
+                        qtyHint.className = available <= 5
+                            ? 'text-[11px] font-semibold text-amber-300'
+                            : 'text-[11px] font-medium text-cyan-300';
+                    } else {
+                        qtyHint.textContent = 'Max 20 per order';
+                        qtyHint.className = 'text-[11px] font-medium text-slate-400';
+                    }
+                }
+
+                const rawVal = qtyInput.value.trim();
+                const parsedQty = rawVal === '' ? NaN : Number(rawVal);
+                let errorMsg = '';
+
+                if (!onSale || available === 0) {
+                    errorMsg = `${tier?.name || 'This tier'} is currently sold out.`;
+                } else if (!Number.isInteger(parsedQty) || parsedQty < 1) {
+                    errorMsg = 'Please enter at least 1 pass.';
+                } else if (available !== null && parsedQty > available) {
+                    errorMsg = `Only ${available} ticket(s) remaining for ${tier.name}.`;
+                } else if (parsedQty > 20) {
+                    errorMsg = 'Maximum 20 passes allowed per order.';
+                }
+
+                const isValid = errorMsg === '';
+                if (qtyError) {
+                    qtyError.textContent = errorMsg;
+                    qtyError.classList.toggle('hidden', isValid);
+                }
+
+                qtyInput.setCustomValidity(errorMsg);
+                qtyInput.classList.toggle('border-rose-400/70', !isValid);
+
+                if (submitBtn) {
+                    submitBtn.disabled = !isValid;
+                    submitBtn.classList.toggle('opacity-50', !isValid);
+                    submitBtn.classList.toggle('cursor-not-allowed', !isValid);
+                    submitBtn.textContent = (!onSale || available === 0) ? 'Sold Out' : 'Confirm Ticket Order';
+                }
+
+                const effectiveQty = isValid ? parsedQty : Math.max(1, Math.min(maxAllowed || 1, Number.isFinite(parsedQty) ? parsedQty : 1));
                 const price = tier ? Number(tier.price) : 0;
-                const total = price * qty;
-                totalEl.textContent = total <= 0 ? 'Free' : `${tier.currency} ${total.toLocaleString()}`;
+                const total = (!onSale || available === 0) ? 0 : price * effectiveQty;
+                totalEl.textContent = (!onSale || available === 0)
+                    ? 'Unavailable'
+                    : (total <= 0 ? 'Free' : `${tier.currency} ${total.toLocaleString()}`);
+
                 if (paymentSection) {
                     paymentSection.style.display = total <= 0 ? 'none' : 'block';
                 }
+            }
+
+            function refreshSelectOptionLabels() {
+                if (!tierSelect) return;
+                Array.from(tierSelect.options).forEach((opt) => {
+                    const tier = tiers[opt.value];
+                    if (!tier) return;
+                    const priceLabel = Number(tier.price) <= 0 ? 'Free' : `${tier.currency} ${Number(tier.price).toLocaleString()}`;
+                    const availSuffix = tier.available !== null && tier.available !== undefined
+                        ? ` (${tier.available > 0 ? `${tier.available} left` : 'Sold out'})`
+                        : '';
+                    opt.textContent = `${tier.name} — ${priceLabel}${availSuffix}`;
+                });
             }
 
             function updateMethodCard() {
@@ -215,12 +303,48 @@
                 methodSlot.innerHTML = methodsHtml[methodSelect.value] || '';
             }
 
-            tierSelect?.addEventListener('change', updateTotal);
-            qtyInput?.addEventListener('input', updateTotal);
+            tierSelect?.addEventListener('change', updateTotalAndAvailability);
+            qtyInput?.addEventListener('input', updateTotalAndAvailability);
+            qtyInput?.addEventListener('change', updateTotalAndAvailability);
             methodSelect?.addEventListener('change', updateMethodCard);
 
-            updateTotal();
+            form?.addEventListener('submit', (e) => {
+                updateTotalAndAvailability();
+                if (submitBtn?.disabled) {
+                    e.preventDefault();
+                    qtyInput?.focus();
+                }
+            });
+
+            updateTotalAndAvailability();
             updateMethodCard();
+
+            function subscribeTicketAvailability() {
+                if (!window.Echo) return false;
+                window.Echo.channel(`event.${eventId}`)
+                    .listen('.TicketAvailabilityUpdated', (payload) => {
+                        if (!payload || !payload.tiers) return;
+                        Object.entries(payload.tiers).forEach(([id, info]) => {
+                            if (tiers[id]) {
+                                tiers[id].available = info.available;
+                                tiers[id].on_sale = info.on_sale;
+                            }
+                        });
+                        refreshSelectOptionLabels();
+                        updateTotalAndAvailability();
+                    });
+                return true;
+            }
+
+            if (!subscribeTicketAvailability()) {
+                let tries = 0;
+                const timer = setInterval(() => {
+                    tries++;
+                    if (subscribeTicketAvailability() || tries >= 25) {
+                        clearInterval(timer);
+                    }
+                }, 400);
+            }
 
             // Frosted-glass receipt upload dropzone + live image preview
             const receiptInput = document.getElementById('receipt');

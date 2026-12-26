@@ -13,6 +13,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -79,6 +81,29 @@ class PublicEventsController extends Controller
     {
         abort_if(! in_array($event->status, [Event::STATUS_OPEN, Event::STATUS_ONGOING], true), 404);
 
+        if (filled($request->input('website_url'))) {
+            throw ValidationException::withMessages([
+                'buyer_name' => 'Submission blocked. Please try again.',
+            ]);
+        }
+
+        $loadedAt = (int) $request->input('form_loaded_at', 0);
+        if ($loadedAt <= 0 || (now()->timestamp - $loadedAt) < 3) {
+            throw ValidationException::withMessages([
+                'buyer_name' => 'Please take a moment to review your details before submitting.',
+            ]);
+        }
+
+        $ipKey = 'ticket-purchase:ip:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($ipKey, 5)) {
+            $seconds = RateLimiter::availableIn($ipKey);
+
+            throw ValidationException::withMessages([
+                'quantity' => "Too many ticket requests. Please wait {$seconds} seconds before trying again.",
+            ]);
+        }
+        RateLimiter::hit($ipKey, 600);
+
         $validated = $request->validate([
             'ticket_type_id' => ['required', 'integer'],
             'quantity' => ['required', 'integer', 'min:1', 'max:20'],
@@ -93,24 +118,23 @@ class PublicEventsController extends Controller
             'receipt' => ['nullable', 'image', 'max:8192'],
         ]);
 
-        /** @var TicketType $ticketType */
-        $ticketType = $event->ticketTypes()->whereKey($validated['ticket_type_id'])->firstOrFail();
+        $pendingForPhone = TicketOrder::query()
+            ->where('event_id', $event->getKey())
+            ->where('status', TicketOrder::STATUS_PENDING)
+            ->where('buyer_phone', $validated['buyer_phone'])
+            ->where('created_at', '>=', now()->subMinutes(15))
+            ->count();
 
-        if (! $ticketType->isOnSale($event->getKey())) {
+        if ($pendingForPhone >= 3) {
             throw ValidationException::withMessages([
-                'ticket_type_id' => 'This ticket tier is not currently available for sale.',
+                'buyer_phone' => 'You already have pending ticket orders awaiting verification. Please wait before submitting another.',
             ]);
         }
 
+        /** @var TicketType $previewTier */
+        $previewTier = $event->ticketTypes()->whereKey($validated['ticket_type_id'])->firstOrFail();
         $quantity = (int) $validated['quantity'];
-        $available = $ticketType->availableQuantity($event->getKey());
-        if ($available !== null && $quantity > $available) {
-            throw ValidationException::withMessages([
-                'quantity' => "Only {$available} ticket(s) remaining for {$ticketType->name}.",
-            ]);
-        }
-
-        $unitPrice = $ticketType->effectivePrice($event);
+        $unitPrice = $previewTier->effectivePrice($event);
         $totalAmount = round($unitPrice * $quantity, 2);
         $isFree = $totalAmount <= 0;
 
@@ -133,32 +157,68 @@ class PublicEventsController extends Controller
             ? $request->file('receipt')->store('ticket-receipts', 'public')
             : null;
 
-        $order = DB::transaction(function () use ($event, $ticketType, $selectedMethod, $validated, $quantity, $unitPrice, $totalAmount, $isFree, $receiptPath): TicketOrder {
-            $order = TicketOrder::create([
-                'event_id' => $event->getKey(),
-                'ticket_type_id' => $ticketType->getKey(),
-                'payment_method_id' => $selectedMethod?->getKey(),
-                'buyer_name' => $validated['buyer_name'],
-                'buyer_email' => $validated['buyer_email'] ?? null,
-                'buyer_phone' => $validated['buyer_phone'],
-                'quantity' => $quantity,
-                'unit_price' => $unitPrice,
-                'total_amount' => $totalAmount,
-                'payment_method' => $isFree ? 'free' : ($selectedMethod?->type ?? ($validated['payment_method'] ?? 'bank_transfer')),
-                'reference_number' => $validated['reference_number'] ?? null,
-                'receipt_path' => $receiptPath,
-                'status' => $isFree ? TicketOrder::STATUS_VERIFIED : TicketOrder::STATUS_PENDING,
-                'verified_at' => $isFree ? now() : null,
-            ]);
+        try {
+            $order = DB::transaction(function () use ($event, $validated, $selectedMethod, $quantity, $receiptPath): TicketOrder {
+                TicketType::query()->whereKey($validated['ticket_type_id'])->lockForUpdate()->first();
+                DB::table('event_ticket_type')
+                    ->where('event_id', $event->getKey())
+                    ->where('ticket_type_id', $validated['ticket_type_id'])
+                    ->lockForUpdate()
+                    ->first();
 
-            if ($isFree) {
-                $order->issueTickets($validated['holder_names'] ?? []);
+                /** @var TicketType $ticketType */
+                $ticketType = $event->ticketTypes()->whereKey($validated['ticket_type_id'])->firstOrFail();
+
+                if (! $ticketType->isOnSale($event->getKey())) {
+                    throw ValidationException::withMessages([
+                        'ticket_type_id' => 'This ticket tier is not currently available for sale.',
+                    ]);
+                }
+
+                $available = $ticketType->availableQuantity($event->getKey());
+                if ($available !== null && $quantity > $available) {
+                    throw ValidationException::withMessages([
+                        'quantity' => "Only {$available} ticket(s) remaining for {$ticketType->name}.",
+                    ]);
+                }
+
+                $unitPrice = $ticketType->effectivePrice($event);
+                $totalAmount = round($unitPrice * $quantity, 2);
+                $isFree = $totalAmount <= 0;
+
+                $order = TicketOrder::create([
+                    'event_id' => $event->getKey(),
+                    'ticket_type_id' => $ticketType->getKey(),
+                    'payment_method_id' => $selectedMethod?->getKey(),
+                    'buyer_name' => $validated['buyer_name'],
+                    'buyer_email' => $validated['buyer_email'] ?? null,
+                    'buyer_phone' => $validated['buyer_phone'],
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'total_amount' => $totalAmount,
+                    'payment_method' => $isFree ? 'free' : ($selectedMethod?->type ?? ($validated['payment_method'] ?? 'bank_transfer')),
+                    'reference_number' => $validated['reference_number'] ?? null,
+                    'receipt_path' => $receiptPath,
+                    'status' => $isFree ? TicketOrder::STATUS_VERIFIED : TicketOrder::STATUS_PENDING,
+                    'verified_at' => $isFree ? now() : null,
+                ]);
+
+                if ($isFree) {
+                    $order->issueTickets($validated['holder_names'] ?? []);
+                }
+
+                return $order;
+            });
+        } catch (\Throwable $e) {
+            if ($receiptPath) {
+                Storage::disk('public')->delete($receiptPath);
             }
 
-            return $order;
-        });
+            throw $e;
+        }
 
         if (! $isFree) {
+            $ticketType = $order->ticketType;
             PanelNotificationService::notifyPortalAdmins(
                 title: 'New Ticket Order Submitted',
                 body: "{$order->buyer_name} ordered {$order->quantity}x {$ticketType->name} for {$event->title} ({$ticketType->currency} ".number_format($totalAmount, 0).').',

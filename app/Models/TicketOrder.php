@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\TicketAvailabilityUpdated;
 use App\Models\Concerns\LogsModelActivity;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -83,6 +84,14 @@ class TicketOrder extends Model
 
         static::deleting(function (TicketOrder $order): void {
             static::deleteReceiptFile($order->receipt_path);
+        });
+
+        static::saved(function (TicketOrder $order): void {
+            TicketAvailabilityUpdated::dispatchSafely($order->event_id);
+        });
+
+        static::deleted(function (TicketOrder $order): void {
+            TicketAvailabilityUpdated::dispatchSafely($order->event_id);
         });
     }
 
