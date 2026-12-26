@@ -9,7 +9,7 @@ Read this file at the start of every task so you have immediate context without 
 - **Admin / Portal**: Filament `^5.0` (`PortalPanelProvider` at `app/Providers/Filament/PortalPanelProvider.php`, path `/portal`)
 - **Frontend**: Blade + Tailwind CSS v4 (`@tailwindcss/vite` + Vite 8). **NEVER run `npm run build` / `vite build`** (user rule). Use `npm run dev` or inline/CDN/Blade-safe styles when needed.
 - **Database**: MySQL (`DB_DATABASE=maths`, `127.0.0.1:3306`, user `root`, empty password)
-- **Local Domain**: `https://maths.local` (MAMP Apache vhost in `/Applications/MAMP/conf/apache/extra/httpd-vhosts.conf`, SSL certs in `/Applications/MAMP/conf/apache/ssl/maths*`)
+- **Local Domain**: `https://maths.local` (macOS MAMP vhost in `/Applications/MAMP/conf/apache/extra/httpd-vhosts.conf` & SSL in `/Applications/MAMP/conf/apache/ssl/maths*`; Windows WAMP64 vhost in `D:\wamp64\bin\apache\apache2.4.65\conf\extra\httpd-vhosts.conf` & CA-signed SSL in `D:\wamp64\bin\apache\apache2.4.65\conf\ssl\maths*`)
 - **Laravel Boost**: Installed (`laravel/boost` v2.11).
 
 ## 2. Key Files & Directories

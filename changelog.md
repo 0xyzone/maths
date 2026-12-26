@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.9] - 2026-12-26
+
+### Fixed
+- Support Windows WAMP SSL paths in Vite config and disable Vite manifest requirement in PHPUnit TestCase
+
 ## [v2.1.8] - 2026-12-25
 
 ### Fixed
