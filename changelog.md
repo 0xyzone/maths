@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.2.0] - 2026-12-26
+
+### Added
+- Add downloadable A5 Sutra QR pass PDFs for public ticket orders and individual tickets
+
 ## [v2.1.10] - 2026-12-26
 
 ### Added

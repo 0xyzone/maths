@@ -93,6 +93,11 @@ class Ticket extends Model
         return (new Writer($renderer))->writeString($this->qr_token);
     }
 
+    public function qrSvgDataUri(int $size = 240): string
+    {
+        return 'data:image/svg+xml;base64,'.base64_encode($this->qrSvg($size));
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);

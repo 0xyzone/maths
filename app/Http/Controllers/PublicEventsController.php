@@ -7,9 +7,11 @@ use App\Models\Ticket;
 use App\Models\TicketOrder;
 use App\Models\TicketType;
 use App\Services\PanelNotificationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -209,5 +211,37 @@ class PublicEventsController extends Controller
             'tickets' => $order->tickets,
             'width' => $width,
         ]);
+    }
+
+    public function downloadTicketPdf(string $ticketCode): Response
+    {
+        $ticket = Ticket::query()
+            ->where('ticket_code', $ticketCode)
+            ->with(['event', 'ticketType', 'order'])
+            ->firstOrFail();
+
+        return Pdf::loadView('tickets.pdf', [
+            'tickets' => collect([$ticket]),
+            'title' => "Ticket {$ticket->ticket_code}",
+        ])
+            ->setPaper('a5', 'portrait')
+            ->download("ticket-{$ticket->ticket_code}.pdf");
+    }
+
+    public function downloadOrderPdf(string $orderCode): Response
+    {
+        $order = TicketOrder::query()
+            ->where('order_code', $orderCode)
+            ->with(['tickets.event', 'tickets.ticketType', 'tickets.order'])
+            ->firstOrFail();
+
+        abort_if($order->tickets->isEmpty(), 404);
+
+        return Pdf::loadView('tickets.pdf', [
+            'tickets' => $order->tickets,
+            'title' => "Order {$order->order_code} Tickets",
+        ])
+            ->setPaper('a5', 'portrait')
+            ->download("tickets-{$order->order_code}.pdf");
     }
 }

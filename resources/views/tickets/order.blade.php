@@ -53,8 +53,12 @@
                     </span>
 
                     @if ($order->tickets->isNotEmpty())
-                        <a href="{{ route('ticket-orders.print', $order->order_code) }}" target="_blank"
+                        <a href="{{ route('ticket-orders.pdf', $order->order_code) }}"
                            class="glass-emboss-btn px-4 py-2 rounded-full text-xs font-semibold text-white">
+                            Download All Tickets (PDF)
+                        </a>
+                        <a href="{{ route('ticket-orders.print', $order->order_code) }}" target="_blank"
+                           class="glass-emboss-pill px-4 py-2 rounded-full text-xs font-semibold text-white">
                             Print All Thermal Tickets
                         </a>
                     @endif
@@ -90,15 +94,21 @@
                             <div class="text-sm text-slate-300 mt-0.5">{{ $ticket->holder_name }}</div>
                         </div>
 
-                        <div class="flex gap-2.5 w-full">
-                            <a href="{{ route('tickets.print', ['ticketCode' => $ticket->ticket_code, 'width' => '80']) }}" target="_blank"
-                               class="glass-emboss-pill flex-1 py-2 rounded-xl text-xs font-medium text-white">
-                                Print 80mm
+                        <div class="flex flex-col gap-2 w-full">
+                            <a href="{{ route('tickets.pdf', $ticket->ticket_code) }}"
+                               class="glass-emboss-btn w-full py-2.5 rounded-xl text-xs font-semibold text-white text-center">
+                                Download PDF Pass
                             </a>
-                            <a href="{{ route('tickets.print', ['ticketCode' => $ticket->ticket_code, 'width' => '58']) }}" target="_blank"
-                               class="glass-emboss-pill flex-1 py-2 rounded-xl text-xs font-medium text-white">
-                                Print 58mm
-                            </a>
+                            <div class="flex gap-2.5 w-full">
+                                <a href="{{ route('tickets.print', ['ticketCode' => $ticket->ticket_code, 'width' => '80']) }}" target="_blank"
+                                   class="glass-emboss-pill flex-1 py-2 rounded-xl text-xs font-medium text-white">
+                                    Print 80mm
+                                </a>
+                                <a href="{{ route('tickets.print', ['ticketCode' => $ticket->ticket_code, 'width' => '58']) }}" target="_blank"
+                                   class="glass-emboss-pill flex-1 py-2 rounded-xl text-xs font-medium text-white">
+                                    Print 58mm
+                                </a>
+                            </div>
                         </div>
                     </div>
                 @endforeach

@@ -231,4 +231,50 @@ class TicketingSystemTest extends TestCase
             ->assertSee('VIP Mathematician Pass')
             ->assertSee('NPR 750');
     }
+
+    public function test_public_can_download_order_and_individual_ticket_pdfs(): void
+    {
+        $event = Event::create([
+            'title' => 'PDF Pass Expo',
+            'slug' => 'pdf-pass-expo',
+            'status' => Event::STATUS_OPEN,
+            'fee_type' => Event::FEE_BULK,
+            'exhibitor_fee' => 0,
+            'currency' => 'NPR',
+        ]);
+
+        $freeTier = TicketType::create([
+            'event_id' => $event->getKey(),
+            'name' => 'General Admission',
+            'price' => 0,
+            'currency' => 'NPR',
+            'is_active' => true,
+        ]);
+
+        $this->post("/events/{$event->slug}/tickets", [
+            'ticket_type_id' => $freeTier->getKey(),
+            'quantity' => 2,
+            'buyer_name' => 'Ada Lovelace',
+            'buyer_email' => 'ada@example.com',
+            'buyer_phone' => '9800000001',
+        ])->assertRedirect();
+
+        $order = TicketOrder::where('buyer_email', 'ada@example.com')->with('tickets')->firstOrFail();
+        $ticket = $order->tickets->firstOrFail();
+
+        $this->get(route('ticket-orders.show', $order->order_code))
+            ->assertOk()
+            ->assertSee('Download All Tickets (PDF)')
+            ->assertSee('Download PDF Pass');
+
+        $orderPdf = $this->get(route('ticket-orders.pdf', $order->order_code));
+        $orderPdf->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $orderPdf->headers->get('content-type'));
+        $this->assertStringStartsWith('%PDF-', $orderPdf->getContent());
+
+        $singlePdf = $this->get(route('tickets.pdf', $ticket->ticket_code));
+        $singlePdf->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $singlePdf->headers->get('content-type'));
+        $this->assertStringStartsWith('%PDF-', $singlePdf->getContent());
+    }
 }

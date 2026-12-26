@@ -51,7 +51,9 @@ Route::post('/events/{event:slug}/tickets', [PublicEventsController::class, 'pur
     ->name('events.purchase');
 Route::get('/ticket-orders/{orderCode}', [PublicEventsController::class, 'showOrder'])->name('ticket-orders.show');
 Route::get('/ticket-orders/{orderCode}/print', [PublicEventsController::class, 'printOrder'])->name('ticket-orders.print');
+Route::get('/ticket-orders/{orderCode}/pdf', [PublicEventsController::class, 'downloadOrderPdf'])->name('ticket-orders.pdf');
 Route::get('/tickets/{ticketCode}/print', [PublicEventsController::class, 'printTicket'])->name('tickets.print');
+Route::get('/tickets/{ticketCode}/pdf', [PublicEventsController::class, 'downloadTicketPdf'])->name('tickets.pdf');
 
 Route::get('/school/verify-email/{id}/{hash}', function (int $id, string $hash) {
     $school = School::findOrFail($id);
