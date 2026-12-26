@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Event extends Model
@@ -35,6 +36,8 @@ class Event extends Model
     protected $fillable = [
         'title',
         'slug',
+        'logo_path',
+        'banner_path',
         'theme',
         'description',
         'venue',
@@ -80,6 +83,53 @@ class Event extends Model
                 $event->slug = $slug;
             }
         });
+
+        static::updating(function (Event $event): void {
+            if ($event->isDirty('logo_path')) {
+                $oldLogo = $event->getOriginal('logo_path');
+                if (filled($oldLogo) && $oldLogo !== $event->logo_path) {
+                    static::deleteMediaFile($oldLogo);
+                }
+            }
+
+            if ($event->isDirty('banner_path')) {
+                $oldBanner = $event->getOriginal('banner_path');
+                if (filled($oldBanner) && $oldBanner !== $event->banner_path) {
+                    static::deleteMediaFile($oldBanner);
+                }
+            }
+        });
+
+        static::deleting(function (Event $event): void {
+            static::deleteMediaFile($event->logo_path);
+            static::deleteMediaFile($event->banner_path);
+        });
+    }
+
+    public static function deleteMediaFile(?string $path): void
+    {
+        if (blank($path)) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        if ($disk->exists($path)) {
+            $disk->delete($path);
+        }
+    }
+
+    public function logoUrl(): ?string
+    {
+        return filled($this->logo_path)
+            ? Storage::disk('public')->url($this->logo_path)
+            : null;
+    }
+
+    public function bannerUrl(): string
+    {
+        return filled($this->banner_path)
+            ? Storage::disk('public')->url($this->banner_path)
+            : asset('images/everest-default-banner.jpg');
     }
 
     public function isPerStudentFee(): bool

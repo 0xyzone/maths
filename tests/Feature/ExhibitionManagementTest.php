@@ -434,4 +434,48 @@ class ExhibitionManagementTest extends TestCase
         $media->delete();
         Storage::disk('public')->assertMissing($photoPath);
     }
+
+    public function test_event_logo_and_banner_rendering_and_media_cleanup(): void
+    {
+        Storage::fake('public');
+
+        $event = Event::create([
+            'title' => 'Himalayan Maths Expo',
+            'slug' => 'himalayan-maths-expo',
+            'status' => Event::STATUS_OPEN,
+            'fee_type' => Event::FEE_BULK,
+            'exhibitor_fee' => 0,
+            'currency' => 'NPR',
+        ]);
+
+        // Defaults to Mount Everest fallback banner when no banner is uploaded
+        $this->assertStringContainsString('images/everest-default-banner.jpg', $event->bannerUrl());
+        $this->assertNull($event->logoUrl());
+
+        $this->get("/events/{$event->slug}")
+            ->assertOk()
+            ->assertSee('images/everest-default-banner.jpg', false);
+
+        $logoPath = UploadedFile::fake()->image('logo.png', 200, 200)->store('event-logos', 'public');
+        $bannerPath = UploadedFile::fake()->image('banner.jpg', 1280, 720)->store('event-banners', 'public');
+
+        $event->update([
+            'logo_path' => $logoPath,
+            'banner_path' => $bannerPath,
+        ]);
+
+        $this->get("/events/{$event->slug}")
+            ->assertOk()
+            ->assertSee($event->logoUrl(), false)
+            ->assertSee($event->bannerUrl(), false)
+            ->assertDontSee('images/everest-default-banner.jpg', false);
+
+        $newLogoPath = UploadedFile::fake()->image('logo2.png', 200, 200)->store('event-logos', 'public');
+        $event->update(['logo_path' => $newLogoPath]);
+        Storage::disk('public')->assertMissing($logoPath);
+
+        $event->delete();
+        Storage::disk('public')->assertMissing($newLogoPath);
+        Storage::disk('public')->assertMissing($bannerPath);
+    }
 }

@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.5.0] - 2026-12-26
+
+### Added
+- Add 1:1 PNG event logo and 16:9 event banner with Mount Everest fallback backdrop on public event pages
+
 ## [v2.4.2] - 2026-12-26
 
 ### Fixed

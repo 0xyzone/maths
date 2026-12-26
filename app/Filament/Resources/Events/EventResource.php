@@ -16,11 +16,13 @@ use App\Filament\Resources\Events\RelationManagers\TicketOrdersRelationManager;
 use App\Filament\Resources\Events\RelationManagers\TicketTypesRelationManager;
 use App\Models\Event;
 use App\Models\TicketType;
+use App\Services\PngLogoOptimizer;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -31,9 +33,11 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EventResource extends Resource
 {
@@ -78,6 +82,38 @@ class EventResource extends Resource
                                             ->label('Description')
                                             ->rows(3)
                                             ->columnSpanFull(),
+                                    ]),
+
+                                Section::make('Event Branding & Backdrop')
+                                    ->description('Upload a 1:1 PNG event logo and a 16:9 event banner backdrop (defaults to Mount Everest).')
+                                    ->columns(['default' => 1, 'sm' => 2])
+                                    ->schema([
+                                        FileUpload::make('logo_path')
+                                            ->label('Event Logo (1:1 PNG)')
+                                            ->image()
+                                            ->acceptedFileTypes(['image/png'])
+                                            ->imageEditor()
+                                            ->imageAspectRatio('1:1')
+                                            ->automaticallyOpenImageEditorForAspectRatio()
+                                            ->disk('public')
+                                            ->directory('event-logos')
+                                            ->helperText('PNG only, 1:1 square (auto-opens crop editor if not 1:1).')
+                                            ->saveUploadedFileUsing(
+                                                fn (TemporaryUploadedFile $file): string => PngLogoOptimizer::optimize($file, 'public', 'event-logos')
+                                            ),
+                                        FileUpload::make('banner_path')
+                                            ->label('Event Banner (16:9)')
+                                            ->image()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->imageEditor()
+                                            ->imageAspectRatio('16:9')
+                                            ->automaticallyOpenImageEditorForAspectRatio()
+                                            ->disk('public')
+                                            ->directory('event-banners')
+                                            ->helperText('16:9 widescreen backdrop (auto-opens crop editor). Falls back to Mount Everest if empty.')
+                                            ->saveUploadedFileUsing(
+                                                fn (TemporaryUploadedFile $file): string => PngLogoOptimizer::optimizeBanner($file, 'public', 'event-banners')
+                                            ),
                                     ]),
 
                                 Section::make('Schedule & Deadlines')
@@ -182,6 +218,10 @@ class EventResource extends Resource
         return $table
             ->defaultSort('starts_at', 'desc')
             ->columns([
+                ImageColumn::make('logo_path')
+                    ->label('Logo')
+                    ->disk('public')
+                    ->circular(),
                 TextColumn::make('title')
                     ->searchable()
                     ->sortable()
