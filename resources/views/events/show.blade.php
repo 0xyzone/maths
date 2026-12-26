@@ -24,11 +24,12 @@
                 top: 0;
                 left: 0;
                 width: 100%;
-                aspect-ratio: 16 / 9;
+                height: 54vh;
+                min-height: 300px;
                 overflow: hidden;
                 pointer-events: none;
-                -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.65) 58%, rgba(0, 0, 0, 0) 100%);
-                mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.65) 58%, rgba(0, 0, 0, 0) 100%);
+                -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0) 100%);
+                mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0) 100%);
             "
         >
             <img
@@ -38,10 +39,11 @@
                     width: 100%;
                     height: 100%;
                     object-fit: cover;
+                    object-position: center;
                     display: block;
-                    opacity: 0.36;
-                    filter: blur(4px) saturate(1.1);
-                    transform: scale(1.04);
+                    opacity: 0.48;
+                    filter: blur(1.2px) saturate(1.08);
+                    transform: scale(1.02);
                 "
             >
         </div>
@@ -77,34 +79,37 @@
                      style="
                         position: absolute;
                         top: 50%;
-                        right: -9%;
+                        right: -10%;
                         transform: translateY(-50%);
-                        height: 122%;
+                        height: 118%;
                         aspect-ratio: 1 / 1;
                         pointer-events: none;
                         z-index: 0;
-                        opacity: 0.24;
-                        filter: blur(12px);
-                        -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 20%, rgba(0, 0, 0, 0) 88%);
-                        mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 20%, rgba(0, 0, 0, 0) 88%);
+                        opacity: 0.3;
+                        filter: blur(2.5px);
+                        -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 28%, rgba(0, 0, 0, 0) 88%);
+                        mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 28%, rgba(0, 0, 0, 0) 88%);
                      ">
                     <img src="{{ $eventLogoUrl }}" alt="" class="w-full h-full object-contain">
                 </div>
             @endif
 
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-8">
-                <div class="max-w-3xl space-y-5">
+                <div class="min-w-0 flex-1 max-w-3xl space-y-5">
                     <span class="hero-animate glass-recessed inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium"
                           style="color: {{ $accentBright }};">
                         {{ ucfirst($event->status) }} Exhibition
                     </span>
-                    <div class="hero-animate flex items-center gap-4 sm:gap-5">
+                    <div class="hero-animate flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
                         @if ($eventLogoUrl)
                             <img src="{{ $eventLogoUrl }}"
                                  alt="{{ $event->title }} logo"
-                                 class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-contain shrink-0 drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]">
+                                 class="w-20 h-20 sm:w-28 sm:h-28 rounded-3xl object-contain shrink-0 drop-shadow-[0_12px_28px_rgba(0,0,0,0.48)]">
                         @endif
-                        <h1 class="hero-gigantic text-white">{{ $event->title }}</h1>
+                        <h1 class="min-w-0 flex-1 text-white font-extralight tracking-[-0.035em] leading-[1.06]"
+                            style="font-size: clamp(2.15rem, 4.8vw, 4.1rem); overflow-wrap: anywhere;">
+                            {{ $event->title }}
+                        </h1>
                     </div>
                     @if ($event->theme)
                         <p class="hero-animate body-readable text-slate-200">{{ $event->theme }}</p>

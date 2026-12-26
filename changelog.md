@@ -3,6 +3,11 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.5.1] - 2026-12-26
+
+### Fixed
+- Refine event page logo sizing, long-title wrapping, subtle logo/banner blur, and half-screen fading banner backdrop
+
 ## [v2.5.0] - 2026-12-26
 
 ### Added
